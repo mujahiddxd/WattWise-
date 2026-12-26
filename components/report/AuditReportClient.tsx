@@ -1,7 +1,19 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { Printer, FileText, Download, ShieldAlert, CheckCircle2 } from "lucide-react";
+import {
+  Printer,
+  FileText,
+  Download,
+  ShieldAlert,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  Target,
+  Zap,
+  Lightbulb,
+} from "lucide-react";
 import { TopNav } from "@/components/ui/TopNav";
 import { EvidenceDrawer } from "@/components/ui/EvidenceDrawer";
 import { ExhibitBadge } from "@/components/ui/ExhibitBadge";
@@ -22,6 +34,7 @@ interface AuditReportClientProps {
 }
 
 export function AuditReportClient({ initialData }: AuditReportClientProps) {
+  const [dossierOpen, setDossierOpen] = useState(false);
   const investigationResult = useInvestigationStore((s) => s.investigationResult);
 
   const {
@@ -30,11 +43,13 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
     uploadedFileName,
     dataset,
     bills,
+    latestBill,
     activeAttribution: attr,
     activeAnomalies: activeAnoms,
     activeExhibits,
     ratePerKwh,
     activeModel,
+    businessLoadCheck,
     availableActions,
     simResult,
     appliedActionIds,
@@ -113,6 +128,15 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
   const appliedActs = availableActions.filter((a) => appliedActionIds.includes(a.id));
   const totalInv = appliedActs.reduce((s, a) => s + a.investmentInr, 0);
   const totalMonthlySav = appliedActs.reduce((s, a) => s + a.projectedMonthlySavingsInr, 0);
+  const paybackLabel =
+    totalInv === 0
+      ? "Immediate"
+      : totalMonthlySav > 0
+        ? `${(totalInv / totalMonthlySav).toFixed(1)} mo`
+        : "Does not recover";
+
+  const subFindings = activeAnoms.filter((a) => a.isSubFinding);
+  const summaryActions = appliedActs.length > 0 ? appliedActs : availableActions.slice(0, 3);
 
   return (
     <div className="min-h-screen bg-canvas text-ink-primary">
@@ -125,7 +149,7 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
         <div className="no-print flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#404040]">
-              Phase 11 · Forensic Audit Dossier
+              Step 5 · Executive Summary &amp; Exportable Report
             </p>
             <h1 className="mt-0.5 font-display text-3xl font-bold uppercase tracking-tight">
               Audit Report
@@ -160,8 +184,207 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
           </div>
         </div>
 
-        {/* Printable Dossier Document */}
-        <article className="card-brutal-hero bg-white p-6 md:p-8 space-y-6 print-sheet">
+        {/* 1-Page Executive Summary */}
+        <section className="card-brutal-hero bg-white overflow-hidden print-sheet">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-[#0A0A0A] bg-[#FACC15] px-5 py-3">
+            <div className="flex items-center gap-2">
+              <Zap className="h-5 w-5 fill-[#0A0A0A] text-[#0A0A0A]" />
+              <h2 className="font-display text-base font-bold uppercase tracking-tight text-[#0A0A0A]">
+                1-Page Executive Summary · {buildingName}
+              </h2>
+            </div>
+            <span className="border-2 border-[#0A0A0A] bg-white px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase">
+              {Object.keys(activeExhibits).length} Exhibits · ₹{ratePerKwh}/kWh
+            </span>
+          </div>
+
+          <div className="space-y-5 p-5 md:p-6">
+            {/* Mandatory Disclaimer */}
+            <div className="flex items-start gap-2.5 border-2 border-[#0A0A0A] bg-[#FFF3C4] p-3">
+              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#0A0A0A]" />
+              <p className="font-mono text-[11px] font-bold leading-relaxed text-[#0A0A0A]">
+                {MANDATORY_REPORT_DISCLAIMER}
+              </p>
+            </div>
+
+            {/* 3-Card Summary Row */}
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+              {/* 1. Bill Change */}
+              <div className="border-2 border-[#0A0A0A] bg-[#F4F1EA] p-4 space-y-2">
+                <p className="font-mono text-[10px] font-bold uppercase text-[#404040]">
+                  1. Bill Change
+                </p>
+                {attr ? (
+                  <>
+                    <p className="font-display text-2xl font-bold text-[#0A0A0A]">
+                      {attr.totalBillDifferenceInr >= 0 ? "+" : ""}
+                      {formatInr(attr.totalBillDifferenceInr)}{" "}
+                      <span className="font-mono text-xs text-[#404040]">
+                        ({formatSignedPct(attr.totalBillPctChange)})
+                      </span>
+                    </p>
+                    <div className="space-y-0.5 font-mono text-[11px]">
+                      <p>
+                        {attr.previousBillLabel}: <strong>{formatInr(attr.previousBillInr)}</strong> →{" "}
+                        {attr.currentBillLabel}: <strong>{formatInr(attr.currentBillInr)}</strong>
+                      </p>
+                      <p className="text-[#404040]">
+                        Days: <strong>{formatInr(attr.billingPeriodImpactInr)}</strong> · Usage:{" "}
+                        <strong>{formatInr(attr.usageIncreaseImpactInr)}</strong>
+                      </p>
+                    </div>
+                  </>
+                ) : (
+                  <p className="font-mono text-xs text-[#404040]">
+                    {latestBill
+                      ? `${latestBill.billLabel}: ${formatInr(latestBill.totalBillInr)} (${latestBill.dailyKwh} kWh/day)`
+                      : "Single period loaded."}
+                  </p>
+                )}
+              </div>
+
+              {/* 2. Key Findings & Clues */}
+              <div className="border-2 border-[#0A0A0A] bg-white p-4 space-y-2">
+                <p className="font-mono text-[10px] font-bold uppercase text-[#404040]">
+                  2. Key Findings
+                </p>
+                <p className="text-xs font-semibold leading-relaxed text-[#0A0A0A]">
+                  {investigationResult
+                    ? investigationResult.agents.auditor.summary
+                    : attr
+                      ? `${formatInr(attr.billingPeriodImpactInr)} came from extra billing days and ${formatInr(attr.usageIncreaseImpactInr)} from higher daily usage.`
+                      : "Add a second billing period to compare month-over-month changes."}
+                </p>
+                {subFindings.length > 0 && (
+                  <div className="flex flex-wrap gap-1 pt-0.5">
+                    {subFindings.map((sf) => (
+                      <span
+                        key={sf.id}
+                        className="border border-[#0A0A0A] bg-[#FFF3C4] px-1.5 py-0.5 font-mono text-[10px] font-bold"
+                      >
+                        {sf.title}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                {businessLoadCheck.items.length > 0 && (
+                  <p className="font-mono text-[10px] text-[#404040]">
+                    Entered appliances explain {businessLoadCheck.explainedPct}% of bill (
+                    {businessLoadCheck.perUnitActualWattsAvg} W avg/unit).
+                  </p>
+                )}
+              </div>
+
+              {/* 3. Savings Plan Impact */}
+              <div className="border-2 border-[#0A0A0A] bg-[#22C55E]/15 p-4 space-y-2">
+                <p className="font-mono text-[10px] font-bold uppercase text-[#404040]">
+                  3. Draft Savings Plan
+                </p>
+                {appliedActs.length > 0 || simResult ? (
+                  <>
+                    <p className="font-display text-2xl font-bold text-[#0A0A0A]">
+                      {formatInr(
+                        appliedActs.length > 0
+                          ? totalMonthlySav
+                          : simResult?.projectedMonthlySavingsInr ?? 0
+                      )}
+                      <span className="font-mono text-xs font-bold text-[#404040]">/mo est.</span>
+                    </p>
+                    <p className="font-mono text-[11px] text-[#0A0A0A]">
+                      {appliedActs.length} action(s) in plan · Cost{" "}
+                      <strong>{formatInr(totalInv)}</strong> · Payback{" "}
+                      <strong>{paybackLabel}</strong>
+                    </p>
+                  </>
+                ) : (
+                  <p className="font-mono text-xs text-[#404040]">
+                    No actions selected yet — pick actions in{" "}
+                    <Link href="/savings" className="no-print font-bold underline">
+                      Savings Lab
+                    </Link>
+                    .
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* Action Checklist Snapshot */}
+            {summaryActions.length > 0 && (
+              <div className="border-2 border-[#0A0A0A] bg-[#FFFDF7] p-4 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 font-display text-xs font-bold uppercase tracking-wider">
+                    <Target className="h-3.5 w-3.5" />
+                    {appliedActs.length > 0
+                      ? "Your Selected Savings Actions"
+                      : "Top Recommended Actions (Preview)"}
+                  </span>
+                  <div className="no-print flex flex-wrap gap-2">
+                    {!investigationResult && (
+                      <Link
+                        href="/investigation"
+                        className="inline-flex items-center gap-1 font-mono text-[11px] font-bold uppercase underline"
+                      >
+                        <Lightbulb className="h-3 w-3" />
+                        Run AI Check →
+                      </Link>
+                    )}
+                    <Link
+                      href="/savings"
+                      className="font-mono text-[11px] font-bold uppercase underline"
+                    >
+                      Edit Savings Plan →
+                    </Link>
+                  </div>
+                </div>
+                <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {summaryActions.map((act) => {
+                    const isApplied = appliedActionIds.includes(act.id);
+                    return (
+                      <li
+                        key={act.id}
+                        className="flex items-start justify-between gap-2 border border-[#0A0A0A]/25 bg-white px-3 py-2 text-xs"
+                      >
+                        <span className="flex items-start gap-1.5">
+                          <CheckCircle2
+                            className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
+                              isApplied ? "text-[#22C55E]" : "text-[#404040]/40"
+                            }`}
+                          />
+                          <span className="font-semibold">{act.title}</span>
+                        </span>
+                        <span className="shrink-0 font-mono text-[11px] font-bold text-[#22C55E]">
+                          +{formatInr(act.projectedMonthlySavingsInr)}/mo
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* Toggle Button for Full 13-Section Dossier */}
+        <div className="no-print">
+          <button
+            type="button"
+            onClick={() => setDossierOpen((v) => !v)}
+            aria-expanded={dossierOpen}
+            className="card-brutal flex w-full items-center justify-between bg-white px-5 py-3.5 text-left hover:bg-[#F4F1EA]"
+          >
+            <span className="font-display text-sm font-bold uppercase tracking-tight">
+              View Full 13-Section Forensic Dossier (Bill Ledger, AI Council, Comparisons &amp; Exhibits)
+            </span>
+            {dossierOpen ? <ChevronUp className="h-5 w-5" /> : <ChevronDown className="h-5 w-5" />}
+          </button>
+        </div>
+
+        {/* Full 13-Section Printable Dossier (Collapsed on screen, always included when printing) */}
+        <article
+          className={`${
+            dossierOpen ? "block" : "hidden print:block"
+          } card-brutal-hero bg-white p-6 md:p-8 space-y-6 print-sheet`}
+        >
           <header className="flex flex-wrap items-start justify-between gap-4 border-b-[3px] border-[#0A0A0A] pb-5">
             <div>
               <span className="synthetic-stamp">
@@ -176,7 +399,7 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
                         : "UPLOADED BILLS"}
               </span>
               <h2 className="mt-3 font-display text-3xl font-bold uppercase tracking-tight">
-                WattWise Electricity Audit Report
+                Full Forensic Audit Dossier
               </h2>
               <p className="mt-1 font-mono text-xs text-[#404040]">
                 {buildingName} · {locationLabel} · Scope: <strong>{investigationId}</strong>
@@ -189,15 +412,7 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
             </div>
           </header>
 
-          {/* Mandatory Disclaimer */}
-          <div className="flex items-start gap-3 border-2 border-[#0A0A0A] bg-[#FFF3C4] p-4">
-            <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#0A0A0A]" />
-            <p className="font-mono text-xs font-bold leading-relaxed text-[#0A0A0A]">
-              {MANDATORY_REPORT_DISCLAIMER}
-            </p>
-          </div>
-
-          {/* Sections 2 & 3: Billing History & Normalization */}
+          {/* Sections 1–3: Billing History & Normalization */}
           <section className="space-y-2">
             <h3 className="font-display text-sm font-bold uppercase tracking-wider border-b-2 border-[#0A0A0A] pb-1">
               1–3. Building Profile, Bill History & Normalized Consumption
@@ -364,13 +579,7 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
                 <div className="border-t border-[#0A0A0A]/30 pt-2 font-mono text-xs">
                   Applied Investment: <strong>{formatInr(totalInv)}</strong> · Est. Monthly:{" "}
                   <strong>{formatInr(totalMonthlySav)}/mo</strong> · Payback:{" "}
-                  <strong>
-                    {totalInv === 0
-                      ? "Immediate"
-                      : totalMonthlySav > 0
-                        ? `${(totalInv / totalMonthlySav).toFixed(1)} mo`
-                        : "Does not recover"}
-                  </strong>
+                  <strong>{paybackLabel}</strong>
                 </div>
               </div>
 
