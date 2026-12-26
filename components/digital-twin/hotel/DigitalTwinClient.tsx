@@ -1,0 +1,427 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { useEffect, useMemo, useState } from "react";
+import {
+  Layers,
+  Grid,
+  Box,
+  RotateCcw,
+  ThermometerSun,
+  Crosshair,
+  AlertTriangle,
+  Building2,
+  Upload,
+} from "lucide-react";
+import { TopNav } from "@/components/ui/TopNav";
+import { EvidenceDrawer } from "@/components/ui/EvidenceDrawer";
+import { useInvestigationStore } from "@/store/investigationStore";
+import { useSimulationStore } from "@/store/simulationStore";
+import { computeHotelSimulation, ROOM_STATUS_COLORS } from "@/lib/simulation/hotel-sim";
+import { formatInr } from "@/lib/calculations/format";
+import { HotelGrid2D } from "@/components/digital-twin/shared/HotelGrid2D";
+import { RoomInspectorPanel } from "./RoomInspectorPanel";
+import { CustomBuildingModal } from "./CustomBuildingModal";
+import { RoomCsvUploadModal } from "./RoomCsvUploadModal";
+import type { SerializableHotelDataset } from "@/lib/calculations/client-engine";
+import type {
+  AttributionResult,
+  DetectedAnomaly,
+  ExhibitMap,
+  NormalizedBillRecord,
+  ReconciliationSummary,
+  TariffBreakdown,
+} from "@/types";
+
+const HotelScene = dynamic(
+  () => import("./HotelScene").then((m) => m.HotelScene),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-[580px] items-center justify-center bg-[#F4F1EA] font-mono text-xs font-bold uppercase">
+        Loading 3D Architectural Blueprint...
+      </div>
+    ),
+  }
+);
+
+interface DigitalTwinClientProps {
+  initialData: {
+    investigationId: string;
+    dataset: SerializableHotelDataset;
+    reconciliation: ReconciliationSummary;
+    normalizedBills: NormalizedBillRecord[];
+    attribution: AttributionResult;
+    anomalies: DetectedAnomaly[];
+    currentTariffBreakdown: TariffBreakdown;
+    exhibits: ExhibitMap;
+  };
+}
+
+export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
+  const [builderOpen, setBuilderOpen] = useState(false);
+  const [roomCsvOpen, setRoomCsvOpen] = useState(false);
+
+  const hydrateFromServer = useInvestigationStore((s) => s.hydrateFromServer);
+  const originalHotelDataset = useInvestigationStore((s) => s.originalHotelDataset);
+  const normalizedBills = useInvestigationStore((s) => s.normalizedBills);
+  const dataSourceMode = useInvestigationStore((s) => s.dataSourceMode);
+  const tariffConfig = useInvestigationStore((s) => s.tariffConfig);
+
+  const selectedFloor = useSimulationStore((s) => s.selectedFloor);
+  const explodeFloors = useSimulationStore((s) => s.explodeFloors);
+  const selectedRoomNumber = useSimulationStore((s) => s.selectedRoomNumber);
+  const heatmapEnabled = useSimulationStore((s) => s.heatmapEnabled);
+  const viewMode = useSimulationStore((s) => s.viewMode);
+  const cameraResetTick = useSimulationStore((s) => s.cameraResetTick);
+  const beeSetpointPctPerDegree = useSimulationStore((s) => s.beeSetpointPctPerDegree);
+  const roomOverrides = useSimulationStore((s) => s.roomOverrides);
+  const customBuilding = useSimulationStore((s) => s.customBuilding);
+
+  const selectFloor = useSimulationStore((s) => s.selectFloor);
+  const toggleExplodeFloors = useSimulationStore((s) => s.toggleExplodeFloors);
+  const selectRoom = useSimulationStore((s) => s.selectRoom);
+  const toggleHeatmap = useSimulationStore((s) => s.toggleHeatmap);
+  const setViewMode = useSimulationStore((s) => s.setViewMode);
+  const triggerCameraReset = useSimulationStore((s) => s.triggerCameraReset);
+  const setCustomBuilding = useSimulationStore((s) => s.setCustomBuilding);
+  const resetSimulation = useSimulationStore((s) => s.resetSimulation);
+
+  useEffect(() => {
+    hydrateFromServer(initialData);
+  }, [hydrateFromServer, initialData]);
+
+  const baseDataset = originalHotelDataset ?? initialData.dataset;
+  const activeBills = normalizedBills.length > 0 ? normalizedBills : initialData.normalizedBills;
+  const latestBill = activeBills[activeBills.length - 1];
+  const targetBillLabel = latestBill?.billLabel ?? "August 2026";
+  const actualBilledDailyKwh = latestBill?.dailyKwh ?? 116.67;
+  const ratePerKwh =
+    tariffConfig.mode === "flat_demo" ? tariffConfig.flatRatePerKwh : 10;
+
+  const activeBuilding = customBuilding?.building ?? baseDataset.building;
+  const activeRooms = customBuilding?.rooms ?? baseDataset.rooms;
+  const activeAppliances = customBuilding?.appliances ?? baseDataset.appliances;
+  const activeOccupancy = customBuilding?.occupancy ?? baseDataset.occupancy;
+  const activeSchedules = customBuilding?.operatingSchedules ?? baseDataset.operatingSchedules;
+  const floorList = Array.from({ length: activeBuilding.floors }, (_, i) => i + 1);
+  const showReception = activeBuilding.commonAreas.some((c) => c.areaType === "reception");
+  const showKitchen = activeBuilding.commonAreas.some((c) => c.areaType === "kitchen");
+
+  const sim = useMemo(
+    () =>
+      computeHotelSimulation({
+        rooms: activeRooms,
+        appliances: activeAppliances,
+        occupancy: activeOccupancy,
+        operatingSchedules: activeSchedules,
+        replacementOptions: baseDataset.replacementOptions,
+        targetBillLabel,
+        roomOverrides,
+        beeSetpointPctPerDegree,
+        ratePerKwh,
+        daysPerMonth: 30,
+      }),
+    [
+      activeRooms,
+      activeAppliances,
+      activeOccupancy,
+      activeSchedules,
+      baseDataset.replacementOptions,
+      targetBillLabel,
+      roomOverrides,
+      beeSetpointPctPerDegree,
+      ratePerKwh,
+    ]
+  );
+
+  const selectedSummary = selectedRoomNumber ? sim.roomMap[selectedRoomNumber] ?? null : null;
+
+  const grid2D = (
+    <HotelGrid2D
+      roomSummaries={sim.roomSummaries}
+      selectedFloor={selectedFloor}
+      selectedRoomNumber={selectedRoomNumber}
+      heatmapEnabled={heatmapEnabled}
+      onSelectRoom={selectRoom}
+    />
+  );
+
+  return (
+    <div className="min-h-screen bg-canvas text-ink-primary">
+      <TopNav />
+
+      <main className="mx-auto max-w-7xl space-y-5 px-4 py-6 md:px-6">
+        {/* Header & Live Simulation Strip */}
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className={`border border-[#0A0A0A] px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase ${
+                  customBuilding?.originKind === "uploaded_room_csv"
+                    ? "bg-[#22C55E] text-[#0A0A0A]"
+                    : "bg-[#FACC15] text-[#0A0A0A]"
+                }`}
+              >
+                {customBuilding?.originKind === "uploaded_room_csv"
+                  ? "Uploaded Room Submeter Data"
+                  : customBuilding
+                    ? "User-Configured Modelled Estimate"
+                    : "Modelled Room-Level Estimates (Synthetic)"}
+              </span>
+              {dataSourceMode === "uploaded_csv" && !customBuilding && (
+                <span className="border border-[#0A0A0A] bg-[#FFF3C4] px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase">
+                  Showing Hotel Demo 3D Reference — Build Yours →
+                </span>
+              )}
+            </div>
+            <h1 className="mt-1 font-display text-3xl font-bold uppercase tracking-tight">
+              {activeBuilding.name} ({activeBuilding.totalRooms} Rooms · {activeBuilding.floors} Floors)
+            </h1>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setBuilderOpen(true)}
+              className="btn-volt inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs"
+            >
+              <Building2 className="h-4 w-4" />
+              {customBuilding && customBuilding.originKind !== "uploaded_room_csv"
+                ? "Edit Custom Building"
+                : "Build Your Own Building"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setRoomCsvOpen(true)}
+              className="btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs uppercase"
+            >
+              <Upload className="h-4 w-4" />
+              Upload Room CSV
+            </button>
+            <div className="card-brutal flex items-center gap-4 px-4 py-2 font-mono text-xs">
+              <div>
+                <span className="text-[10px] uppercase text-[#404040]">Flagged</span>
+                <p className="font-bold text-[#FF4D4D]">{sim.totals.anomalyRoomCount} rooms</p>
+              </div>
+              <div className="h-7 w-[2px] bg-[#0A0A0A]" />
+              <div>
+                <span className="text-[10px] uppercase text-[#404040]">Est. Monthly Savings</span>
+                <p className="font-bold text-[#3B82F6]">
+                  {formatInr(sim.totals.monthlySavingsInr)}/mo
+                </p>
+              </div>
+              <div className="h-7 w-[2px] bg-[#0A0A0A]" />
+              <div>
+                <span className="text-[10px] uppercase text-[#404040]">Est. Annual</span>
+                <p className="font-bold text-[#22C55E]">
+                  {formatInr(sim.totals.annualSavingsInr)}/yr
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Unexplained Load Gap Banner when using Custom Building */}
+        {customBuilding && (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-2 border-[#0A0A0A] bg-[#FFF3C4] px-4 py-2.5 font-mono text-xs shadow-[3px_3px_0px_#0A0A0A]">
+            <div>
+              <strong>Expected vs Actual Gap:</strong> Modelled{" "}
+              <strong>{customBuilding.gapAnalysis.expectedModelledDailyKwh} kWh/d</strong> vs Actual
+              Bill <strong>{customBuilding.gapAnalysis.actualBilledDailyKwh} kWh/d</strong>{" "}
+              <span className="font-bold">
+                ({customBuilding.gapAnalysis.unexplainedGapDailyKwh >= 0 ? "+" : ""}
+                {customBuilding.gapAnalysis.unexplainedGapDailyKwh} kWh/d unexplained)
+              </span>
+              <p className="mt-0.5 text-[11px] text-[#404040]">
+                {customBuilding.gapAnalysis.summaryNote}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setCustomBuilding(null)}
+              className="btn-secondary px-3 py-1 text-[10px] uppercase"
+            >
+              Restore Demo Hotel
+            </button>
+          </div>
+        )}
+
+        {/* Viewport Controls Bar */}
+        <div className="card-brutal flex flex-wrap items-center justify-between gap-3 bg-white p-3">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="mr-1 font-mono text-[10px] font-bold uppercase text-[#404040]">
+              Floor:
+            </span>
+            <button
+              type="button"
+              onClick={() => selectFloor(null)}
+              className={`border-2 border-[#0A0A0A] px-2.5 py-1 font-mono text-xs font-bold uppercase ${
+                selectedFloor === null ? "bg-[#FACC15]" : "bg-white hover:bg-[#F4F1EA]"
+              }`}
+            >
+              All
+            </button>
+            {floorList.map((f) => (
+              <button
+                key={f}
+                type="button"
+                onClick={() => selectFloor(f)}
+                className={`border-2 border-[#0A0A0A] px-2.5 py-1 font-mono text-xs font-bold ${
+                  selectedFloor === f ? "bg-[#FACC15]" : "bg-white hover:bg-[#F4F1EA]"
+                }`}
+              >
+                F{f}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {!customBuilding && (
+              <button
+                type="button"
+                onClick={() => selectRoom("204")}
+                className="btn-volt inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
+              >
+                <Crosshair className="h-3.5 w-3.5" />
+                Inspect Room 204
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={toggleExplodeFloors}
+              className={`border-2 border-[#0A0A0A] px-2.5 py-1.5 inline-flex items-center gap-1 font-mono text-xs font-bold uppercase ${
+                explodeFloors ? "bg-[#3B82F6] text-white" : "bg-white hover:bg-[#F4F1EA]"
+              }`}
+            >
+              <Layers className="h-3.5 w-3.5" />
+              Explode
+            </button>
+            <button
+              type="button"
+              onClick={toggleHeatmap}
+              className={`border-2 border-[#0A0A0A] px-2.5 py-1.5 inline-flex items-center gap-1 font-mono text-xs font-bold uppercase ${
+                heatmapEnabled ? "bg-[#22C55E] text-[#0A0A0A]" : "bg-white hover:bg-[#F4F1EA]"
+              }`}
+            >
+              <ThermometerSun className="h-3.5 w-3.5" />
+              Heatmap
+            </button>
+            <div className="flex border-2 border-[#0A0A0A]">
+              <button
+                type="button"
+                onClick={() => setViewMode("3d")}
+                className={`inline-flex items-center gap-1 px-2.5 py-1.5 font-mono text-xs font-bold uppercase ${
+                  viewMode === "3d" ? "bg-[#0A0A0A] text-[#FACC15]" : "bg-white"
+                }`}
+              >
+                <Box className="h-3.5 w-3.5" />
+                3D
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("2d")}
+                className={`inline-flex items-center gap-1 border-l-2 border-[#0A0A0A] px-2.5 py-1.5 font-mono text-xs font-bold uppercase ${
+                  viewMode === "2d" ? "bg-[#0A0A0A] text-[#FACC15]" : "bg-white"
+                }`}
+              >
+                <Grid className="h-3.5 w-3.5" />
+                2D
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={triggerCameraReset}
+              className="btn-secondary inline-flex items-center gap-1 px-2.5 py-1.5 text-xs uppercase"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Reset View
+            </button>
+            {Object.keys(roomOverrides).length > 0 && (
+              <button
+                type="button"
+                onClick={resetSimulation}
+                className="btn-destructive inline-flex items-center gap-1 px-2.5 py-1.5 text-xs uppercase"
+              >
+                Reset Sim
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Main Split: 3D/2D Viewport + Right Inspection Panel */}
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <div className="card-brutal-hero overflow-hidden lg:col-span-8">
+            {viewMode === "3d" ? (
+              <HotelScene
+                roomSummaries={sim.roomSummaries}
+                selectedFloor={selectedFloor}
+                explodeFloors={explodeFloors}
+                selectedRoomNumber={selectedRoomNumber}
+                heatmapEnabled={heatmapEnabled}
+                cameraResetTick={cameraResetTick}
+                showReception={showReception}
+                showKitchen={showKitchen}
+                onSelectRoom={selectRoom}
+                fallback2D={grid2D}
+              />
+            ) : (
+              grid2D
+            )}
+
+            {/* Legend strip */}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-[#0A0A0A] bg-white px-4 py-2 font-mono text-[10px] font-bold uppercase">
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="inline-flex items-center gap-1">
+                  <span style={{ backgroundColor: ROOM_STATUS_COLORS.normal }} className="h-3 w-3 border border-[#0A0A0A]" />
+                  Expected
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span style={{ backgroundColor: ROOM_STATUS_COLORS.elevated }} className="h-3 w-3 border border-[#0A0A0A]" />
+                  Elevated
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span style={{ backgroundColor: ROOM_STATUS_COLORS.anomaly }} className="h-3 w-3 border border-[#0A0A0A]" />
+                  Anomaly (Unoccupied AC)
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span style={{ backgroundColor: ROOM_STATUS_COLORS.reduced }} className="h-3 w-3 border border-[#0A0A0A]" />
+                  Projected Reduction
+                </span>
+              </div>
+              <span className="inline-flex items-center gap-1 text-[#404040]">
+                <AlertTriangle className="h-3 w-3" />
+                Drag to rotate · Scroll to zoom
+              </span>
+            </div>
+          </div>
+
+          <div className="lg:col-span-4">
+            <RoomInspectorPanel
+              summary={selectedSummary}
+              replacementOptions={baseDataset.replacementOptions}
+              beeSetpointPctPerDegree={beeSetpointPctPerDegree}
+              onClose={() => selectRoom(null)}
+            />
+          </div>
+        </div>
+      </main>
+
+      <CustomBuildingModal
+        open={builderOpen}
+        onClose={() => setBuilderOpen(false)}
+        actualBilledDailyKwh={actualBilledDailyKwh}
+        targetBillLabel={targetBillLabel}
+        replacementOptions={baseDataset.replacementOptions}
+      />
+      <RoomCsvUploadModal
+        open={roomCsvOpen}
+        onClose={() => setRoomCsvOpen(false)}
+        targetBillLabel={targetBillLabel}
+        actualBilledDailyKwh={actualBilledDailyKwh}
+        replacementOptions={baseDataset.replacementOptions}
+      />
+      <EvidenceDrawer />
+    </div>
+  );
+}
