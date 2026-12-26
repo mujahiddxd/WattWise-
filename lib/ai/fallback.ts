@@ -213,11 +213,21 @@ export function buildFallbackAgentFindings(
     }
     const buildingScaleText =
       buildingScaleParts.length > 0 ? ` [${buildingScaleParts.join(", ")}]` : "";
+    const equipDetail =
+      questionnaireAnswers.equipmentItems &&
+      questionnaireAnswers.equipmentItems.length > 0
+        ? `; equipment reported: ${questionnaireAnswers.equipmentItems
+            .map(
+              (e) =>
+                `${e.name}${e.count ? ` (${e.count}x)` : ""} ${e.previousDailyHours}→${e.currentDailyHours} hrs/day`
+            )
+            .join(", ")}`
+        : "";
     const situationText = questionnaireAnswers.situationDescription?.trim()
       ? `; user note: "${questionnaireAnswers.situationDescription.trim()}"`
       : "";
     skepticBullets.push({
-      text: `USER REPORTED ≠ METER EVIDENCE (${propLabel}${buildingScaleText}): reported "${changeLabels}"${hoursDetail}, typical AC setpoint ${setpointLabel}, maintenance status "${maintLabel}"${situationText} — treated strictly as self-reported context, distinct from meter evidence.`,
+      text: `USER REPORTED ≠ METER EVIDENCE (${propLabel}${buildingScaleText}): reported "${changeLabels}"${hoursDetail}${equipDetail}, typical AC setpoint ${setpointLabel}, maintenance status "${maintLabel}"${situationText} — treated strictly as self-reported context, distinct from meter evidence.`,
       evidenceIds: firstValid(exhibits, userExId ?? totalId),
       claimType: "user_reported",
     });
@@ -253,6 +263,13 @@ export function buildFallbackAgentFindings(
     evidenceIds: firstValid(exhibits, beeExId ?? totalId),
     claimType: "requires_inspection",
   });
+
+  const userNoteSnippet =
+    questionnaireAnswers &&
+    !questionnaireAnswers.skipped &&
+    questionnaireAnswers.situationDescription?.trim()
+      ? ` Based on your note ("${questionnaireAnswers.situationDescription.trim()}"), verify those operating hours first.`
+      : "";
 
   return {
     forensics: {
@@ -293,8 +310,8 @@ export function buildFallbackAgentFindings(
       roleTitle: "Consolidated Verdict & Action Plan",
       status: "completed",
       summary: attribution
-        ? `Your bill rose by ${formatInr(attribution.totalBillDifferenceInr)}. Check the free operational fixes below before buying anything new.`
-        : "Preliminary review complete for your single bill.",
+        ? `Your bill rose by ${formatInr(attribution.totalBillDifferenceInr)}. Check the free operational fixes below before buying anything new.${userNoteSnippet}`
+        : `Preliminary review complete for your single bill.${userNoteSnippet}`,
       bullets: auditorBullets,
       limitations: ["Estimated savings should be checked against next month's bill."],
     },

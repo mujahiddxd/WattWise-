@@ -5,7 +5,9 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
+  Plus,
   SkipForward,
+  Trash2,
   UserCheck,
 } from "lucide-react";
 import {
@@ -19,7 +21,7 @@ import {
 import type {
   AcSetpointRange,
   ApplianceRecord,
-  ApplianceType,
+  EquipmentUsageEntry,
   MaintenanceStatus,
   PeriodChangeOption,
   PropertyType,
@@ -33,14 +35,30 @@ interface ContextualQuestionnaireProps {
   onStartInvestigation: (answers: QuestionnaireAnswers) => void;
 }
 
-const TYPE_META: Record<ApplianceType, string> = {
-  ac: "Air Conditioners",
-  fan: "Ceiling Fans",
-  led: "LED Lights",
-  tv: "Televisions",
-  water_heater: "Water Heaters",
-  refrigerator: "Refrigerators",
-};
+const EQUIPMENT_PRESETS = [
+  "Air Conditioners (AC)",
+  "Water Heaters / Geysers",
+  "Refrigerators / Chillers",
+  "LED / Common Lighting",
+  "Ceiling Fans",
+  "Kitchen Ovens / Appliances",
+  "Water Pumps / Motors",
+  "Other Equipment",
+];
+
+function inferPrimaryCategory(
+  items: EquipmentUsageEntry[]
+): QuestionnaireAnswers["primaryHeavyAppliance"] {
+  const joined = items.map((i) => i.name.toLowerCase()).join(" ");
+  if (joined.includes("ac") || joined.includes("air conditioner")) return "ac";
+  if (joined.includes("heater") || joined.includes("geyser")) return "water_heater";
+  if (joined.includes("fridge") || joined.includes("refrigerator") || joined.includes("chiller"))
+    return "refrigerator";
+  if (joined.includes("light") || joined.includes("led")) return "led";
+  if (joined.includes("fan")) return "fan";
+  if (joined.includes("tv")) return "tv";
+  return "none";
+}
 
 export function ContextualQuestionnaire({
   appliances,
@@ -57,21 +75,41 @@ export function ContextualQuestionnaire({
     [appliances]
   );
 
-  const availableTypes = useMemo(
-    () =>
-      (Object.keys(TYPE_META) as ApplianceType[]).filter(
-        (t) => (counts[t] ?? 0) > 0
-      ),
-    [counts]
-  );
-
   const hasAcInInventory = (counts.ac ?? 0) > 0;
-  const defaultPrimaryAppliance: QuestionnaireAnswers["primaryHeavyAppliance"] =
-    initialAnswers?.primaryHeavyAppliance &&
-    (initialAnswers.primaryHeavyAppliance === "none" ||
-      availableTypes.includes(initialAnswers.primaryHeavyAppliance))
-      ? initialAnswers.primaryHeavyAppliance
-      : availableTypes[0] ?? "none";
+
+  const defaultEquipmentItems: EquipmentUsageEntry[] = useMemo(() => {
+    if (initialAnswers?.equipmentItems && initialAnswers.equipmentItems.length > 0) {
+      return initialAnswers.equipmentItems;
+    }
+    if (appliances.length > 0) {
+      const items: EquipmentUsageEntry[] = [];
+      if ((counts.ac ?? 0) > 0) {
+        items.push({
+          name: "Air Conditioners (AC)",
+          count: counts.ac,
+          previousDailyHours: 4,
+          currentDailyHours: 8,
+        });
+      }
+      if ((counts.led ?? 0) > 0) {
+        items.push({
+          name: "LED / Common Lighting",
+          count: counts.led,
+          previousDailyHours: 8,
+          currentDailyHours: 10,
+        });
+      }
+      if (items.length > 0) return items;
+    }
+    return [
+      {
+        name: "Air Conditioners (AC)",
+        count: 1,
+        previousDailyHours: 6,
+        currentDailyHours: 8,
+      },
+    ];
+  }, [appliances.length, counts.ac, counts.led, initialAnswers?.equipmentItems]);
 
   const [step, setStep] = useState<1 | 2>(1);
   const [propertyType, setPropertyType] = useState<PropertyType>(
@@ -91,14 +129,8 @@ export function ContextualQuestionnaire({
   const [situationDescription, setSituationDescription] = useState<string>(
     initialAnswers?.situationDescription ?? ""
   );
-  const [primaryHeavyAppliance, setPrimaryHeavyAppliance] = useState<
-    QuestionnaireAnswers["primaryHeavyAppliance"]
-  >(defaultPrimaryAppliance);
-  const [prevHours, setPrevHours] = useState<number>(
-    initialAnswers?.previousDailyHours ?? 4
-  );
-  const [currHours, setCurrHours] = useState<number>(
-    initialAnswers?.currentDailyHours ?? 8
+  const [equipmentItems, setEquipmentItems] = useState<EquipmentUsageEntry[]>(
+    defaultEquipmentItems
   );
   const [acSetpointRange, setAcSetpointRange] = useState<AcSetpointRange>(
     initialAnswers?.acSetpointRange ??
@@ -125,19 +157,36 @@ export function ContextualQuestionnaire({
     });
   };
 
-  const isNothingChanged =
-    periodChanges.length === 1 && periodChanges[0] === "nothing_changed";
-  const showHoursSlider =
-    primaryHeavyAppliance !== "none" && !isNothingChanged;
-
   const handleAcCountChange = (val: string) => {
     setAcCountInput(val);
     if (val.trim() === "0") {
       setAcSetpointRange("no_ac");
-      if (primaryHeavyAppliance === "ac") {
-        setPrimaryHeavyAppliance("none");
-      }
     }
+  };
+
+  const addEquipmentRow = () => {
+    setEquipmentItems((prev) => [
+      ...prev,
+      {
+        name: "Other Equipment",
+        count: 1,
+        previousDailyHours: 4,
+        currentDailyHours: 6,
+      },
+    ]);
+  };
+
+  const updateEquipmentRow = (
+    idx: number,
+    patch: Partial<EquipmentUsageEntry>
+  ) => {
+    setEquipmentItems((prev) =>
+      prev.map((item, i) => (i === idx ? { ...item, ...patch } : item))
+    );
+  };
+
+  const removeEquipmentRow = (idx: number) => {
+    setEquipmentItems((prev) => prev.filter((_, i) => i !== idx));
   };
 
   const handleSubmit = () => {
@@ -146,6 +195,8 @@ export function ContextualQuestionnaire({
     const parsedAcCount =
       acCountInput.trim() === "" ? undefined : Number(acCountInput);
     const trimmedSituation = situationDescription.trim();
+    const validEquip = equipmentItems.filter((e) => e.name.trim().length > 0);
+    const firstEquip = validEquip[0];
 
     const candidate: QuestionnaireAnswers = {
       skipped: false,
@@ -160,9 +211,13 @@ export function ContextualQuestionnaire({
       ...(trimmedSituation.length > 0
         ? { situationDescription: trimmedSituation }
         : {}),
-      primaryHeavyAppliance,
-      ...(showHoursSlider
-        ? { previousDailyHours: prevHours, currentDailyHours: currHours }
+      ...(validEquip.length > 0 ? { equipmentItems: validEquip } : {}),
+      primaryHeavyAppliance: inferPrimaryCategory(validEquip),
+      ...(firstEquip
+        ? {
+            previousDailyHours: firstEquip.previousDailyHours,
+            currentDailyHours: firstEquip.currentDailyHours,
+          }
         : {}),
       acSetpointRange,
       maintenanceStatus,
@@ -184,15 +239,15 @@ export function ContextualQuestionnaire({
         <div className="flex items-center gap-2">
           <UserCheck className="h-5 w-5 text-[#0A0A0A]" />
           <h2 className="font-display text-base font-bold uppercase tracking-tight text-[#0A0A0A]">
-            Describe Your Building &amp; Situation
+            Tell Us About Your Building &amp; Situation
           </h2>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="border-2 border-[#0A0A0A] bg-[#0A0A0A] px-2 py-0.5 font-mono text-[11px] font-bold uppercase text-[#FACC15]">
+          <span className="rounded-full border-2 border-[#0A0A0A] bg-[#0A0A0A] px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase text-[#FACC15]">
             Step {step} of 2
           </span>
-          <span className="border-2 border-[#0A0A0A] bg-white px-2 py-0.5 font-mono text-[11px] font-bold uppercase">
-            USER REPORTED ≠ METER EVIDENCE
+          <span className="rounded-full border-2 border-[#0A0A0A] bg-white px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase">
+            AI Uses Your Context
           </span>
         </div>
       </div>
@@ -202,100 +257,62 @@ export function ContextualQuestionnaire({
         <button
           type="button"
           onClick={() => setStep(1)}
-          className={`px-4 py-2 text-left transition-colors ${
+          className={`px-4 py-2.5 text-left transition-colors ${
             step === 1
               ? "bg-white text-[#0A0A0A] shadow-[inset_0_-3px_0_#0A0A0A]"
               : "text-[#404040] hover:bg-white/60"
           }`}
         >
-          1. Describe Building &amp; Situation
+          1. Your Situation &amp; Building
         </button>
         <button
           type="button"
           onClick={() => setStep(2)}
-          className={`border-l-2 border-[#0A0A0A] px-4 py-2 text-left transition-colors ${
+          className={`border-l-2 border-[#0A0A0A] px-4 py-2.5 text-left transition-colors ${
             step === 2
               ? "bg-white text-[#0A0A0A] shadow-[inset_0_-3px_0_#0A0A0A]"
               : "text-[#404040] hover:bg-white/60"
           }`}
         >
-          2. Equipment &amp; Operations
+          2. Your Equipment &amp; Hours
         </button>
       </div>
 
       <div className="space-y-6 p-5">
         {step === 1 ? (
           <>
-            {/* Q1: Property Type & Building Scale (Rooms + ACs) */}
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-              <div className="space-y-2">
+            {/* Free-text Situation First so AI reads user's actual story */}
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <label
-                  htmlFor="q-property-type"
-                  className="block font-display text-sm font-bold uppercase tracking-tight"
+                  htmlFor="q-situation-description"
+                  className="font-display text-sm font-bold uppercase tracking-tight"
                 >
-                  Q1. Property Type
+                  Describe What Happened This Month (In Your Own Words)
                 </label>
-                <select
-                  id="q-property-type"
-                  value={propertyType}
-                  onChange={(e) => setPropertyType(e.target.value as PropertyType)}
-                  className="w-full border-2 border-[#0A0A0A] bg-white px-3 py-2.5 font-mono text-xs font-bold text-[#0A0A0A] shadow-[3px_3px_0px_#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[#FACC15]"
-                >
-                  {PROPERTY_TYPE_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
+                <span className="font-mono text-[11px] text-[#404040]">
+                  {situationDescription.length}/500
+                </span>
               </div>
-
-              <div className="space-y-2">
-                <label
-                  htmlFor="q-room-count"
-                  className="block font-display text-sm font-bold uppercase tracking-tight"
-                >
-                  Rooms / Zones (Optional)
-                </label>
-                <input
-                  id="q-room-count"
-                  type="number"
-                  min={0}
-                  max={500}
-                  placeholder="e.g. 40"
-                  value={roomCountInput}
-                  onChange={(e) => setRoomCountInput(e.target.value)}
-                  className="w-full border-2 border-[#0A0A0A] bg-white px-3 py-2.5 font-mono text-xs font-bold text-[#0A0A0A] shadow-[3px_3px_0px_#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[#FACC15]"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <label
-                  htmlFor="q-ac-count"
-                  className="block font-display text-sm font-bold uppercase tracking-tight"
-                >
-                  Number of ACs (0 if none)
-                </label>
-                <input
-                  id="q-ac-count"
-                  type="number"
-                  min={0}
-                  max={500}
-                  placeholder="e.g. 30 or 0"
-                  value={acCountInput}
-                  onChange={(e) => handleAcCountChange(e.target.value)}
-                  className="w-full border-2 border-[#0A0A0A] bg-white px-3 py-2.5 font-mono text-xs font-bold text-[#0A0A0A] shadow-[3px_3px_0px_#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[#FACC15]"
-                />
-              </div>
+              <textarea
+                id="q-situation-description"
+                rows={3}
+                maxLength={500}
+                value={situationDescription}
+                onChange={(e) => setSituationDescription(e.target.value)}
+                placeholder="e.g. We had a 4-day wedding group, kitchen chillers ran overnight, and 2nd floor ACs stayed on longer..."
+                className="w-full rounded-xl border-2 border-[#0A0A0A] bg-white px-3.5 py-2.5 font-mono text-xs text-[#0A0A0A] shadow-[3px_3px_0px_#0A0A0A] placeholder:text-[#404040]/60 focus:outline-none focus:ring-2 focus:ring-[#FACC15]"
+              />
             </div>
 
-            {/* Q2: What changed this billing period? (Multi-select chips) */}
-            <div className="space-y-2.5 border-t-2 border-dashed border-[#0A0A0A]/40 pt-5">
+            {/* Quick Context Tags (optional shortcuts, never alter math) */}
+            <div className="space-y-2 border-t border-dashed border-[#0A0A0A]/30 pt-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-display text-sm font-bold uppercase tracking-tight">
-                  Q2. What changed this billing period?
+                <p className="font-display text-xs font-bold uppercase tracking-tight text-[#404040]">
+                  Quick Context Tags (Optional — helps the AI focus)
                 </p>
                 <span className="font-mono text-[11px] text-[#404040]">
-                  Multi-select chips · {periodChanges.length} selected
+                  {periodChanges.length} selected
                 </span>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -307,9 +324,9 @@ export function ContextualQuestionnaire({
                       type="button"
                       aria-pressed={selected}
                       onClick={() => togglePeriodChange(opt.value)}
-                      className={`inline-flex items-center gap-1.5 border-2 border-[#0A0A0A] px-3 py-2 font-mono text-xs font-bold transition-all ${
+                      className={`inline-flex items-center gap-1.5 rounded-full border-2 border-[#0A0A0A] px-3 py-1.5 font-mono text-xs font-bold transition-all ${
                         selected
-                          ? "bg-[#FACC15] text-[#0A0A0A] shadow-[3px_3px_0px_#0A0A0A]"
+                          ? "bg-[#FACC15] text-[#0A0A0A] shadow-[2px_2px_0px_#0A0A0A]"
                           : "bg-[#F4F1EA] text-[#0A0A0A] hover:bg-white"
                       }`}
                     >
@@ -321,69 +338,215 @@ export function ContextualQuestionnaire({
               </div>
             </div>
 
-            {/* Describe Your Situation (Free-text user context) */}
-            <div className="space-y-2 border-t-2 border-dashed border-[#0A0A0A]/40 pt-5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
+            {/* Building Type, Rooms, ACs */}
+            <div className="grid grid-cols-1 gap-4 border-t border-dashed border-[#0A0A0A]/30 pt-4 md:grid-cols-3">
+              <div className="space-y-1.5">
                 <label
-                  htmlFor="q-situation-description"
-                  className="font-display text-sm font-bold uppercase tracking-tight"
+                  htmlFor="q-property-type"
+                  className="block font-display text-xs font-bold uppercase tracking-tight"
                 >
-                  Describe Your Situation (In Your Own Words · Optional)
+                  Property Type
                 </label>
-                <span className="font-mono text-[11px] text-[#404040]">
-                  {situationDescription.length}/500 · Treated as user-reported context
-                </span>
+                <select
+                  id="q-property-type"
+                  value={propertyType}
+                  onChange={(e) => setPropertyType(e.target.value as PropertyType)}
+                  className="w-full rounded-xl border-2 border-[#0A0A0A] bg-white px-3 py-2.5 font-mono text-xs font-bold text-[#0A0A0A] shadow-[3px_3px_0px_#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[#FACC15]"
+                >
+                  {PROPERTY_TYPE_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
               </div>
-              <textarea
-                id="q-situation-description"
-                rows={3}
-                maxLength={500}
-                value={situationDescription}
-                onChange={(e) => setSituationDescription(e.target.value)}
-                placeholder="e.g. We run a 25-room hotel with 15 ACs (no AC on the 3rd floor). Last month we hosted a 4-day wedding group and kitchen chillers ran overnight..."
-                className="w-full border-2 border-[#0A0A0A] bg-white px-3 py-2.5 font-mono text-xs text-[#0A0A0A] shadow-[3px_3px_0px_#0A0A0A] placeholder:text-[#404040]/60 focus:outline-none focus:ring-2 focus:ring-[#FACC15]"
-              />
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="q-room-count"
+                  className="block font-display text-xs font-bold uppercase tracking-tight"
+                >
+                  Rooms / Zones (Optional)
+                </label>
+                <input
+                  id="q-room-count"
+                  type="number"
+                  min={0}
+                  max={500}
+                  placeholder="e.g. 40"
+                  value={roomCountInput}
+                  onChange={(e) => setRoomCountInput(e.target.value)}
+                  className="w-full rounded-xl border-2 border-[#0A0A0A] bg-white px-3 py-2.5 font-mono text-xs font-bold text-[#0A0A0A] shadow-[3px_3px_0px_#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[#FACC15]"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="q-ac-count"
+                  className="block font-display text-xs font-bold uppercase tracking-tight"
+                >
+                  Number of ACs (0 if none)
+                </label>
+                <input
+                  id="q-ac-count"
+                  type="number"
+                  min={0}
+                  max={500}
+                  placeholder="e.g. 30 or 0"
+                  value={acCountInput}
+                  onChange={(e) => handleAcCountChange(e.target.value)}
+                  className="w-full rounded-xl border-2 border-[#0A0A0A] bg-white px-3 py-2.5 font-mono text-xs font-bold text-[#0A0A0A] shadow-[3px_3px_0px_#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[#FACC15]"
+                />
+              </div>
             </div>
           </>
         ) : (
           <>
-            <div
-              className={`grid grid-cols-1 gap-4 ${
-                acCountInput.trim() === "0" ? "md:grid-cols-2" : "md:grid-cols-3"
-              }`}
-            >
-              {/* Q3: Primary heavy-load appliance category dropdown (from live inventory) */}
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="q-primary-appliance"
-                  className="block font-display text-xs font-bold uppercase tracking-tight"
+            {/* Multi-Equipment List with Custom Names + Operating Hours */}
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="font-display text-sm font-bold uppercase tracking-tight">
+                    Describe Your Equipment &amp; Operating Hours
+                  </p>
+                  <p className="font-mono text-[11px] text-[#404040]">
+                    Add any machines, ACs, heaters, or kitchen gear and how many hours/day they ran.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={addEquipmentRow}
+                  className="btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs uppercase"
                 >
-                  Primary Heavy-Load Equipment
-                </label>
-                <select
-                  id="q-primary-appliance"
-                  value={primaryHeavyAppliance}
-                  onChange={(e) =>
-                    setPrimaryHeavyAppliance(
-                      e.target.value as QuestionnaireAnswers["primaryHeavyAppliance"]
-                    )
-                  }
-                  className="w-full border-2 border-[#0A0A0A] bg-white px-3 py-2.5 font-mono text-xs font-bold text-[#0A0A0A] shadow-[3px_3px_0px_#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[#FACC15]"
-                >
-                  {availableTypes.map((type) => (
-                    <option key={type} value={type}>
-                      {TYPE_META[type]} ({counts[type]} units)
-                    </option>
-                  ))}
-                  <option value="none">
-                    {availableTypes.length > 0
-                      ? "None / Building-level only"
-                      : "Building-level only (no inventory loaded)"}
-                  </option>
-                </select>
+                  <Plus className="h-3.5 w-3.5" />
+                  Add Equipment
+                </button>
               </div>
 
-              {/* Typical AC setpoint dropdown (hidden when user reported 0 ACs) */}
+              <div className="space-y-2.5">
+                {equipmentItems.map((item, idx) => (
+                  <div
+                    key={idx}
+                    className="grid grid-cols-1 items-end gap-2.5 rounded-xl border-2 border-[#0A0A0A] bg-[#F4F1EA] p-3 md:grid-cols-[1.4fr_1.4fr_0.7fr_0.8fr_0.8fr_auto]"
+                  >
+                    <div className="space-y-1">
+                      <label className="block font-mono text-[10px] font-bold uppercase text-[#404040]">
+                        Preset Type
+                      </label>
+                      <select
+                        value={
+                          EQUIPMENT_PRESETS.includes(item.name)
+                            ? item.name
+                            : "Other Equipment"
+                        }
+                        onChange={(e) =>
+                          updateEquipmentRow(idx, { name: e.target.value })
+                        }
+                        className="w-full rounded-lg border border-[#0A0A0A] bg-white px-2.5 py-2 font-mono text-xs font-bold"
+                      >
+                        {EQUIPMENT_PRESETS.map((p) => (
+                          <option key={p} value={p}>
+                            {p}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="block font-mono text-[10px] font-bold uppercase text-[#404040]">
+                        Instrument Name
+                      </label>
+                      <input
+                        type="text"
+                        value={item.name}
+                        onChange={(e) =>
+                          updateEquipmentRow(idx, { name: e.target.value })
+                        }
+                        placeholder="e.g. Espresso Machine"
+                        className="w-full rounded-lg border border-[#0A0A0A] bg-white px-2.5 py-2 font-mono text-xs font-bold"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="block font-mono text-[10px] font-bold uppercase text-[#404040]">
+                        Units
+                      </label>
+                      <input
+                        type="number"
+                        min={1}
+                        max={1000}
+                        value={item.count ?? 1}
+                        onChange={(e) =>
+                          updateEquipmentRow(idx, {
+                            count: Math.max(1, Number(e.target.value) || 1),
+                          })
+                        }
+                        className="w-full rounded-lg border border-[#0A0A0A] bg-white px-2.5 py-2 font-mono text-xs font-bold"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="block font-mono text-[10px] font-bold uppercase text-[#404040]">
+                        Prev Hrs/Day
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        max={24}
+                        step={0.5}
+                        value={item.previousDailyHours}
+                        onChange={(e) =>
+                          updateEquipmentRow(idx, {
+                            previousDailyHours: Math.min(
+                              24,
+                              Math.max(0, Number(e.target.value) || 0)
+                            ),
+                          })
+                        }
+                        className="w-full rounded-lg border border-[#0A0A0A] bg-white px-2.5 py-2 font-mono text-xs font-bold"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="block font-mono text-[10px] font-bold uppercase text-[#404040]">
+                        Curr Hrs/Day
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        max={24}
+                        step={0.5}
+                        value={item.currentDailyHours}
+                        onChange={(e) =>
+                          updateEquipmentRow(idx, {
+                            currentDailyHours: Math.min(
+                              24,
+                              Math.max(0, Number(e.target.value) || 0)
+                            ),
+                          })
+                        }
+                        className="w-full rounded-lg border border-[#0A0A0A] bg-[#FFF3C4] px-2.5 py-2 font-mono text-xs font-bold"
+                      />
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => removeEquipmentRow(idx)}
+                      className="rounded-lg border border-[#0A0A0A] bg-white p-2 text-[#FF4D4D] hover:bg-[#FEF2F2]"
+                      aria-label={`Remove ${item.name}`}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div
+              className={`grid grid-cols-1 gap-4 border-t border-dashed border-[#0A0A0A]/30 pt-4 ${
+                acCountInput.trim() === "0" ? "md:grid-cols-1" : "md:grid-cols-2"
+              }`}
+            >
               {acCountInput.trim() !== "0" && (
                 <div className="space-y-1.5">
                   <label
@@ -398,7 +561,7 @@ export function ContextualQuestionnaire({
                     onChange={(e) =>
                       setAcSetpointRange(e.target.value as AcSetpointRange)
                     }
-                    className="w-full border-2 border-[#0A0A0A] bg-white px-3 py-2.5 font-mono text-xs font-bold text-[#0A0A0A] shadow-[3px_3px_0px_#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[#FACC15]"
+                    className="w-full rounded-xl border-2 border-[#0A0A0A] bg-white px-3 py-2.5 font-mono text-xs font-bold text-[#0A0A0A] shadow-[3px_3px_0px_#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[#FACC15]"
                   >
                     {AC_SETPOINT_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
@@ -409,7 +572,6 @@ export function ContextualQuestionnaire({
                 </div>
               )}
 
-              {/* Maintenance / inspection status dropdown */}
               <div className="space-y-1.5">
                 <label
                   htmlFor="q-maintenance-status"
@@ -423,7 +585,7 @@ export function ContextualQuestionnaire({
                   onChange={(e) =>
                     setMaintenanceStatus(e.target.value as MaintenanceStatus)
                   }
-                  className="w-full border-2 border-[#0A0A0A] bg-white px-3 py-2.5 font-mono text-xs font-bold text-[#0A0A0A] shadow-[3px_3px_0px_#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[#FACC15]"
+                  className="w-full rounded-xl border-2 border-[#0A0A0A] bg-white px-3 py-2.5 font-mono text-xs font-bold text-[#0A0A0A] shadow-[3px_3px_0px_#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[#FACC15]"
                 >
                   {MAINTENANCE_STATUS_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -433,63 +595,6 @@ export function ContextualQuestionnaire({
                 </select>
               </div>
             </div>
-
-            {/* Q4: Conditional Daily Operating Hours Change Slider */}
-            {showHoursSlider ? (
-              <div className="space-y-3 border-t-2 border-dashed border-[#0A0A0A]/40 pt-5">
-                <p className="font-display text-sm font-bold uppercase tracking-tight">
-                  Q4. Daily Operating Hours Change (
-                  {TYPE_META[primaryHeavyAppliance as ApplianceType] ??
-                    "Primary Load"}
-                  )
-                </p>
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div className="border-2 border-[#0A0A0A] bg-[#F4F1EA] p-3">
-                    <div className="flex items-center justify-between font-mono text-xs font-bold">
-                      <span>PREVIOUS HRS / DAY</span>
-                      <span className="border border-[#0A0A0A] bg-white px-2 py-0.5">
-                        {prevHours} hrs
-                      </span>
-                    </div>
-                    <input
-                      type="range"
-                      aria-label="Previous daily operating hours"
-                      min={0}
-                      max={24}
-                      step={0.5}
-                      value={prevHours}
-                      onChange={(e) => setPrevHours(Number(e.target.value))}
-                      className="mt-3 w-full accent-[#22C55E]"
-                    />
-                  </div>
-                  <div className="border-2 border-[#0A0A0A] bg-[#F4F1EA] p-3">
-                    <div className="flex items-center justify-between font-mono text-xs font-bold">
-                      <span>CURRENT HRS / DAY</span>
-                      <span className="border border-[#0A0A0A] bg-[#FACC15] px-2 py-0.5">
-                        {currHours} hrs
-                      </span>
-                    </div>
-                    <input
-                      type="range"
-                      aria-label="Current daily operating hours"
-                      min={0}
-                      max={24}
-                      step={0.5}
-                      value={currHours}
-                      onChange={(e) => setCurrHours(Number(e.target.value))}
-                      className="mt-3 w-full accent-[#3B82F6]"
-                    />
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <div className="border-2 border-dashed border-[#0A0A0A]/40 bg-[#F4F1EA] p-3 font-mono text-xs text-[#404040]">
-                Q4 (Daily operating hours slider) skipped automatically because{" "}
-                {isNothingChanged
-                  ? '"Nothing changed" was selected in Step 1.'
-                  : "no appliance inventory category is selected."}
-              </div>
-            )}
           </>
         )}
 
@@ -501,7 +606,7 @@ export function ContextualQuestionnaire({
             className="btn-secondary inline-flex items-center gap-1.5 px-4 py-2.5 text-xs uppercase disabled:opacity-50"
           >
             <SkipForward className="h-3.5 w-3.5" />
-            Skip &amp; Run Council
+            Skip &amp; Run AI
           </button>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -522,7 +627,7 @@ export function ContextualQuestionnaire({
                 onClick={() => setStep(2)}
                 className="btn-volt inline-flex items-center gap-2 px-5 py-2.5 text-sm"
               >
-                Next: Equipment Context
+                Next: Your Equipment
                 <ArrowRight className="h-4 w-4" />
               </button>
             ) : (
@@ -533,8 +638,8 @@ export function ContextualQuestionnaire({
                 className="btn-volt inline-flex items-center gap-2 px-6 py-3 text-sm disabled:opacity-50"
               >
                 {isInvestigating
-                  ? "Running 4-Member Council..."
-                  : "Start AI Investigation"}
+                  ? "Reviewing Your Info..."
+                  : "Get Plain-English Answer"}
                 <ArrowRight className="h-4 w-4" />
               </button>
             )}

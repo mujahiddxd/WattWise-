@@ -99,6 +99,15 @@ export const MaintenanceStatusSchema = z.enum([
   "unknown",
 ]);
 
+export const EquipmentUsageEntrySchema = z
+  .object({
+    name: z.string().trim().min(1).max(80),
+    count: z.number().int().min(1).max(1000).optional(),
+    previousDailyHours: z.number().min(0).max(24),
+    currentDailyHours: z.number().min(0).max(24),
+  })
+  .strict();
+
 export const QuestionnaireAnswersSchema = z
   .object({
     skipped: z.boolean().optional(),
@@ -122,6 +131,7 @@ export const QuestionnaireAnswersSchema = z
         '"Nothing changed" or "Not sure" cannot be combined with other change options'
       ),
     situationDescription: z.string().trim().max(500).optional(),
+    equipmentItems: z.array(EquipmentUsageEntrySchema).max(15).optional(),
     primaryHeavyAppliance: PrimaryHeavyApplianceSchema,
     previousDailyHours: z.number().min(0).max(24).optional(),
     currentDailyHours: z.number().min(0).max(24).optional(),
@@ -166,5 +176,11 @@ export function formatQuestionnaireSummary(answers: QuestionnaireAnswers): strin
   const notes = answers.situationDescription?.trim()
     ? ` · "${answers.situationDescription.trim()}"`
     : "";
-  return `${propLabel}${scaleLabel} · ${changesLabel} · AC ${setpointLabel}${notes}`;
+  const equip =
+    answers.equipmentItems && answers.equipmentItems.length > 0
+      ? ` · Equipment: ${answers.equipmentItems
+          .map((e) => `${e.name} (${e.previousDailyHours}→${e.currentDailyHours}h)`)
+          .join(", ")}`
+      : "";
+  return `${propLabel}${scaleLabel} · ${changesLabel} · AC ${setpointLabel}${equip}${notes}`;
 }

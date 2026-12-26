@@ -41,6 +41,13 @@ export type MaintenanceStatus =
   | "not_serviced_6m_plus"
   | "unknown";
 
+export interface EquipmentUsageEntry {
+  name: string;
+  count?: number;
+  previousDailyHours: number;
+  currentDailyHours: number;
+}
+
 export interface QuestionnaireAnswers {
   skipped?: boolean;
   propertyType: PropertyType;
@@ -48,6 +55,7 @@ export interface QuestionnaireAnswers {
   acCount?: number;
   periodChanges: PeriodChangeOption[];
   situationDescription?: string;
+  equipmentItems?: EquipmentUsageEntry[];
   primaryHeavyAppliance:
     | "ac"
     | "fan"

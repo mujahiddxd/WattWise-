@@ -73,10 +73,64 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
   const previousBill = bills.length >= 2 ? bills[bills.length - 2] : undefined;
 
   if (sampleStep !== "closed") {
+    const csvPreviewLines = [
+      "bill_label,billing_days,total_kwh,total_bill_inr,meter_readings",
+      ...initialData.dataset.bills.slice(0, 4).map(
+        (b) =>
+          `${b.billLabel},${b.billingDays},${b.totalKwh},${b.totalBillInr},${
+            b.previousReadingKwh ?? ""
+          }->${b.currentReadingKwh ?? ""}`
+      ),
+      "...",
+    ].join("\n");
+
+    const fullSampleCsv = [
+      "bill_label,start_date,end_date,billing_days,total_kwh,total_bill_inr,consumer_number,meter_id,previous_reading_kwh,current_reading_kwh,sanctioned_load_kw,max_demand_kw",
+      ...initialData.dataset.bills.map((b) =>
+        [
+          b.billLabel,
+          b.startDate,
+          b.endDate,
+          b.billingDays,
+          b.totalKwh,
+          b.totalBillInr,
+          b.consumerNumber ?? "",
+          b.meterId ?? "",
+          b.previousReadingKwh ?? "",
+          b.currentReadingKwh ?? "",
+          b.sanctionedLoadKw ?? "",
+          b.maxDemandKw ?? "",
+        ].join(",")
+      ),
+    ].join("\n");
+
     return (
       <div className="min-h-screen bg-canvas text-ink-primary">
         <TopNav />
-        <main className="mx-auto flex max-w-2xl flex-col justify-center px-4 py-12 md:px-6">
+        <main className="mx-auto flex max-w-3xl flex-col justify-center gap-5 px-4 py-10 md:px-6">
+          {/* 3-Step Flow Indicator */}
+          <div className="flex flex-wrap items-center justify-center gap-2 font-mono text-xs font-bold uppercase">
+            <span
+              className={`rounded-full border-2 border-[#0A0A0A] px-3 py-1 ${
+                sampleStep === "csv" ? "bg-[#FACC15]" : "bg-[#22C55E]"
+              }`}
+            >
+              1. Attach Bill CSV
+            </span>
+            <span>→</span>
+            <span
+              className={`rounded-full border-2 border-[#0A0A0A] px-3 py-1 ${
+                sampleStep === "passbook" ? "bg-[#FACC15]" : "bg-white"
+              }`}
+            >
+              2. Review 6-Month Passbook
+            </span>
+            <span>→</span>
+            <span className="rounded-full border-2 border-[#0A0A0A] bg-white px-3 py-1 opacity-70">
+              3. Quick Answer
+            </span>
+          </div>
+
           {sampleStep === "csv" ? (
             <div className="card-brutal-hero overflow-hidden bg-white">
               <div className="flex items-center justify-between border-b-[3px] border-[#0A0A0A] bg-[#FACC15] px-5 py-3">
@@ -88,30 +142,37 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
                     Add Hotel Electricity Bill CSV
                   </h1>
                 </div>
+                <a
+                  href={`data:text/csv;charset=utf-8,${encodeURIComponent(fullSampleCsv)}`}
+                  download="sample-hotel-6m-bills.csv"
+                  className="btn-secondary px-3 py-1.5 text-[11px] uppercase"
+                >
+                  Download CSV
+                </a>
               </div>
 
-              <div className="space-y-5 p-6">
+              <div className="space-y-4 p-6">
                 <p className="text-sm leading-relaxed text-[#404040]">
-                  Before viewing the dashboard, attach the sample 6-month electricity bill CSV for a
-                  hotel so WattWise can read and check the monthly bills:
+                  We&rsquo;re attaching a 6-month electricity bill CSV (March–August 2026) so
+                  WattWise can verify meter readings, billing days, and usage spikes:
                 </p>
 
-                <div className="space-y-2 border-2 border-dashed border-[#0A0A0A] bg-[#F4F1EA] p-4">
+                <div className="space-y-3 rounded-xl border-2 border-dashed border-[#0A0A0A] bg-[#F4F1EA] p-4">
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-2 font-mono text-xs font-bold text-[#0A0A0A]">
                       <Upload className="h-4 w-4" />
                       sample-hotel-6m-bills.csv
                     </span>
-                    <span className="border border-[#0A0A0A] bg-[#22C55E] px-2 py-0.5 font-mono text-[10px] font-bold uppercase">
+                    <span className="rounded-full border border-[#0A0A0A] bg-[#22C55E] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase">
                       Ready · 6 Rows
                     </span>
                   </div>
-                  <p className="font-mono text-[11px] text-[#404040]">
-                    Columns: bill_label, start_date, end_date, billing_days, total_kwh, total_bill_inr
-                  </p>
+                  <pre className="overflow-x-auto rounded-lg border border-[#0A0A0A]/25 bg-white p-3 font-mono text-[11px] leading-relaxed text-[#0A0A0A]">
+                    {csvPreviewLines}
+                  </pre>
                 </div>
 
-                <div className="flex items-center justify-between gap-3 pt-2">
+                <div className="flex items-center justify-between gap-3 pt-1">
                   <Link href="/" className="btn-secondary px-4 py-2.5 text-xs uppercase">
                     ← Cancel
                   </Link>

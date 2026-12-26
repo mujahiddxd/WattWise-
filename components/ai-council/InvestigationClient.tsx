@@ -251,6 +251,28 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
                 <p className="text-base font-semibold leading-relaxed text-[#0A0A0A]">
                   {investigationResult.agents.auditor.summary}
                 </p>
+                {questionnaireAnswers && !questionnaireAnswers.skipped && (
+                  <div className="rounded-xl border border-[#0A0A0A]/20 bg-[#F4F1EA] p-3 text-xs text-[#404040]">
+                    <span className="font-mono font-bold uppercase text-[#0A0A0A]">
+                      Your Context Included:{" "}
+                    </span>
+                    {questionnaireAnswers.situationDescription?.trim()
+                      ? `"${questionnaireAnswers.situationDescription.trim()}"`
+                      : "Selected building tags"}
+                    {questionnaireAnswers.equipmentItems &&
+                      questionnaireAnswers.equipmentItems.length > 0 && (
+                        <span>
+                          {" · "}
+                          {questionnaireAnswers.equipmentItems
+                            .map(
+                              (e) =>
+                                `${e.name} (${e.count ?? 1}x, ${e.previousDailyHours}→${e.currentDailyHours}h)`
+                            )
+                            .join(", ")}
+                        </span>
+                      )}
+                  </div>
+                )}
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                   <div className="flex items-start gap-2.5 border border-[#0A0A0A]/20 bg-[#F4F1EA] p-3 text-sm">
                     <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#3B82F6]" />
