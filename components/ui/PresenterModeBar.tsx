@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Presentation, ChevronLeft, ChevronRight, RotateCcw, X } from "lucide-react";
 import { useInvestigationStore } from "@/store/investigationStore";
@@ -28,10 +28,13 @@ export function PresenterModeBar() {
 
   const currentIdx = DEMO_ROUTES.findIndex((r) => pathname.startsWith(r.href));
 
-  const goTo = (idx: number) => {
-    const clamped = Math.max(0, Math.min(DEMO_ROUTES.length - 1, idx));
-    router.push(DEMO_ROUTES[clamped].href);
-  };
+  const goTo = useCallback(
+    (idx: number) => {
+      const clamped = Math.max(0, Math.min(DEMO_ROUTES.length - 1, idx));
+      router.push(DEMO_ROUTES[clamped].href);
+    },
+    [router]
+  );
 
   const handleReset = () => {
     resetToHotelDemo();
@@ -40,10 +43,10 @@ export function PresenterModeBar() {
   };
 
   useEffect(() => {
+    if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-      if (!open) return;
 
       if (["1", "2", "3", "4", "5"].includes(e.key)) {
         goTo(Number(e.key) - 1);
@@ -55,7 +58,7 @@ export function PresenterModeBar() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  });
+  }, [open, currentIdx, goTo]);
 
   if (!open) {
     return (

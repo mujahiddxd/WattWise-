@@ -1,11 +1,11 @@
 import { Suspense } from "react";
-import { runHotelInvestigationEngine } from "@/lib/calculations";
+import { getHotelInitialPageData } from "@/lib/calculations";
 import { DashboardClient } from "@/components/dashboard/DashboardClient";
 
 export const dynamic = "force-dynamic";
 
 export default function DashboardPage() {
-  const result = runHotelInvestigationEngine();
+  const initialData = getHotelInitialPageData();
 
   return (
     <Suspense
@@ -15,18 +15,7 @@ export default function DashboardPage() {
         </div>
       }
     >
-      <DashboardClient
-        initialData={{
-          investigationId: result.investigationId,
-          dataset: result.dataset,
-          reconciliation: result.reconciliation,
-          normalizedBills: result.normalizedBills,
-          attribution: result.attribution,
-          anomalies: result.anomalies,
-          currentTariffBreakdown: result.currentTariffBreakdown,
-          exhibits: result.exhibits,
-        }}
-      />
+      <DashboardClient initialData={initialData} />
     </Suspense>
   );
 }

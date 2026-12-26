@@ -46,15 +46,21 @@ export interface LoadedHotelDataset {
   hourlyConsumption: HourlyConsumptionRecord[];
 }
 
+const datasetCache = new Map<string, LoadedHotelDataset>();
+
 export function loadHotelDataset(
   baseDir = path.join(process.cwd(), "data", "hotel")
 ): LoadedHotelDataset {
+  const resolvedDir = path.resolve(baseDir);
+  const cached = datasetCache.get(resolvedDir);
+  if (cached) return cached;
+
   const readJson = <T>(fileName: string): T => {
-    const raw = fs.readFileSync(path.join(baseDir, fileName), "utf-8");
+    const raw = fs.readFileSync(path.join(resolvedDir, fileName), "utf-8");
     return JSON.parse(raw) as T;
   };
 
-  const billsRaw = fs.readFileSync(path.join(baseDir, "bills.csv"), "utf-8");
+  const billsRaw = fs.readFileSync(path.join(resolvedDir, "bills.csv"), "utf-8");
   const parsedBills = Papa.parse<Record<string, string>>(billsRaw, {
     header: true,
     skipEmptyLines: true,
@@ -80,7 +86,7 @@ export function loadHotelDataset(
     };
   });
 
-  const hourlyRaw = fs.readFileSync(path.join(baseDir, "hourly-consumption.csv"), "utf-8");
+  const hourlyRaw = fs.readFileSync(path.join(resolvedDir, "hourly-consumption.csv"), "utf-8");
   const parsedHourly = Papa.parse<Record<string, string>>(hourlyRaw, {
     header: true,
     skipEmptyLines: true,
@@ -100,7 +106,7 @@ export function loadHotelDataset(
     };
   });
 
-  return {
+  const loaded: LoadedHotelDataset = {
     building: readJson<BuildingConfig>("building.json"),
     rooms: readJson<RoomRecord[]>("rooms.json"),
     appliances: readJson<ApplianceRecord[]>("appliances.json"),
@@ -110,4 +116,7 @@ export function loadHotelDataset(
     bills,
     hourlyConsumption,
   };
+
+  datasetCache.set(resolvedDir, loaded);
+  return loaded;
 }

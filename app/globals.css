@@ -3,6 +3,9 @@
 @tailwind utilities;
 
 :root {
+  --font-space-grotesk: "Space Grotesk", "Inter", system-ui, -apple-system, sans-serif;
+  --font-plus-jakarta-sans: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+  --font-jetbrains-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --bg-canvas: #f4f1ea;
   --bg-surface: #ffffff;
   --ink-primary: #0a0a0a;
@@ -124,6 +127,19 @@ body {
     padding: 0.125rem 0.5rem;
     border-radius: 0px;
     letter-spacing: 0.04em;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .meter-block {
+    animation: meter-in 0.35s ease-out 0.4s both;
+  }
+
+  @keyframes meter-in {
+    from {
+      opacity: 0;
+      transform: translateY(-12px);
+    }
   }
 }
 

@@ -20,27 +20,10 @@ import { CsvUploadModal } from "./CsvUploadModal";
 import { useInvestigationStore } from "@/store/investigationStore";
 import { useSimulationStore } from "@/store/simulationStore";
 import { formatInr } from "@/lib/calculations/format";
-import type { SerializableHotelDataset } from "@/lib/calculations/client-engine";
-import type {
-  AttributionResult,
-  DetectedAnomaly,
-  ExhibitMap,
-  NormalizedBillRecord,
-  ReconciliationSummary,
-  TariffBreakdown,
-} from "@/types";
+import type { HotelPageInitialData } from "@/lib/hooks/useActiveInvestigationModel";
 
 interface DashboardClientProps {
-  initialData: {
-    investigationId: string;
-    dataset: SerializableHotelDataset;
-    reconciliation: ReconciliationSummary;
-    normalizedBills: NormalizedBillRecord[];
-    attribution: AttributionResult;
-    anomalies: DetectedAnomaly[];
-    currentTariffBreakdown: TariffBreakdown;
-    exhibits: ExhibitMap;
-  };
+  initialData: HotelPageInitialData;
 }
 
 export function DashboardClient({ initialData }: DashboardClientProps) {
@@ -55,6 +38,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
   const normalizedBills = useInvestigationStore((s) => s.normalizedBills);
   const attribution = useInvestigationStore((s) => s.attribution);
   const anomalies = useInvestigationStore((s) => s.anomalies);
+  const exhibits = useInvestigationStore((s) => s.exhibits);
   const reconciliation = useInvestigationStore((s) => s.reconciliation);
   const resetToHotelDemo = useInvestigationStore((s) => s.resetToHotelDemo);
   const customBuilding = useSimulationStore((s) => s.customBuilding);
@@ -73,6 +57,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
   const bills = hydrated ? normalizedBills : initialData.normalizedBills;
   const attr = hydrated ? attribution : initialData.attribution;
   const activeAnomalies = hydrated ? anomalies : initialData.anomalies;
+  const activeExhibits = hydrated ? exhibits : initialData.exhibits;
   const recon = hydrated ? reconciliation : initialData.reconciliation;
   const dataset = originalHotelDataset ?? initialData.dataset;
   const isHotelDemo = dataSourceMode === "hotel_demo";
@@ -294,8 +279,11 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
                 </tr>
               </thead>
               <tbody>
-                {bills.map((b, idx) => {
-                  const isCurrent = idx === bills.length - 1;
+                {bills.map((b) => {
+                  const isCurrent = b.id === currentBill?.id;
+                  const billExhibit = Object.values(activeExhibits).find(
+                    (ex) => ex.stableKey === `normalized:${b.id}`
+                  );
                   return (
                     <tr
                       key={b.id}
@@ -319,7 +307,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
                         {formatInr(b.dailyCostInr, 2)}
                       </td>
                       <td className="px-4 py-2.5 text-center">
-                        <ExhibitBadge id={`E${idx + 1}`} />
+                        {billExhibit && <ExhibitBadge id={billExhibit.id} />}
                       </td>
                     </tr>
                   );

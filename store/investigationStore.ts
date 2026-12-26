@@ -82,6 +82,58 @@ interface InvestigationStoreState {
   startNewInvestigation: () => void;
 }
 
+function buildUploadedBillsState(params: {
+  bills: BillRecord[];
+  fileName: string;
+  tariffConfig: TariffConfig;
+  userModifiedTariff: boolean;
+}) {
+  const { bills, fileName, tariffConfig, userModifiedTariff } = params;
+  const uploadInvestigationId = `inv-upload-${Date.now()}`;
+  const provisional = runClientInvestigationEngine({
+    investigationId: uploadInvestigationId,
+    bills,
+    tariffConfig,
+  });
+  const latest = provisional.normalizedBills[provisional.normalizedBills.length - 1];
+  const nextTariffConfig: TariffConfig =
+    !userModifiedTariff && latest && latest.effectiveRatePerKwh > 0
+      ? {
+          ...tariffConfig,
+          mode: "flat_demo",
+          flatRatePerKwh: roundTo(latest.effectiveRatePerKwh, 2),
+          tariffLabel: `Derived from Uploaded Bill (₹${roundTo(latest.effectiveRatePerKwh, 2)}/kWh, editable)`,
+        }
+      : tariffConfig;
+  const recomputed =
+    nextTariffConfig === tariffConfig
+      ? provisional
+      : runClientInvestigationEngine({
+          investigationId: uploadInvestigationId,
+          bills,
+          tariffConfig: nextTariffConfig,
+        });
+
+  return {
+    investigationId: uploadInvestigationId,
+    dataSourceMode: "uploaded_csv" as const,
+    uploadedFileName: fileName,
+    tariffConfig: nextTariffConfig,
+    activeBills: bills,
+    normalizedBills: recomputed.normalizedBills,
+    attribution: recomputed.attribution,
+    anomalies: recomputed.anomalies,
+    reconciliation: null,
+    currentTariffBreakdown: recomputed.currentTariffBreakdown,
+    exhibits: recomputed.exhibits,
+    activeExhibitId: null,
+    questionnaireAnswers: null,
+    investigationResult: null,
+    isInvestigating: false,
+    appliedActionIds: [] as string[],
+  };
+}
+
 export const useInvestigationStore = create<InvestigationStoreState>((set, get) => ({
   hydrated: false,
   investigationId: "inv-hotel-greenstay-2026-08",
@@ -154,48 +206,14 @@ export const useInvestigationStore = create<InvestigationStoreState>((set, get) 
 
   applyUploadedBills: (bills, fileName) => {
     const { tariffConfig, userModifiedTariff } = get();
-    const uploadInvestigationId = `inv-upload-${Date.now()}`;
-    const provisional = runClientInvestigationEngine({
-      investigationId: uploadInvestigationId,
-      bills,
-      tariffConfig,
-    });
-    const latest = provisional.normalizedBills[provisional.normalizedBills.length - 1];
-    const nextTariffConfig: TariffConfig =
-      !userModifiedTariff && latest && latest.effectiveRatePerKwh > 0
-        ? {
-            ...tariffConfig,
-            mode: "flat_demo",
-            flatRatePerKwh: roundTo(latest.effectiveRatePerKwh, 2),
-            tariffLabel: `Derived from Uploaded Bill (₹${roundTo(latest.effectiveRatePerKwh, 2)}/kWh, editable)`,
-          }
-        : tariffConfig;
-    const recomputed =
-      nextTariffConfig === tariffConfig
-        ? provisional
-        : runClientInvestigationEngine({
-            investigationId: uploadInvestigationId,
-            bills,
-            tariffConfig: nextTariffConfig,
-          });
-    set({
-      investigationId: uploadInvestigationId,
-      dataSourceMode: "uploaded_csv",
-      uploadedFileName: fileName,
-      tariffConfig: nextTariffConfig,
-      activeBills: bills,
-      normalizedBills: recomputed.normalizedBills,
-      attribution: recomputed.attribution,
-      anomalies: recomputed.anomalies,
-      reconciliation: null,
-      currentTariffBreakdown: recomputed.currentTariffBreakdown,
-      exhibits: recomputed.exhibits,
-      activeExhibitId: null,
-      questionnaireAnswers: null,
-      investigationResult: null,
-      isInvestigating: false,
-      appliedActionIds: [],
-    });
+    set(
+      buildUploadedBillsState({
+        bills,
+        fileName,
+        tariffConfig,
+        userModifiedTariff,
+      })
+    );
   },
 
   appendBillPeriod: (bill, sourceLabel) => {
@@ -222,51 +240,17 @@ export const useInvestigationStore = create<InvestigationStoreState>((set, get) 
       return { ok: false, error: reason };
     }
 
-    const uploadInvestigationId = `inv-upload-${Date.now()}`;
-    const provisional = runClientInvestigationEngine({
-      investigationId: uploadInvestigationId,
-      bills: combined,
-      tariffConfig,
-    });
-    const latest = provisional.normalizedBills[provisional.normalizedBills.length - 1];
-    const nextTariffConfig: TariffConfig =
-      !userModifiedTariff && latest && latest.effectiveRatePerKwh > 0
-        ? {
-            ...tariffConfig,
-            mode: "flat_demo",
-            flatRatePerKwh: roundTo(latest.effectiveRatePerKwh, 2),
-            tariffLabel: `Derived from Uploaded Bill (₹${roundTo(latest.effectiveRatePerKwh, 2)}/kWh, editable)`,
-          }
-        : tariffConfig;
-    const recomputed =
-      nextTariffConfig === tariffConfig
-        ? provisional
-        : runClientInvestigationEngine({
-            investigationId: uploadInvestigationId,
-            bills: combined,
-            tariffConfig: nextTariffConfig,
-          });
     const nextFileName =
       sourceLabel || uploadedFileName || bill.sourceFile || "ocr-bill";
 
-    set({
-      investigationId: uploadInvestigationId,
-      dataSourceMode: "uploaded_csv",
-      uploadedFileName: nextFileName,
-      tariffConfig: nextTariffConfig,
-      activeBills: combined,
-      normalizedBills: recomputed.normalizedBills,
-      attribution: recomputed.attribution,
-      anomalies: recomputed.anomalies,
-      reconciliation: null,
-      currentTariffBreakdown: recomputed.currentTariffBreakdown,
-      exhibits: recomputed.exhibits,
-      activeExhibitId: null,
-      questionnaireAnswers: null,
-      investigationResult: null,
-      isInvestigating: false,
-      appliedActionIds: [],
-    });
+    set(
+      buildUploadedBillsState({
+        bills: combined,
+        fileName: nextFileName,
+        tariffConfig,
+        userModifiedTariff,
+      })
+    );
 
     return { ok: true };
   },

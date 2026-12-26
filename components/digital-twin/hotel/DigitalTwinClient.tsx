@@ -29,15 +29,7 @@ import { RoomInspectorPanel } from "./RoomInspectorPanel";
 import { CustomBuildingModal } from "./CustomBuildingModal";
 import { RoomCsvUploadModal } from "./RoomCsvUploadModal";
 import { AddCustomDeviceModal } from "@/components/simulator/AddCustomDeviceModal";
-import type { SerializableHotelDataset } from "@/lib/calculations/client-engine";
-import type {
-  AttributionResult,
-  DetectedAnomaly,
-  ExhibitMap,
-  NormalizedBillRecord,
-  ReconciliationSummary,
-  TariffBreakdown,
-} from "@/types";
+import type { HotelPageInitialData } from "@/lib/hooks/useActiveInvestigationModel";
 
 const HotelScene = dynamic(
   () => import("./HotelScene").then((m) => m.HotelScene),
@@ -52,16 +44,7 @@ const HotelScene = dynamic(
 );
 
 interface DigitalTwinClientProps {
-  initialData: {
-    investigationId: string;
-    dataset: SerializableHotelDataset;
-    reconciliation: ReconciliationSummary;
-    normalizedBills: NormalizedBillRecord[];
-    attribution: AttributionResult;
-    anomalies: DetectedAnomaly[];
-    currentTariffBreakdown: TariffBreakdown;
-    exhibits: ExhibitMap;
-  };
+  initialData: HotelPageInitialData;
 }
 
 export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
@@ -416,20 +399,22 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           <div className="card-brutal-hero overflow-hidden lg:col-span-8">
             {viewMode === "3d" ? (
-              <HotelScene
-                roomSummaries={sim.roomSummaries}
-                selectedFloor={selectedFloor}
-                explodeFloors={explodeFloors}
-                selectedRoomNumber={selectedRoomNumber}
-                heatmapEnabled={heatmapEnabled}
-                cameraResetTick={cameraResetTick}
-                showReception={showReception}
-                showKitchen={showKitchen}
-                onSelectRoom={selectRoom}
-                fallback2D={grid2D}
-              />
+              <div key="twin-3d">
+                <HotelScene
+                  roomSummaries={sim.roomSummaries}
+                  selectedFloor={selectedFloor}
+                  explodeFloors={explodeFloors}
+                  selectedRoomNumber={selectedRoomNumber}
+                  heatmapEnabled={heatmapEnabled}
+                  cameraResetTick={cameraResetTick}
+                  showReception={showReception}
+                  showKitchen={showKitchen}
+                  onSelectRoom={selectRoom}
+                  fallback2D={grid2D}
+                />
+              </div>
             ) : (
-              grid2D
+              <div key="twin-2d">{grid2D}</div>
             )}
 
             {/* Legend strip */}

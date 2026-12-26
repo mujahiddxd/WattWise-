@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
-import { Edges, Html } from "@react-three/drei";
+import { useEffect, useState } from "react";
+import { Edges } from "@react-three/drei";
 import { ROOM_STATUS_COLORS, type SimulatedRoomSummary } from "@/lib/simulation/hotel-sim";
+import { LabelSprite3D } from "./LabelSprite3D";
 
 interface HotelRoom3DProps {
   summary: SimulatedRoomSummary;
@@ -21,6 +22,12 @@ export function HotelRoom3D({
 }: HotelRoom3DProps) {
   const [hovered, setHovered] = useState(false);
 
+  useEffect(() => {
+    return () => {
+      document.body.style.cursor = "auto";
+    };
+  }, []);
+
   const baseColor = heatmapEnabled
     ? ROOM_STATUS_COLORS[summary.status]
     : summary.occupied
@@ -28,6 +35,12 @@ export function HotelRoom3D({
       : "#E5E0D5";
 
   const showLabel = isSelected || hovered || summary.status === "anomaly";
+  const labelBg = isSelected
+    ? "#FACC15"
+    : summary.status === "anomaly"
+      ? "#FF4D4D"
+      : "#FFFFFF";
+  const labelText = `${summary.room.roomNumber}${summary.status === "anomaly" ? " !" : ""}`;
 
   return (
     <group position={position}>
@@ -55,7 +68,7 @@ export function HotelRoom3D({
           metalness={0}
           flatShading
         />
-        <Edges color={isSelected ? "#0A0A0A" : "#0A0A0A"} threshold={15} lineWidth={isSelected ? 3 : 1} />
+        <Edges color="#0A0A0A" threshold={15} lineWidth={isSelected ? 3 : 1} />
       </mesh>
 
       {/* Stylized AC outdoor/wall unit indicator block on rooms with AC */}
@@ -79,20 +92,12 @@ export function HotelRoom3D({
       </mesh>
 
       {showLabel && (
-        <Html position={[0, 1.05, 0]} center distanceFactor={24} style={{ pointerEvents: "none" }}>
-          <div
-            className={`whitespace-nowrap border-2 border-[#0A0A0A] px-1.5 py-0.5 font-mono text-[10px] font-bold shadow-[2px_2px_0px_#0A0A0A] ${
-              isSelected
-                ? "bg-[#FACC15] text-[#0A0A0A]"
-                : summary.status === "anomaly"
-                  ? "bg-[#FF4D4D] text-[#0A0A0A]"
-                  : "bg-white text-[#0A0A0A]"
-            }`}
-          >
-            {summary.room.roomNumber}
-            {summary.status === "anomaly" ? " !" : ""}
-          </div>
-        </Html>
+        <LabelSprite3D
+          text={labelText}
+          position={[0, 1.1, 0]}
+          bgColor={labelBg}
+          scale={[1.45, 0.5, 1]}
+        />
       )}
     </group>
   );

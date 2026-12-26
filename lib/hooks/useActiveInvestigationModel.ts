@@ -1,0 +1,185 @@
+"use client";
+
+import { useEffect, useMemo } from "react";
+import { useInvestigationStore } from "@/store/investigationStore";
+import { useSimulationStore } from "@/store/simulationStore";
+import { buildHotelConservationActions } from "@/lib/recommendations/hotel-actions";
+import { computeWholeBuildingSimulation } from "@/lib/simulation/hotel-savings-lab";
+import { resolveActiveBuildingModel } from "@/lib/calculations/active-model";
+import {
+  resolveActiveRatePerKwh,
+  type SerializableHotelDataset,
+} from "@/lib/calculations/client-engine";
+import type {
+  AttributionResult,
+  ConservationAction,
+  DetectedAnomaly,
+  ExhibitMap,
+  NormalizedBillRecord,
+  ReconciliationSummary,
+  TariffBreakdown,
+} from "@/types";
+
+export interface HotelPageInitialData {
+  investigationId: string;
+  dataset: SerializableHotelDataset;
+  reconciliation: ReconciliationSummary;
+  normalizedBills: NormalizedBillRecord[];
+  attribution: AttributionResult;
+  anomalies: DetectedAnomaly[];
+  currentTariffBreakdown: TariffBreakdown;
+  exhibits: ExhibitMap;
+}
+
+/**
+ * Shared client hook hydrating the Zustand investigation store once from SSR
+ * props and deriving the synchronized active building model, tariff rate,
+ * conservation actions, and whole-building simulation.
+ */
+export function useActiveInvestigationModel(
+  initialData: HotelPageInitialData,
+  options?: { includeSimulation?: boolean }
+) {
+  const includeSimulation = options?.includeSimulation ?? true;
+
+  const hydrateFromServer = useInvestigationStore((s) => s.hydrateFromServer);
+  const hydrated = useInvestigationStore((s) => s.hydrated);
+  const investigationId = useInvestigationStore((s) => s.investigationId);
+  const dataSourceMode = useInvestigationStore((s) => s.dataSourceMode);
+  const uploadedFileName = useInvestigationStore((s) => s.uploadedFileName);
+  const originalHotelDataset = useInvestigationStore((s) => s.originalHotelDataset);
+  const normalizedBills = useInvestigationStore((s) => s.normalizedBills);
+  const attribution = useInvestigationStore((s) => s.attribution);
+  const anomalies = useInvestigationStore((s) => s.anomalies);
+  const exhibits = useInvestigationStore((s) => s.exhibits);
+  const tariffConfig = useInvestigationStore((s) => s.tariffConfig);
+  const currentTariffBreakdown = useInvestigationStore((s) => s.currentTariffBreakdown);
+  const appliedActionIds = useInvestigationStore((s) => s.appliedActionIds);
+  const toggleAppliedAction = useInvestigationStore((s) => s.toggleAppliedAction);
+
+  const roomOverrides = useSimulationStore((s) => s.roomOverrides);
+  const globalControls = useSimulationStore((s) => s.globalControls);
+  const beeSetpointPctPerDegree = useSimulationStore((s) => s.beeSetpointPctPerDegree);
+  const customBuilding = useSimulationStore((s) => s.customBuilding);
+  const customDevices = useSimulationStore((s) => s.customDevices);
+  const applyActionOverrides = useSimulationStore((s) => s.applyActionOverrides);
+  const clearActionOverrides = useSimulationStore((s) => s.clearActionOverrides);
+
+  useEffect(() => {
+    hydrateFromServer(initialData);
+  }, [hydrateFromServer, initialData]);
+
+  const dataset = originalHotelDataset ?? initialData.dataset;
+  const bills = hydrated ? normalizedBills : initialData.normalizedBills;
+  const activeAttribution = hydrated ? attribution : initialData.attribution;
+  const activeAnomalies = hydrated ? anomalies : initialData.anomalies;
+  const activeExhibits = hydrated ? exhibits : initialData.exhibits;
+  const activeTariffBreakdown = hydrated
+    ? currentTariffBreakdown
+    : initialData.currentTariffBreakdown;
+
+  const latestBill = bills[bills.length - 1];
+  const prevLabel =
+    bills[bills.length - 2]?.billLabel ?? bills[0]?.billLabel ?? "July 2026";
+  const targetLabel = latestBill?.billLabel ?? "August 2026";
+  const actualBilledDailyKwh = latestBill?.dailyKwh ?? 0;
+
+  const ratePerKwh = resolveActiveRatePerKwh({
+    tariffConfig,
+    currentTariffBreakdown: activeTariffBreakdown,
+    latestBill,
+  });
+
+  const activeModel = useMemo(
+    () =>
+      resolveActiveBuildingModel({
+        dataSourceMode,
+        hotelDataset: dataset,
+        customBuilding,
+        customDevices,
+        targetBillLabel: targetLabel,
+        actualBilledDailyKwh,
+      }),
+    [dataSourceMode, dataset, customBuilding, customDevices, targetLabel, actualBilledDailyKwh]
+  );
+
+  const availableActions = useMemo(
+    () =>
+      activeModel
+        ? buildHotelConservationActions({
+            appliances: activeModel.appliances,
+            operatingSchedules: activeModel.operatingSchedules,
+            occupancy: activeModel.occupancy,
+            replacementOptions: dataset.replacementOptions,
+            normalizedBills: bills,
+            anomalies: activeAnomalies,
+            ratePerKwh,
+            daysPerMonth: 30,
+          })
+        : [],
+    [activeModel, dataset.replacementOptions, bills, activeAnomalies, ratePerKwh]
+  );
+
+  const simResult = useMemo(
+    () =>
+      includeSimulation && activeModel
+        ? computeWholeBuildingSimulation({
+            appliances: activeModel.appliances,
+            operatingSchedules: activeModel.operatingSchedules,
+            occupancy: activeModel.occupancy,
+            replacementOptions: dataset.replacementOptions,
+            previousBillLabel: prevLabel,
+            targetBillLabel: targetLabel,
+            roomOverrides,
+            globalControls,
+            beeSetpointPctPerDegree,
+            ratePerKwh,
+            daysPerMonth: 30,
+          })
+        : null,
+    [
+      includeSimulation,
+      activeModel,
+      dataset.replacementOptions,
+      prevLabel,
+      targetLabel,
+      roomOverrides,
+      globalControls,
+      beeSetpointPctPerDegree,
+      ratePerKwh,
+    ]
+  );
+
+  const toggleActionWithOverrides = (action: ConservationAction) => {
+    const wasApplied = appliedActionIds.includes(action.id);
+    toggleAppliedAction(action.id);
+    if (wasApplied) clearActionOverrides(action);
+    else applyActionOverrides(action);
+  };
+
+  return {
+    investigationId,
+    dataSourceMode,
+    uploadedFileName,
+    dataset,
+    bills,
+    latestBill,
+    prevLabel,
+    targetLabel,
+    actualBilledDailyKwh,
+    activeAttribution,
+    activeAnomalies,
+    activeExhibits,
+    ratePerKwh,
+    activeModel,
+    availableActions,
+    simResult,
+    appliedActionIds,
+    beeSetpointPctPerDegree,
+    customDevices,
+    toggleActionWithOverrides,
+    toggleAppliedAction,
+    applyActionOverrides,
+    clearActionOverrides,
+  };
+}

@@ -1,104 +1,45 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
 import Link from "next/link";
 import { Printer, FileText, Download, ShieldAlert, CheckCircle2 } from "lucide-react";
 import { TopNav } from "@/components/ui/TopNav";
 import { EvidenceDrawer } from "@/components/ui/EvidenceDrawer";
 import { ExhibitBadge } from "@/components/ui/ExhibitBadge";
 import { useInvestigationStore } from "@/store/investigationStore";
-import { useSimulationStore } from "@/store/simulationStore";
-import { buildHotelConservationActions } from "@/lib/recommendations/hotel-actions";
-import { computeWholeBuildingSimulation } from "@/lib/simulation/hotel-savings-lab";
 import { compareApplianceAlternative } from "@/lib/calculations/appliance-energy";
-import { resolveActiveBuildingModel } from "@/lib/calculations/active-model";
 import {
-  resolveActiveRatePerKwh,
-  type SerializableHotelDataset,
-} from "@/lib/calculations/client-engine";
+  useActiveInvestigationModel,
+  type HotelPageInitialData,
+} from "@/lib/hooks/useActiveInvestigationModel";
 import {
   MANDATORY_REPORT_DISCLAIMER,
   buildAuditReportMarkdown,
 } from "@/lib/report/build-report-markdown";
 import { formatInr, formatSignedPct } from "@/lib/calculations/format";
-import type {
-  AttributionResult,
-  DetectedAnomaly,
-  ExhibitMap,
-  NormalizedBillRecord,
-  ReconciliationSummary,
-  TariffBreakdown,
-} from "@/types";
 
 interface AuditReportClientProps {
-  initialData: {
-    investigationId: string;
-    dataset: SerializableHotelDataset;
-    reconciliation: ReconciliationSummary;
-    normalizedBills: NormalizedBillRecord[];
-    attribution: AttributionResult;
-    anomalies: DetectedAnomaly[];
-    currentTariffBreakdown: TariffBreakdown;
-    exhibits: ExhibitMap;
-  };
+  initialData: HotelPageInitialData;
 }
 
 export function AuditReportClient({ initialData }: AuditReportClientProps) {
-  const hydrateFromServer = useInvestigationStore((s) => s.hydrateFromServer);
-  const hydrated = useInvestigationStore((s) => s.hydrated);
-  const investigationId = useInvestigationStore((s) => s.investigationId);
-  const dataSourceMode = useInvestigationStore((s) => s.dataSourceMode);
-  const uploadedFileName = useInvestigationStore((s) => s.uploadedFileName);
-  const originalHotelDataset = useInvestigationStore((s) => s.originalHotelDataset);
-  const normalizedBills = useInvestigationStore((s) => s.normalizedBills);
-  const attribution = useInvestigationStore((s) => s.attribution);
-  const anomalies = useInvestigationStore((s) => s.anomalies);
-  const exhibits = useInvestigationStore((s) => s.exhibits);
-  const tariffConfig = useInvestigationStore((s) => s.tariffConfig);
-  const currentTariffBreakdown = useInvestigationStore((s) => s.currentTariffBreakdown);
   const investigationResult = useInvestigationStore((s) => s.investigationResult);
-  const appliedActionIds = useInvestigationStore((s) => s.appliedActionIds);
 
-  const roomOverrides = useSimulationStore((s) => s.roomOverrides);
-  const globalControls = useSimulationStore((s) => s.globalControls);
-  const beeSetpointPctPerDegree = useSimulationStore((s) => s.beeSetpointPctPerDegree);
-  const customBuilding = useSimulationStore((s) => s.customBuilding);
-  const customDevices = useSimulationStore((s) => s.customDevices);
-
-  useEffect(() => {
-    hydrateFromServer(initialData);
-  }, [hydrateFromServer, initialData]);
-
-  const dataset = originalHotelDataset ?? initialData.dataset;
-  const bills = hydrated ? normalizedBills : initialData.normalizedBills;
-  const attr = hydrated ? attribution : initialData.attribution;
-  const activeAnoms = hydrated ? anomalies : initialData.anomalies;
-  const activeExhibits = hydrated ? exhibits : initialData.exhibits;
-  const activeTariffBreakdown = hydrated
-    ? currentTariffBreakdown
-    : initialData.currentTariffBreakdown;
-  const latestBill = bills[bills.length - 1];
-  const ratePerKwh = resolveActiveRatePerKwh({
-    tariffConfig,
-    currentTariffBreakdown: activeTariffBreakdown,
-    latestBill,
-  });
-  const prevLabel = bills[bills.length - 2]?.billLabel ?? bills[0]?.billLabel ?? "July 2026";
-  const targetLabel = latestBill?.billLabel ?? "August 2026";
-  const actualBilledDailyKwh = latestBill?.dailyKwh ?? 0;
-
-  const activeModel = useMemo(
-    () =>
-      resolveActiveBuildingModel({
-        dataSourceMode,
-        hotelDataset: dataset,
-        customBuilding,
-        customDevices,
-        targetBillLabel: targetLabel,
-        actualBilledDailyKwh,
-      }),
-    [dataSourceMode, dataset, customBuilding, customDevices, targetLabel, actualBilledDailyKwh]
-  );
+  const {
+    investigationId,
+    dataSourceMode,
+    uploadedFileName,
+    dataset,
+    bills,
+    activeAttribution: attr,
+    activeAnomalies: activeAnoms,
+    activeExhibits,
+    ratePerKwh,
+    activeModel,
+    availableActions,
+    simResult,
+    appliedActionIds,
+    beeSetpointPctPerDegree,
+  } = useActiveInvestigationModel(initialData);
 
   const buildingName = activeModel
     ? activeModel.building.name
@@ -108,52 +49,6 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
   const locationLabel = activeModel
     ? `${activeModel.building.location.city}, ${activeModel.building.location.state}`
     : "Whole-building export";
-
-  const availableActions = useMemo(
-    () =>
-      activeModel
-        ? buildHotelConservationActions({
-            appliances: activeModel.appliances,
-            operatingSchedules: activeModel.operatingSchedules,
-            occupancy: activeModel.occupancy,
-            replacementOptions: dataset.replacementOptions,
-            normalizedBills: bills,
-            anomalies: activeAnoms,
-            ratePerKwh,
-            daysPerMonth: 30,
-          })
-        : [],
-    [activeModel, dataset.replacementOptions, bills, activeAnoms, ratePerKwh]
-  );
-
-  const simResult = useMemo(
-    () =>
-      activeModel
-        ? computeWholeBuildingSimulation({
-            appliances: activeModel.appliances,
-            operatingSchedules: activeModel.operatingSchedules,
-            occupancy: activeModel.occupancy,
-            replacementOptions: dataset.replacementOptions,
-            previousBillLabel: prevLabel,
-            targetBillLabel: targetLabel,
-            roomOverrides,
-            globalControls,
-            beeSetpointPctPerDegree,
-            ratePerKwh,
-            daysPerMonth: 30,
-          })
-        : null,
-    [
-      activeModel,
-      dataset.replacementOptions,
-      prevLabel,
-      targetLabel,
-      roomOverrides,
-      globalControls,
-      beeSetpointPctPerDegree,
-      ratePerKwh,
-    ]
-  );
 
   const downloadBlob = (content: string, filename: string, mime: string) => {
     const blob = new Blob([content], { type: mime });

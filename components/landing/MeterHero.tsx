@@ -2,13 +2,32 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { Component, type ReactNode, useEffect, useState } from "react";
 import { formatInr } from "@/lib/calculations/format";
 
 const MeterScene = dynamic(() => import("./MeterScene"), {
   ssr: false,
   loading: () => <div className="h-full w-full" />,
 });
+
+class MeterWebGlBoundary extends Component<
+  { fallback: ReactNode; children: ReactNode },
+  { hasError: boolean }
+> {
+  constructor(props: { fallback: ReactNode; children: ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  render() {
+    if (this.state.hasError) return this.props.fallback;
+    return this.props.children;
+  }
+}
 
 type Props = {
   readingKwh: number;
@@ -43,25 +62,25 @@ export default function MeterHero({ readingKwh, billDays, periodCost, usageCost 
   }, []);
 
   const toggle = () => setOpen((v) => !v);
+  const flatFallback = <FlatMeter readingKwh={readingKwh} />;
 
   return (
     <div className="space-y-4">
-      <style>{`
-        @media (prefers-reduced-motion: no-preference) {
-          .meter-block { animation: meter-in .35s ease-out .4s both; }
-          @keyframes meter-in { from { opacity: 0; transform: translateY(-12px); } }
-        }
-      `}</style>
-
       <div
         className={`mx-auto aspect-square w-full max-w-lg ${webgl ? "cursor-pointer" : ""}`}
         role="img"
         aria-label={`Electricity meter reading ${readingKwh} kilowatt hours`}
       >
         {webgl ? (
-          <MeterScene readingKwh={readingKwh} open={open} still={still} onToggle={toggle} />
+          <div key="meter-3d" className="h-full w-full">
+            <MeterWebGlBoundary fallback={flatFallback}>
+              <MeterScene readingKwh={readingKwh} open={open} still={still} onToggle={toggle} />
+            </MeterWebGlBoundary>
+          </div>
         ) : (
-          <FlatMeter readingKwh={readingKwh} />
+          <div key="meter-flat" className="h-full w-full">
+            {flatFallback}
+          </div>
         )}
       </div>
 

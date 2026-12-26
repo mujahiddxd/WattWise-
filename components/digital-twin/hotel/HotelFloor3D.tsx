@@ -1,8 +1,9 @@
 "use client";
 
-import { Edges, Html } from "@react-three/drei";
+import { Edges } from "@react-three/drei";
 import type { SimulatedRoomSummary } from "@/lib/simulation/hotel-sim";
 import { HotelRoom3D } from "./HotelRoom3D";
+import { LabelSprite3D } from "./LabelSprite3D";
 
 interface HotelFloor3DProps {
   floorNumber: number;
@@ -67,11 +68,12 @@ export function HotelFloor3D({
             <meshStandardMaterial color="#FACC15" roughness={0.92} metalness={0} flatShading />
             <Edges color="#0A0A0A" threshold={15} />
           </mesh>
-          <Html position={[-wingOffset, 0.9, 0]} center distanceFactor={28} style={{ pointerEvents: "none" }}>
-            <div className="border-2 border-[#0A0A0A] bg-white px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase shadow-[2px_2px_0px_#0A0A0A]">
-              RECEPTION
-            </div>
-          </Html>
+          <LabelSprite3D
+            text="RECEPTION"
+            position={[-wingOffset, 1.0, 0]}
+            bgColor="#FFFFFF"
+            scale={[1.85, 0.56, 1]}
+          />
         </>
       )}
 
@@ -82,11 +84,12 @@ export function HotelFloor3D({
             <meshStandardMaterial color="#FB923C" roughness={0.92} metalness={0} flatShading />
             <Edges color="#0A0A0A" threshold={15} />
           </mesh>
-          <Html position={[wingOffset, 0.9, 0]} center distanceFactor={28} style={{ pointerEvents: "none" }}>
-            <div className="border-2 border-[#0A0A0A] bg-white px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase shadow-[2px_2px_0px_#0A0A0A]">
-              KITCHEN
-            </div>
-          </Html>
+          <LabelSprite3D
+            text="KITCHEN"
+            position={[wingOffset, 1.0, 0]}
+            bgColor="#FFFFFF"
+            scale={[1.7, 0.56, 1]}
+          />
         </>
       )}
 
