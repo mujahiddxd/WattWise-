@@ -9,6 +9,7 @@ import { ApplianceComparator } from "@/components/comparator/ApplianceComparator
 import { AddCustomDeviceModal } from "./AddCustomDeviceModal";
 import { ConservationSimulator } from "./ConservationSimulator";
 import { BudgetPlanner } from "./BudgetPlanner";
+import { DraftSavingsPlan } from "./DraftSavingsPlan";
 import { useInvestigationStore } from "@/store/investigationStore";
 import {
   useActiveInvestigationModel,
@@ -62,6 +63,22 @@ export function SavingsLabClient({ initialData }: SavingsLabClientProps) {
       }
     }
   };
+
+  const handleSelectPhaseActions = (phaseActions: ConservationAction[]) => {
+    for (const act of phaseActions) {
+      if (!appliedActionIds.includes(act.id)) {
+        toggleAppliedAction(act.id);
+        applyActionOverrides(act);
+      }
+    }
+  };
+
+  const planBuildingName = activeModel
+    ? activeModel.building.name
+    : uploadedFileName ?? "Uploaded Building";
+  const planBaselineCostInr = simResult
+    ? simResult.baselineMonthlyCostInr
+    : Math.round(actualBilledDailyKwh * 30 * ratePerKwh);
 
   const isBuildingLevelCsvOnly =
     dataSourceMode === "uploaded_csv" && activeModel === null;
@@ -167,20 +184,30 @@ export function SavingsLabClient({ initialData }: SavingsLabClientProps) {
           </div>
         </div>
 
+        <DraftSavingsPlan
+          buildingName={planBuildingName}
+          targetBillLabel={targetLabel}
+          baselineMonthlyCostInr={planBaselineCostInr}
+          ratePerKwh={ratePerKwh}
+          allActions={availableActions}
+          appliedActionIds={appliedActionIds}
+          onToggleAction={handleToggleAction}
+          onSelectPhaseActions={handleSelectPhaseActions}
+        />
+
         {isBuildingLevelCsvOnly ? (
-          <section className="card-brutal-hero border-t-[6px] border-t-[#FACC15] bg-white p-6 space-y-4">
+          <section className="card-brutal border-t-[6px] border-t-[#3B82F6] bg-white p-5 space-y-4">
             <div className="flex items-start gap-3">
-              <Info className="mt-0.5 h-6 w-6 shrink-0 text-[#0A0A0A]" />
-              <div className="space-y-1.5">
-                <h2 className="font-display text-lg font-bold uppercase tracking-tight">
-                  Building-Level CSV Mode — No Room or Appliance Inventory Loaded
+              <Info className="mt-0.5 h-5 w-5 shrink-0 text-[#0A0A0A]" />
+              <div className="space-y-1">
+                <h2 className="font-display text-base font-bold uppercase tracking-tight">
+                  Want Equipment-Level Simulation Too? (Optional)
                 </h2>
                 <p className="font-mono text-xs leading-relaxed text-[#404040]">
                   Your uploaded bills ({uploadedFileName ?? "uploaded CSV/OCR"}, latest{" "}
                   <strong>{targetLabel}</strong>: <strong>{actualBilledDailyKwh} kWh/day</strong> at{" "}
-                  <strong>₹{ratePerKwh}/kWh</strong>) contain whole-building totals only.
-                  WattWise never shows GreenStay Hotel&apos;s 40-room appliances as if they belong
-                  to your building.
+                  <strong>₹{ratePerKwh}/kWh</strong>) are already reflected in your Draft Savings Plan above.
+                  Add specific appliances or a room CSV below if you want per-device wattage modeling.
                 </p>
               </div>
             </div>

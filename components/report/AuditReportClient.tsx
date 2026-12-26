@@ -330,11 +330,11 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
           </section>
 
           {/* Sections 8–12: Actions, Simulation, Comparisons & Recovery */}
-          {activeModel ? (
+          {activeModel || availableActions.length > 0 ? (
             <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div className="border-2 border-[#0A0A0A] bg-white p-4 space-y-2">
+              <div className={`border-2 border-[#0A0A0A] bg-white p-4 space-y-2 ${!simResult ? "md:col-span-2" : ""}`}>
                 <h3 className="font-display text-sm font-bold uppercase tracking-wider">
-                  8–9 & 12. Actions & Recovery Summary
+                  8–9 & 12. Draft Savings Plan & Recovery Summary
                 </h3>
                 {availableActions.length > 0 ? (
                   <ul className="space-y-1.5 text-xs">
@@ -350,7 +350,7 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
                           <span>
                             <strong>{act.title}</strong> — Est.{" "}
                             {formatInr(act.projectedMonthlySavingsInr)}/mo (
-                            {applied ? "APPLIED" : "available"})
+                            {applied ? "IN PLAN" : "available"})
                           </span>
                         </li>
                       );
@@ -406,9 +406,9 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
             </section>
           ) : (
             <section className="border-2 border-dashed border-[#0A0A0A]/60 bg-[#F4F1EA] p-4 font-mono text-xs">
-              <strong>8–12. Building-Level Bills Mode:</strong> No custom building or room submeter CSV is configured yet, so room/appliance savings projections are omitted rather than showing demo hotel appliances.{" "}
-              <Link href="/digital-twin" className="no-print font-bold underline">
-                Configure Building / Upload Room CSV →
+              <strong>8–12. Building-Level Bills Mode:</strong> No custom actions or appliance inventory drafted yet.{" "}
+              <Link href="/savings" className="no-print font-bold underline">
+                Draft Savings Plan →
               </Link>
             </section>
           )}

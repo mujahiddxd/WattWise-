@@ -72,6 +72,9 @@ interface SimulationStoreState {
   // User-added real-brand custom devices (never mutates originalHotelDataset)
   customDevices: CustomDeviceEntry[];
 
+  // User-drafted custom savings plan actions (added inside /savings)
+  customPlanActions: ConservationAction[];
+
   // Actions
   selectFloor: (floor: number | null) => void;
   toggleExplodeFloors: () => void;
@@ -84,6 +87,7 @@ interface SimulationStoreState {
   setRoomSetpointDelta: (roomNumber: string, deltaC: number) => void;
   setRoomAcOption: (roomNumber: string, optionId: string | undefined) => void;
   setRoomFanOption: (roomNumber: string, optionId: string | undefined) => void;
+  resetRoomOverrides: (roomNumber: string) => void;
   setGlobalControl: <K extends keyof GlobalSimulatorControls>(
     key: K,
     value: GlobalSimulatorControls[K]
@@ -98,6 +102,14 @@ interface SimulationStoreState {
   ) => CustomDeviceEntry[];
   removeCustomDevice: (applianceId: string) => void;
   clearCustomDevices: () => void;
+  addCustomPlanAction: (input: {
+    title: string;
+    explanation: string;
+    investmentInr: number;
+    projectedMonthlySavingsInr: number;
+    ratePerKwh: number;
+  }) => ConservationAction;
+  removeCustomPlanAction: (actionId: string) => void;
   resetSimulation: () => void;
 }
 
@@ -114,6 +126,7 @@ export const useSimulationStore = create<SimulationStoreState>((set, get) => ({
   globalControls: DEFAULT_GLOBAL_CONTROLS,
   customBuilding: null,
   customDevices: [],
+  customPlanActions: [],
 
   selectFloor: (floor) => set({ selectedFloor: floor }),
   toggleExplodeFloors: () => set((s) => ({ explodeFloors: !s.explodeFloors })),
@@ -184,6 +197,13 @@ export const useSimulationStore = create<SimulationStoreState>((set, get) => ({
       },
     })),
 
+  resetRoomOverrides: (roomNumber) =>
+    set((s) => {
+      const next = { ...s.roomOverrides };
+      delete next[roomNumber];
+      return { roomOverrides: next };
+    }),
+
   setGlobalControl: (key, value) =>
     set((s) => ({
       globalControls: {
@@ -210,6 +230,8 @@ export const useSimulationStore = create<SimulationStoreState>((set, get) => ({
           next[rn] = { ...next[rn], fanOptionId: "opt-fan-bldc-atomberg" };
         }
       }
+    } else if (action.id === "plan-raise-ac-setpoint-24c") {
+      nextGlobal.acSetpointDeltaC = Math.max(nextGlobal.acSetpointDeltaC, 2);
     }
     set({ roomOverrides: next, globalControls: nextGlobal });
   },
@@ -235,6 +257,8 @@ export const useSimulationStore = create<SimulationStoreState>((set, get) => ({
           next[rn] = copy;
         }
       }
+    } else if (action.id === "plan-raise-ac-setpoint-24c") {
+      nextGlobal.acSetpointDeltaC = 0;
     }
     set({ roomOverrides: next, globalControls: nextGlobal });
   },
@@ -268,6 +292,44 @@ export const useSimulationStore = create<SimulationStoreState>((set, get) => ({
     })),
 
   clearCustomDevices: () => set({ customDevices: [] }),
+
+  addCustomPlanAction: (input) => {
+    const invest = Math.max(0, Math.round(input.investmentInr));
+    const monthlySav = Math.max(0, Math.round(input.projectedMonthlySavingsInr));
+    const safeRate = input.ratePerKwh > 0 ? input.ratePerKwh : 10;
+    const monthlyKwh = Number((monthlySav / safeRate).toFixed(1));
+    const paybackMonths =
+      invest === 0 ? 0 : monthlySav > 0 ? Number((invest / monthlySav).toFixed(1)) : null;
+
+    const action: ConservationAction = {
+      id: `custom-plan-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      title: input.title.trim(),
+      category: invest === 0 ? "schedule_optimization" : "appliance_replacement",
+      affectedApplianceIds: [],
+      affectedRooms: [],
+      explanation:
+        input.explanation.trim() ||
+        "User-drafted action added to the building savings plan.",
+      estimatedDailyKwhReduction: Number((monthlyKwh / 30).toFixed(2)),
+      estimatedMonthlyKwhReduction: monthlyKwh,
+      investmentInr: invest,
+      projectedMonthlySavingsInr: monthlySav,
+      projectedAnnualSavingsInr: monthlySav * 12,
+      paybackMonths,
+      recoversInvestment: invest === 0 || monthlySav > 0,
+      evidenceIds: [],
+      assumptionNote: `User-entered estimate at ₹${safeRate}/kWh. Not field-measured.`,
+    };
+    set((s) => ({
+      customPlanActions: [...s.customPlanActions, action],
+    }));
+    return action;
+  },
+
+  removeCustomPlanAction: (actionId) =>
+    set((s) => ({
+      customPlanActions: s.customPlanActions.filter((a) => a.id !== actionId),
+    })),
 
   resetSimulation: () =>
     set({

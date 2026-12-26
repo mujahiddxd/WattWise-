@@ -8,20 +8,24 @@ import {
   Zap,
   Lightbulb,
   IndianRupee,
+  AlertTriangle,
+  Target,
 } from "lucide-react";
 import { formatInr, formatSignedPct } from "@/lib/calculations/format";
-import type { AttributionResult, NormalizedBillRecord } from "@/types";
+import type { AttributionResult, DetectedAnomaly, NormalizedBillRecord } from "@/types";
 
 interface QuickBillAnswerProps {
   currentBill: NormalizedBillRecord;
   previousBill: NormalizedBillRecord;
   attribution: AttributionResult;
+  anomalies?: DetectedAnomaly[];
 }
 
 export function QuickBillAnswer({
   currentBill,
   previousBill,
   attribution,
+  anomalies = [],
 }: QuickBillAnswerProps) {
   const totalDiff = attribution.totalBillDifferenceInr;
   const absTotal = Math.max(
@@ -40,6 +44,11 @@ export function QuickBillAnswer({
   const ratePct = Math.max(0, 100 - daysPct - usagePct);
 
   const extraDays = currentBill.billingDays - previousBill.billingDays;
+  const subFindings = anomalies.filter((a) => a.isSubFinding);
+  const demandExceeded =
+    currentBill.sanctionedLoadKw !== undefined &&
+    currentBill.maxDemandKw !== undefined &&
+    currentBill.maxDemandKw > currentBill.sanctionedLoadKw;
 
   return (
     <section className="card-brutal-hero overflow-hidden bg-white">
@@ -213,6 +222,32 @@ export function QuickBillAnswer({
           </div>
         </div>
 
+        {/* Spotted Clues Strip (overnight jump, unoccupied ACs, or demand breach) */}
+        {(subFindings.length > 0 || demandExceeded) && (
+          <div className="flex flex-wrap items-center gap-2 border-2 border-[#0A0A0A] bg-[#FFF3C4] px-3.5 py-2.5 font-mono text-xs">
+            <span className="inline-flex items-center gap-1.5 font-bold uppercase text-[#0A0A0A]">
+              <AlertTriangle className="h-3.5 w-3.5 text-[#FF4D4D]" />
+              Clues Spotted:
+            </span>
+            {subFindings.map((sf) => (
+              <span
+                key={sf.id}
+                className="border border-[#0A0A0A] bg-white px-2 py-0.5 text-[11px] font-bold"
+              >
+                {sf.title}
+                {sf.affectedRoomNumbers && sf.affectedRoomNumbers.length > 0
+                  ? ` (${sf.affectedRoomNumbers.join(", ")})`
+                  : ""}
+              </span>
+            ))}
+            {demandExceeded && (
+              <span className="border border-[#0A0A0A] bg-[#FF4D4D]/20 px-2 py-0.5 text-[11px] font-bold">
+                Max Demand {currentBill.maxDemandKw} kW &gt; Sanctioned {currentBill.sanctionedLoadKw} kW
+              </span>
+            )}
+          </div>
+        )}
+
         {/* 4. Action Strip */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#0A0A0A]/15 pt-4">
           <p className="inline-flex items-center gap-2 text-sm text-[#404040]">
@@ -222,13 +257,22 @@ export function QuickBillAnswer({
               <strong>{formatInr(attribution.usageIncreaseImpactInr)}</strong> jump.
             </span>
           </p>
-          <Link
-            href="/investigation"
-            className="btn-volt inline-flex items-center gap-2 px-5 py-2.5 text-sm"
-          >
-            Describe Building &amp; Ask AI
-            <ArrowRight className="h-4 w-4" />
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/savings"
+              className="btn-secondary inline-flex items-center gap-1.5 px-4 py-2.5 text-xs uppercase"
+            >
+              <Target className="h-3.5 w-3.5" />
+              Draft Savings Plan
+            </Link>
+            <Link
+              href="/investigation"
+              className="btn-volt inline-flex items-center gap-2 px-5 py-2.5 text-sm"
+            >
+              Describe Building &amp; Ask AI
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
         </div>
       </div>
     </section>

@@ -107,8 +107,19 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
                     </span>
                   </div>
                   <p className="font-mono text-[11px] text-[#404040]">
-                    Columns: bill_label, start_date, end_date, billing_days, total_kwh, total_bill_inr
+                    Columns: bill_label, start_date, end_date, billing_days, previous_reading_kwh,
+                    current_reading_kwh, total_kwh, total_bill_inr, sanctioned_load_kw, max_demand_kw
                   </p>
+                  <div className="grid grid-cols-2 gap-2 pt-1 font-mono text-[11px]">
+                    <div className="border border-[#0A0A0A]/30 bg-white px-2.5 py-1.5">
+                      <span className="text-[#404040]">July 2026:</span>{" "}
+                      <strong>3,000 kWh · ₹30,000</strong>
+                    </div>
+                    <div className="border border-[#0A0A0A] bg-[#FFF3C4] px-2.5 py-1.5">
+                      <span className="text-[#404040]">August 2026:</span>{" "}
+                      <strong>4,200 kWh · ₹42,000</strong>
+                    </div>
+                  </div>
                 </div>
 
                 <div className="flex items-center justify-between gap-3 pt-2">
@@ -321,6 +332,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
             currentBill={currentBill}
             previousBill={previousBill}
             attribution={attr}
+            anomalies={activeAnomalies}
           />
         )}
 
