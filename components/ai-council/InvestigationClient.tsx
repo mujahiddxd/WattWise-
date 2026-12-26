@@ -2,7 +2,19 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { RotateCcw, ArrowLeft, Info, AlertTriangle, CheckCircle2, Lightbulb } from "lucide-react";
+import {
+  RotateCcw,
+  ArrowLeft,
+  Info,
+  AlertTriangle,
+  CheckCircle2,
+  Lightbulb,
+  ArrowRight,
+  Target,
+  Check,
+  Building2,
+} from "lucide-react";
+import { formatInr } from "@/lib/calculations/format";
 import { TopNav } from "@/components/ui/TopNav";
 import { EvidenceDrawer } from "@/components/ui/EvidenceDrawer";
 import { ContextualQuestionnaire } from "@/components/questionnaire/ContextualQuestionnaire";
@@ -44,10 +56,13 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
     investigationId,
     dataSourceMode,
     bills: activeBills,
+    actualBilledDailyKwh,
+    ratePerKwh,
     activeAttribution: activeAttr,
     activeAnomalies: activeAnoms,
     activeExhibits,
     activeModel,
+    businessLoadCheck,
     availableActions,
     appliedActionIds,
     toggleActionWithOverrides,
@@ -178,6 +193,8 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
         {!investigationResult && !isInvestigating && (
           <ContextualQuestionnaire
             appliances={activeModel ? activeModel.appliances : []}
+            actualBilledDailyKwh={actualBilledDailyKwh}
+            ratePerKwh={ratePerKwh}
             initialAnswers={questionnaireAnswers}
             isInvestigating={isInvestigating}
             onStartInvestigation={handleStartInvestigation}
@@ -231,6 +248,121 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
                     <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-[#A855F7]" />
                     <span>{investigationResult.agents.efficiency.summary}</span>
                   </div>
+                </div>
+
+                {/* Equipment & Per-Flat Wattage Check Result */}
+                {businessLoadCheck.items.length > 0 && (
+                  <div className="border-2 border-[#0A0A0A] bg-[#F4F1EA] p-3.5 font-mono text-xs space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-display text-xs font-bold uppercase text-[#0A0A0A]">
+                        Your Equipment &amp; Per-Unit Wattage Check (
+                        {questionnaireAnswers?.businessTypeLabel?.trim() || "Entered Profile"})
+                      </span>
+                      <span className="border border-[#0A0A0A] bg-[#FACC15] px-2 py-0.5 text-[10px] font-bold">
+                        {businessLoadCheck.explainedPct}% OF BILL EXPLAINED
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[#0A0A0A]">{businessLoadCheck.checkSummary}</p>
+                    <div className="flex flex-wrap gap-2 pt-0.5">
+                      <span className="border border-[#0A0A0A] bg-white px-2 py-1 text-[10px]">
+                        Connected: <strong>{businessLoadCheck.totalConnectedWatts.toLocaleString("en-IN")} W</strong>
+                      </span>
+                      <span className="border border-[#0A0A0A] bg-white px-2 py-1 text-[10px]">
+                        Per Unit/Flat Avg: <strong>{businessLoadCheck.perUnitActualWattsAvg} W</strong> ({businessLoadCheck.perUnitActualDailyKwh} kWh/d)
+                      </span>
+                      {businessLoadCheck.items.slice(0, 3).map((item) => (
+                        <span
+                          key={item.id}
+                          className="border border-[#0A0A0A] bg-white px-2 py-1 text-[10px]"
+                        >
+                          {item.quantity}× {item.name}: <strong>{item.dailyKwh} kWh/d</strong>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Top Immediate Actions -> Draft Savings Plan */}
+                {availableActions.length > 0 && (
+                  <div className="space-y-2.5 border-t-2 border-[#0A0A0A]/15 pt-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-mono text-xs font-bold uppercase text-[#404040]">
+                        Top Actions to Include in Your Savings Plan
+                      </span>
+                      <span className="font-mono text-[11px] text-[#404040]">
+                        {appliedActionIds.length} selected for plan
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 gap-2.5 md:grid-cols-3">
+                      {availableActions.slice(0, 3).map((act) => {
+                        const isSelected = appliedActionIds.includes(act.id);
+                        return (
+                          <div
+                            key={act.id}
+                            className={`flex flex-col justify-between gap-3 border-2 border-[#0A0A0A] p-3 ${
+                              isSelected ? "bg-[#22C55E]/15" : "bg-[#FFFDF7]"
+                            }`}
+                          >
+                            <div className="space-y-1">
+                              <span className="inline-block border border-[#0A0A0A] bg-[#FACC15] px-1.5 py-0.5 font-mono text-[10px] font-bold">
+                                {act.investmentInr === 0
+                                  ? "₹0 Cost"
+                                  : `Cost ${formatInr(act.investmentInr)}`}
+                              </span>
+                              <p className="font-display text-xs font-bold leading-snug text-[#0A0A0A]">
+                                {act.title}
+                              </p>
+                              <p className="font-mono text-[11px] font-bold text-[#22C55E]">
+                                Est. +{formatInr(act.projectedMonthlySavingsInr)}/mo
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => toggleActionWithOverrides(act)}
+                              className={
+                                isSelected
+                                  ? "btn-secondary inline-flex w-full items-center justify-center gap-1 py-1.5 text-[10px] uppercase"
+                                  : "btn-volt w-full py-1.5 text-[10px]"
+                              }
+                            >
+                              {isSelected ? (
+                                <>
+                                  <Check className="h-3 w-3 text-[#22C55E]" />
+                                  In Savings Plan
+                                </>
+                              ) : (
+                                "Add to Savings Plan"
+                              )}
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#0A0A0A]/15 pt-3">
+                  {dataSourceMode === "hotel_demo" || activeModel ? (
+                    <Link
+                      href="/digital-twin"
+                      className="btn-secondary inline-flex items-center gap-1.5 px-4 py-2 text-xs uppercase"
+                    >
+                      <Building2 className="h-3.5 w-3.5" />
+                      Inspect Building in 3D
+                    </Link>
+                  ) : (
+                    <span className="font-mono text-xs text-[#404040]">
+                      Ready to turn these findings into an action checklist?
+                    </span>
+                  )}
+                  <Link
+                    href="/savings"
+                    className="btn-volt inline-flex items-center gap-2 px-5 py-2.5 text-sm"
+                  >
+                    <Target className="h-4 w-4" />
+                    Draft My Savings Plan
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
                 </div>
               </div>
             </section>

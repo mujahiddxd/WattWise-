@@ -41,13 +41,23 @@ export type MaintenanceStatus =
   | "not_serviced_6m_plus"
   | "unknown";
 
+export interface UserEnteredAppliance {
+  id: string;
+  name: string;
+  quantity: number;
+  watts?: number;
+  dailyHours?: number;
+}
+
 export interface QuestionnaireAnswers {
   skipped?: boolean;
   propertyType: PropertyType;
+  businessTypeLabel?: string;
   roomCount?: number;
   acCount?: number;
   periodChanges: PeriodChangeOption[];
   situationDescription?: string;
+  enteredAppliances?: UserEnteredAppliance[];
   primaryHeavyAppliance:
     | "ac"
     | "fan"

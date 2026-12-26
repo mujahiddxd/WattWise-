@@ -18,6 +18,7 @@ import {
   buildFallbackAgentFindings,
   buildFallbackVerdictTable,
 } from "@/lib/ai/fallback";
+import { checkBusinessLoadAgainstBill } from "@/lib/calculations/business-load-check";
 
 export const dynamic = "force-dynamic";
 
@@ -39,6 +40,20 @@ export async function POST(req: Request) {
     const anomalies = input.anomalies as DetectedAnomaly[];
     const availableActions = input.availableActions as ConservationAction[];
 
+    const latestBill = normalizedBills[normalizedBills.length - 1];
+    const businessLoadCheck =
+      input.questionnaireAnswers?.enteredAppliances &&
+      input.questionnaireAnswers.enteredAppliances.length > 0 &&
+      latestBill
+        ? checkBusinessLoadAgainstBill({
+            enteredAppliances: input.questionnaireAnswers.enteredAppliances,
+            unitCount: input.questionnaireAnswers.roomCount,
+            actualBilledDailyKwh: latestBill.dailyKwh,
+            ratePerKwh: latestBill.effectiveRatePerKwh || 10,
+            daysPerMonth: 30,
+          })
+        : null;
+
     const fallbackCtx = {
       dataSourceMode: input.dataSourceMode,
       normalizedBills,
@@ -46,6 +61,7 @@ export async function POST(req: Request) {
       anomalies,
       exhibits,
       questionnaireAnswers: input.questionnaireAnswers,
+      businessLoadCheck,
       availableActions,
     };
 
@@ -92,6 +108,7 @@ export async function POST(req: Request) {
         evidenceIds: a.evidenceIds,
       })),
       questionnaireAnswers: input.questionnaireAnswers ?? null,
+      businessLoadCheck,
       availableActions: availableActions.map((a) => ({
         id: a.id,
         title: a.title,

@@ -99,10 +99,19 @@ export const MaintenanceStatusSchema = z.enum([
   "unknown",
 ]);
 
+export const UserEnteredApplianceSchema = z.object({
+  id: z.string().trim().min(1).max(80),
+  name: z.string().trim().min(1, "Appliance name is required").max(80),
+  quantity: z.coerce.number().int().min(1).max(500),
+  watts: z.coerce.number().positive().max(50000).optional(),
+  dailyHours: z.coerce.number().min(0).max(24).optional(),
+});
+
 export const QuestionnaireAnswersSchema = z
   .object({
     skipped: z.boolean().optional(),
-    propertyType: PropertyTypeSchema,
+    propertyType: PropertyTypeSchema.default("other"),
+    businessTypeLabel: z.string().trim().max(100).optional(),
     roomCount: z.number().int().min(0).max(500).optional(),
     acCount: z.number().int().min(0).max(500).optional(),
     periodChanges: z
@@ -120,13 +129,15 @@ export const QuestionnaireAnswersSchema = z
             arr.length > 1
           ),
         '"Nothing changed" or "Not sure" cannot be combined with other change options'
-      ),
-    situationDescription: z.string().trim().max(500).optional(),
-    primaryHeavyAppliance: PrimaryHeavyApplianceSchema,
+      )
+      .default(["not_sure"]),
+    situationDescription: z.string().trim().max(1000).optional(),
+    enteredAppliances: z.array(UserEnteredApplianceSchema).max(40).optional(),
+    primaryHeavyAppliance: PrimaryHeavyApplianceSchema.default("none"),
     previousDailyHours: z.number().min(0).max(24).optional(),
     currentDailyHours: z.number().min(0).max(24).optional(),
-    acSetpointRange: AcSetpointRangeSchema,
-    maintenanceStatus: MaintenanceStatusSchema,
+    acSetpointRange: AcSetpointRangeSchema.default("no_ac"),
+    maintenanceStatus: MaintenanceStatusSchema.default("unknown"),
     submittedAt: z.string().optional(),
   })
   .strict();
@@ -149,22 +160,27 @@ export function formatQuestionnaireSummary(answers: QuestionnaireAnswers): strin
     return "Skipped by user";
   }
   const propLabel =
-    PROPERTY_TYPE_OPTIONS.find((o) => o.value === answers.propertyType)?.label ??
+    answers.businessTypeLabel?.trim() ||
+    PROPERTY_TYPE_OPTIONS.find((o) => o.value === answers.propertyType)?.label ||
     answers.propertyType;
   const scaleParts: string[] = [];
-  if (answers.roomCount !== undefined) scaleParts.push(`${answers.roomCount} rooms`);
-  if (answers.acCount !== undefined) scaleParts.push(`${answers.acCount} ACs`);
+  if (answers.roomCount !== undefined && answers.roomCount > 0) {
+    scaleParts.push(`${answers.roomCount} units/flats`);
+  }
+  if (answers.enteredAppliances && answers.enteredAppliances.length > 0) {
+    const totalUnits = answers.enteredAppliances.reduce((s, a) => s + a.quantity, 0);
+    scaleParts.push(`${totalUnits} appliances`);
+  } else if (answers.acCount !== undefined) {
+    scaleParts.push(`${answers.acCount} ACs`);
+  }
   const scaleLabel = scaleParts.length > 0 ? ` (${scaleParts.join(", ")})` : "";
   const changesLabel = answers.periodChanges
     .map(
       (c) => PERIOD_CHANGE_OPTIONS.find((o) => o.value === c)?.label ?? c
     )
     .join(", ");
-  const setpointLabel =
-    AC_SETPOINT_OPTIONS.find((o) => o.value === answers.acSetpointRange)?.label ??
-    answers.acSetpointRange;
   const notes = answers.situationDescription?.trim()
     ? ` · "${answers.situationDescription.trim()}"`
     : "";
-  return `${propLabel}${scaleLabel} · ${changesLabel} · AC ${setpointLabel}${notes}`;
+  return `${propLabel}${scaleLabel} · ${changesLabel}${notes}`;
 }

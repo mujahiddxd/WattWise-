@@ -5,83 +5,130 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
+  Minus,
+  Plus,
   SkipForward,
+  Trash2,
   UserCheck,
+  Zap,
 } from "lucide-react";
 import {
   AC_SETPOINT_OPTIONS,
   MAINTENANCE_STATUS_OPTIONS,
   PERIOD_CHANGE_OPTIONS,
-  PROPERTY_TYPE_OPTIONS,
   QuestionnaireAnswersSchema,
   buildSkippedQuestionnaireAnswers,
 } from "@/lib/ai/questionnaire-schema";
+import {
+  checkBusinessLoadAgainstBill,
+  estimateEquipmentDefaults,
+} from "@/lib/calculations/business-load-check";
+import { formatInr } from "@/lib/calculations/format";
 import type {
   AcSetpointRange,
   ApplianceRecord,
-  ApplianceType,
   MaintenanceStatus,
   PeriodChangeOption,
   PropertyType,
   QuestionnaireAnswers,
+  UserEnteredAppliance,
 } from "@/types";
 
 interface ContextualQuestionnaireProps {
   appliances: ApplianceRecord[];
+  actualBilledDailyKwh?: number;
+  ratePerKwh?: number;
   initialAnswers?: QuestionnaireAnswers | null;
   isInvestigating: boolean;
   onStartInvestigation: (answers: QuestionnaireAnswers) => void;
 }
 
-const TYPE_META: Record<ApplianceType, string> = {
-  ac: "Air Conditioners",
-  fan: "Ceiling Fans",
-  led: "LED Lights",
-  tv: "Televisions",
-  water_heater: "Water Heaters",
-  refrigerator: "Refrigerators",
-};
+const QUICK_BUSINESS_EXAMPLES = [
+  "2BHK / 3BHK House or Flat",
+  "Multi-Flat Apartment Building",
+  "Hotel / Hostel / PG",
+  "Restaurant / Cafe",
+  "Office / Clinic / Retail Shop",
+];
+
+const QUICK_APPLIANCE_CHIPS = [
+  "Split AC (1.5T)",
+  "Geyser / Water Heater",
+  "Refrigerator",
+  "Deep Freezer",
+  "Ceiling Fan",
+  "LED Lights",
+  "Water Pump / Motor",
+  "Washing Machine",
+  "Induction / Coffee Machine",
+  "TV / Computer",
+];
+
+function inferLegacyPropertyType(label: string): PropertyType {
+  const clean = label.toLowerCase();
+  if (clean.includes("hotel")) return "hotel";
+  if (clean.includes("hostel")) return "hostel";
+  if (clean.includes("pg")) return "pg";
+  if (clean.includes("office") || clean.includes("clinic")) return "office";
+  if (clean.includes("retail") || clean.includes("shop") || clean.includes("store")) {
+    return "retail";
+  }
+  if (clean.includes("restaurant") || clean.includes("cafe") || clean.includes("bakery")) {
+    return "restaurant";
+  }
+  return "other";
+}
+
+function buildInitialAppliancesFromInventory(
+  appliances: ApplianceRecord[]
+): UserEnteredAppliance[] {
+  if (appliances.length === 0) return [];
+  const grouped = new Map<
+    string,
+    { count: number; totalWatts: number; label: string }
+  >();
+  const labels: Record<string, string> = {
+    ac: "Split AC",
+    fan: "Ceiling Fan",
+    led: "LED Light",
+    tv: "TV",
+    water_heater: "Water Heater / Geyser",
+    refrigerator: "Refrigerator",
+  };
+  for (const app of appliances) {
+    const cur = grouped.get(app.type) ?? {
+      count: 0,
+      totalWatts: 0,
+      label: labels[app.type] ?? app.type,
+    };
+    cur.count += 1;
+    cur.totalWatts += app.avgOperatingPowerWatts;
+    grouped.set(app.type, cur);
+  }
+  return Array.from(grouped.entries()).map(([type, info]) => ({
+    id: `inv-${type}`,
+    name: info.label,
+    quantity: info.count,
+    watts: Math.round(info.totalWatts / info.count),
+  }));
+}
 
 export function ContextualQuestionnaire({
   appliances,
+  actualBilledDailyKwh = 0,
+  ratePerKwh = 10,
   initialAnswers,
   isInvestigating,
   onStartInvestigation,
 }: ContextualQuestionnaireProps) {
-  const counts = useMemo(
-    () =>
-      appliances.reduce<Record<string, number>>((acc, a) => {
-        acc[a.type] = (acc[a.type] ?? 0) + 1;
-        return acc;
-      }, {}),
-    [appliances]
-  );
-
-  const availableTypes = useMemo(
-    () =>
-      (Object.keys(TYPE_META) as ApplianceType[]).filter(
-        (t) => (counts[t] ?? 0) > 0
-      ),
-    [counts]
-  );
-
-  const hasAcInInventory = (counts.ac ?? 0) > 0;
-  const defaultPrimaryAppliance: QuestionnaireAnswers["primaryHeavyAppliance"] =
-    initialAnswers?.primaryHeavyAppliance &&
-    (initialAnswers.primaryHeavyAppliance === "none" ||
-      availableTypes.includes(initialAnswers.primaryHeavyAppliance))
-      ? initialAnswers.primaryHeavyAppliance
-      : availableTypes[0] ?? "none";
-
   const [step, setStep] = useState<1 | 2>(1);
-  const [propertyType, setPropertyType] = useState<PropertyType>(
-    initialAnswers?.propertyType ?? (appliances.length > 0 ? "hotel" : "other")
+
+  const [businessTypeLabel, setBusinessTypeLabel] = useState<string>(
+    initialAnswers?.businessTypeLabel ??
+      (appliances.length > 0 ? "Hotel (Sample Demo)" : "")
   );
   const [roomCountInput, setRoomCountInput] = useState<string>(
     initialAnswers?.roomCount !== undefined ? String(initialAnswers.roomCount) : ""
-  );
-  const [acCountInput, setAcCountInput] = useState<string>(
-    initialAnswers?.acCount !== undefined ? String(initialAnswers.acCount) : ""
   );
   const [periodChanges, setPeriodChanges] = useState<PeriodChangeOption[]>(
     initialAnswers?.periodChanges && !initialAnswers.skipped
@@ -91,21 +138,46 @@ export function ContextualQuestionnaire({
   const [situationDescription, setSituationDescription] = useState<string>(
     initialAnswers?.situationDescription ?? ""
   );
-  const [primaryHeavyAppliance, setPrimaryHeavyAppliance] = useState<
-    QuestionnaireAnswers["primaryHeavyAppliance"]
-  >(defaultPrimaryAppliance);
-  const [prevHours, setPrevHours] = useState<number>(
-    initialAnswers?.previousDailyHours ?? 4
+
+  const [enteredAppliances, setEnteredAppliances] = useState<UserEnteredAppliance[]>(
+    () =>
+      initialAnswers?.enteredAppliances && initialAnswers.enteredAppliances.length > 0
+        ? initialAnswers.enteredAppliances
+        : buildInitialAppliancesFromInventory(appliances)
   );
-  const [currHours, setCurrHours] = useState<number>(
-    initialAnswers?.currentDailyHours ?? 8
-  );
+
+  // Add-appliance free-form bar state
+  const [draftName, setDraftName] = useState("");
+  const [draftQty, setDraftQty] = useState("1");
+  const [draftWatts, setDraftWatts] = useState("");
+  const [draftHours, setDraftHours] = useState("");
+
   const [acSetpointRange, setAcSetpointRange] = useState<AcSetpointRange>(
-    initialAnswers?.acSetpointRange ??
-      (appliances.length > 0 && !hasAcInInventory ? "no_ac" : "23_24")
+    initialAnswers?.acSetpointRange ?? "23_24"
   );
   const [maintenanceStatus, setMaintenanceStatus] = useState<MaintenanceStatus>(
     initialAnswers?.maintenanceStatus ?? "unknown"
+  );
+
+  const parsedUnitCount =
+    roomCountInput.trim() !== "" && Number(roomCountInput) > 0
+      ? Math.round(Number(roomCountInput))
+      : 1;
+
+  const loadCheck = useMemo(
+    () =>
+      checkBusinessLoadAgainstBill({
+        enteredAppliances,
+        unitCount: parsedUnitCount,
+        actualBilledDailyKwh,
+        ratePerKwh,
+        daysPerMonth: 30,
+      }),
+    [enteredAppliances, parsedUnitCount, actualBilledDailyKwh, ratePerKwh]
+  );
+
+  const hasAnyAc = enteredAppliances.some((a) =>
+    /\b(ac|air\s*cond|split|window\s*ac|hvac|chiller)\b/i.test(a.name)
   );
 
   const togglePeriodChange = (option: PeriodChangeOption) => {
@@ -125,58 +197,102 @@ export function ContextualQuestionnaire({
     });
   };
 
-  const isNothingChanged =
-    periodChanges.length === 1 && periodChanges[0] === "nothing_changed";
-  const showHoursSlider =
-    primaryHeavyAppliance !== "none" && !isNothingChanged;
-
-  const handleAcCountChange = (val: string) => {
-    setAcCountInput(val);
-    if (val.trim() === "0") {
-      setAcSetpointRange("no_ac");
-      if (primaryHeavyAppliance === "ac") {
-        setPrimaryHeavyAppliance("none");
-      }
+  const addAppliance = (nameInput: string, qtyNum = 1, wattsNum?: number, hoursNum?: number) => {
+    const cleanName = nameInput.trim();
+    if (!cleanName) return;
+    const existingIdx = enteredAppliances.findIndex(
+      (a) => a.name.toLowerCase() === cleanName.toLowerCase()
+    );
+    if (existingIdx >= 0) {
+      setEnteredAppliances((prev) =>
+        prev.map((item, idx) =>
+          idx === existingIdx
+            ? { ...item, quantity: Math.min(500, item.quantity + qtyNum) }
+            : item
+        )
+      );
+      return;
     }
+    const id = `eq-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    setEnteredAppliances((prev) => [
+      ...prev,
+      {
+        id,
+        name: cleanName,
+        quantity: Math.max(1, Math.min(500, Math.round(qtyNum))),
+        ...(wattsNum !== undefined && wattsNum > 0 ? { watts: wattsNum } : {}),
+        ...(hoursNum !== undefined && hoursNum >= 0 ? { dailyHours: Math.min(24, hoursNum) } : {}),
+      },
+    ]);
+  };
+
+  const handleAddDraft = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!draftName.trim()) return;
+    const qty = Math.max(1, Number(draftQty) || 1);
+    const w = draftWatts.trim() !== "" ? Number(draftWatts) : undefined;
+    const h = draftHours.trim() !== "" ? Number(draftHours) : undefined;
+    addAppliance(
+      draftName,
+      qty,
+      w && Number.isFinite(w) && w > 0 ? w : undefined,
+      h !== undefined && Number.isFinite(h) && h >= 0 ? h : undefined
+    );
+    setDraftName("");
+    setDraftQty("1");
+    setDraftWatts("");
+    setDraftHours("");
+  };
+
+  const updateItem = (id: string, patch: Partial<UserEnteredAppliance>) => {
+    setEnteredAppliances((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, ...patch } : item))
+    );
+  };
+
+  const removeItem = (id: string) => {
+    setEnteredAppliances((prev) => prev.filter((item) => item.id !== id));
   };
 
   const handleSubmit = () => {
-    const parsedRoomCount =
-      roomCountInput.trim() === "" ? undefined : Number(roomCountInput);
-    const parsedAcCount =
-      acCountInput.trim() === "" ? undefined : Number(acCountInput);
-    const trimmedSituation = situationDescription.trim();
+    const cleanLabel = businessTypeLabel.trim();
+    const inferredType = inferLegacyPropertyType(cleanLabel);
+    const totalAcs = enteredAppliances
+      .filter((a) => /\b(ac|air\s*cond|split|window\s*ac|hvac|chiller)\b/i.test(a.name))
+      .reduce((s, a) => s + a.quantity, 0);
 
     const candidate: QuestionnaireAnswers = {
       skipped: false,
-      propertyType,
-      ...(parsedRoomCount !== undefined && !Number.isNaN(parsedRoomCount)
-        ? { roomCount: parsedRoomCount }
+      propertyType: inferredType,
+      ...(cleanLabel ? { businessTypeLabel: cleanLabel } : {}),
+      ...(roomCountInput.trim() !== "" && Number(roomCountInput) >= 0
+        ? { roomCount: Math.round(Number(roomCountInput)) }
         : {}),
-      ...(parsedAcCount !== undefined && !Number.isNaN(parsedAcCount)
-        ? { acCount: parsedAcCount }
-        : {}),
+      ...(enteredAppliances.length > 0 ? { acCount: totalAcs } : {}),
       periodChanges,
-      ...(trimmedSituation.length > 0
-        ? { situationDescription: trimmedSituation }
+      ...(situationDescription.trim()
+        ? { situationDescription: situationDescription.trim() }
         : {}),
-      primaryHeavyAppliance,
-      ...(showHoursSlider
-        ? { previousDailyHours: prevHours, currentDailyHours: currHours }
-        : {}),
-      acSetpointRange,
+      ...(enteredAppliances.length > 0 ? { enteredAppliances } : {}),
+      primaryHeavyAppliance: hasAnyAc ? "ac" : "none",
+      acSetpointRange: hasAnyAc ? acSetpointRange : "no_ac",
       maintenanceStatus,
     };
+
     const parsed = QuestionnaireAnswersSchema.parse(candidate);
     onStartInvestigation(parsed);
   };
 
   const handleSkip = () => {
     const skippedPayload = QuestionnaireAnswersSchema.parse(
-      buildSkippedQuestionnaireAnswers(propertyType)
+      buildSkippedQuestionnaireAnswers(inferLegacyPropertyType(businessTypeLabel))
     );
     onStartInvestigation(skippedPayload);
   };
+
+  const draftPreviewDefaults = draftName.trim()
+    ? estimateEquipmentDefaults(draftName)
+    : null;
 
   return (
     <section className="card-brutal-hero overflow-hidden bg-white">
@@ -184,7 +300,7 @@ export function ContextualQuestionnaire({
         <div className="flex items-center gap-2">
           <UserCheck className="h-5 w-5 text-[#0A0A0A]" />
           <h2 className="font-display text-base font-bold uppercase tracking-tight text-[#0A0A0A]">
-            Describe Your Building &amp; Situation
+            Explain Your Business &amp; Appliances
           </h2>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -197,7 +313,7 @@ export function ContextualQuestionnaire({
         </div>
       </div>
 
-      {/* Step Progress Tabs */}
+      {/* Step Tabs */}
       <div className="grid grid-cols-2 border-b-2 border-[#0A0A0A] bg-[#F4F1EA] font-mono text-xs font-bold uppercase">
         <button
           type="button"
@@ -208,7 +324,7 @@ export function ContextualQuestionnaire({
               : "text-[#404040] hover:bg-white/60"
           }`}
         >
-          1. Describe Building &amp; Situation
+          1. Explain Your Business / Building
         </button>
         <button
           type="button"
@@ -219,85 +335,94 @@ export function ContextualQuestionnaire({
               : "text-[#404040] hover:bg-white/60"
           }`}
         >
-          2. Equipment &amp; Operations
+          2. Enter Appliances &amp; Check Watts ({enteredAppliances.length})
         </button>
       </div>
 
       <div className="space-y-6 p-5">
         {step === 1 ? (
           <>
-            {/* Q1: Property Type & Building Scale (Rooms + ACs) */}
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-              <div className="space-y-2">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
+              <div className="space-y-2 md:col-span-8">
                 <label
-                  htmlFor="q-property-type"
+                  htmlFor="q-business-label"
                   className="block font-display text-sm font-bold uppercase tracking-tight"
                 >
-                  Q1. Property Type
+                  What is your business, house, or building?
                 </label>
-                <select
-                  id="q-property-type"
-                  value={propertyType}
-                  onChange={(e) => setPropertyType(e.target.value as PropertyType)}
+                <input
+                  id="q-business-label"
+                  type="text"
+                  maxLength={100}
+                  value={businessTypeLabel}
+                  onChange={(e) => setBusinessTypeLabel(e.target.value)}
+                  placeholder="e.g. 6-flat apartment building, 3BHK house, 20-seat cafe, dental clinic..."
                   className="w-full border-2 border-[#0A0A0A] bg-white px-3 py-2.5 font-mono text-xs font-bold text-[#0A0A0A] shadow-[3px_3px_0px_#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[#FACC15]"
-                >
-                  {PROPERTY_TYPE_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
+                />
+                <div className="flex flex-wrap gap-1.5 pt-0.5">
+                  {QUICK_BUSINESS_EXAMPLES.map((ex) => (
+                    <button
+                      key={ex}
+                      type="button"
+                      onClick={() => setBusinessTypeLabel(ex)}
+                      className="border border-[#0A0A0A]/50 bg-[#F4F1EA] px-2 py-0.5 font-mono text-[10px] font-bold hover:bg-[#FACC15]"
+                    >
+                      {ex}
+                    </button>
                   ))}
-                </select>
+                </div>
               </div>
 
-              <div className="space-y-2">
+              <div className="space-y-2 md:col-span-4">
                 <label
                   htmlFor="q-room-count"
                   className="block font-display text-sm font-bold uppercase tracking-tight"
                 >
-                  Rooms / Zones (Optional)
+                  Flats / Rooms / Zones (Opt)
                 </label>
                 <input
                   id="q-room-count"
                   type="number"
                   min={0}
                   max={500}
-                  placeholder="e.g. 40"
+                  placeholder="e.g. 1 for house, 6 for flats"
                   value={roomCountInput}
                   onChange={(e) => setRoomCountInput(e.target.value)}
                   className="w-full border-2 border-[#0A0A0A] bg-white px-3 py-2.5 font-mono text-xs font-bold text-[#0A0A0A] shadow-[3px_3px_0px_#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[#FACC15]"
                 />
-              </div>
-
-              <div className="space-y-2">
-                <label
-                  htmlFor="q-ac-count"
-                  className="block font-display text-sm font-bold uppercase tracking-tight"
-                >
-                  Number of ACs (0 if none)
-                </label>
-                <input
-                  id="q-ac-count"
-                  type="number"
-                  min={0}
-                  max={500}
-                  placeholder="e.g. 30 or 0"
-                  value={acCountInput}
-                  onChange={(e) => handleAcCountChange(e.target.value)}
-                  className="w-full border-2 border-[#0A0A0A] bg-white px-3 py-2.5 font-mono text-xs font-bold text-[#0A0A0A] shadow-[3px_3px_0px_#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[#FACC15]"
-                />
+                <p className="font-mono text-[10px] text-[#404040]">
+                  Used to calculate average watts &amp; kWh per flat/unit.
+                </p>
               </div>
             </div>
 
-            {/* Q2: What changed this billing period? (Multi-select chips) */}
-            <div className="space-y-2.5 border-t-2 border-dashed border-[#0A0A0A]/40 pt-5">
+            <div className="space-y-2 border-t-2 border-dashed border-[#0A0A0A]/40 pt-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-display text-sm font-bold uppercase tracking-tight">
-                  Q2. What changed this billing period?
-                </p>
+                <label
+                  htmlFor="q-situation-description"
+                  className="font-display text-sm font-bold uppercase tracking-tight"
+                >
+                  Explain your business &amp; what happened this month
+                </label>
                 <span className="font-mono text-[11px] text-[#404040]">
-                  Multi-select chips · {periodChanges.length} selected
+                  {situationDescription.length}/1000
                 </span>
               </div>
+              <textarea
+                id="q-situation-description"
+                rows={3}
+                maxLength={1000}
+                value={situationDescription}
+                onChange={(e) => setSituationDescription(e.target.value)}
+                placeholder="Tell us in your own words: operating hours, number of floors/flats, any new machines/events, or what felt unusual..."
+                className="w-full border-2 border-[#0A0A0A] bg-white px-3 py-2.5 font-mono text-xs text-[#0A0A0A] shadow-[3px_3px_0px_#0A0A0A] placeholder:text-[#404040]/60 focus:outline-none focus:ring-2 focus:ring-[#FACC15]"
+              />
+            </div>
+
+            <div className="space-y-2 border-t-2 border-dashed border-[#0A0A0A]/40 pt-5">
+              <p className="font-display text-xs font-bold uppercase tracking-tight text-[#404040]">
+                Optional Quick Tags (What changed?)
+              </p>
               <div className="flex flex-wrap gap-2">
                 {PERIOD_CHANGE_OPTIONS.map((opt) => {
                   const selected = periodChanges.includes(opt.value);
@@ -307,98 +432,306 @@ export function ContextualQuestionnaire({
                       type="button"
                       aria-pressed={selected}
                       onClick={() => togglePeriodChange(opt.value)}
-                      className={`inline-flex items-center gap-1.5 border-2 border-[#0A0A0A] px-3 py-2 font-mono text-xs font-bold transition-all ${
+                      className={`inline-flex items-center gap-1.5 border-2 border-[#0A0A0A] px-2.5 py-1.5 font-mono text-xs font-bold transition-all ${
                         selected
-                          ? "bg-[#FACC15] text-[#0A0A0A] shadow-[3px_3px_0px_#0A0A0A]"
+                          ? "bg-[#FACC15] text-[#0A0A0A] shadow-[2px_2px_0px_#0A0A0A]"
                           : "bg-[#F4F1EA] text-[#0A0A0A] hover:bg-white"
                       }`}
                     >
-                      {selected && <Check className="h-3.5 w-3.5" />}
+                      {selected && <Check className="h-3 w-3" />}
                       {opt.label}
                     </button>
                   );
                 })}
               </div>
             </div>
-
-            {/* Describe Your Situation (Free-text user context) */}
-            <div className="space-y-2 border-t-2 border-dashed border-[#0A0A0A]/40 pt-5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <label
-                  htmlFor="q-situation-description"
-                  className="font-display text-sm font-bold uppercase tracking-tight"
-                >
-                  Describe Your Situation (In Your Own Words · Optional)
-                </label>
-                <span className="font-mono text-[11px] text-[#404040]">
-                  {situationDescription.length}/500 · Treated as user-reported context
-                </span>
-              </div>
-              <textarea
-                id="q-situation-description"
-                rows={3}
-                maxLength={500}
-                value={situationDescription}
-                onChange={(e) => setSituationDescription(e.target.value)}
-                placeholder="e.g. We run a 25-room hotel with 15 ACs (no AC on the 3rd floor). Last month we hosted a 4-day wedding group and kitchen chillers ran overnight..."
-                className="w-full border-2 border-[#0A0A0A] bg-white px-3 py-2.5 font-mono text-xs text-[#0A0A0A] shadow-[3px_3px_0px_#0A0A0A] placeholder:text-[#404040]/60 focus:outline-none focus:ring-2 focus:ring-[#FACC15]"
-              />
-            </div>
           </>
         ) : (
           <>
-            <div
-              className={`grid grid-cols-1 gap-4 ${
-                acCountInput.trim() === "0" ? "md:grid-cols-2" : "md:grid-cols-3"
-              }`}
+            {/* Free-form appliance adder (leave watts/hours blank to auto-estimate!) */}
+            <form
+              onSubmit={handleAddDraft}
+              className="space-y-3 border-2 border-[#0A0A0A] bg-[#F4F1EA] p-4"
             >
-              {/* Q3: Primary heavy-load appliance category dropdown (from live inventory) */}
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="q-primary-appliance"
-                  className="block font-display text-xs font-bold uppercase tracking-tight"
-                >
-                  Primary Heavy-Load Equipment
-                </label>
-                <select
-                  id="q-primary-appliance"
-                  value={primaryHeavyAppliance}
-                  onChange={(e) =>
-                    setPrimaryHeavyAppliance(
-                      e.target.value as QuestionnaireAnswers["primaryHeavyAppliance"]
-                    )
-                  }
-                  className="w-full border-2 border-[#0A0A0A] bg-white px-3 py-2.5 font-mono text-xs font-bold text-[#0A0A0A] shadow-[3px_3px_0px_#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[#FACC15]"
-                >
-                  {availableTypes.map((type) => (
-                    <option key={type} value={type}>
-                      {TYPE_META[type]} ({counts[type]} units)
-                    </option>
-                  ))}
-                  <option value="none">
-                    {availableTypes.length > 0
-                      ? "None / Building-level only"
-                      : "Building-level only (no inventory loaded)"}
-                  </option>
-                </select>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-display text-sm font-bold uppercase">
+                  Add Any Equipment or Appliance
+                </span>
+                <span className="font-mono text-[10px] font-bold uppercase text-[#404040]">
+                  Leave Watts &amp; Hrs blank to auto-estimate
+                </span>
               </div>
 
-              {/* Typical AC setpoint dropdown (hidden when user reported 0 ACs) */}
-              {acCountInput.trim() !== "0" && (
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-12">
+                <div className="sm:col-span-5">
+                  <input
+                    type="text"
+                    value={draftName}
+                    onChange={(e) => setDraftName(e.target.value)}
+                    placeholder="e.g. Split AC, Espresso Machine, Water Pump..."
+                    aria-label="Appliance name"
+                    className="w-full border-2 border-[#0A0A0A] bg-white px-2.5 py-2 font-mono text-xs font-bold"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <input
+                    type="number"
+                    min={1}
+                    max={500}
+                    value={draftQty}
+                    onChange={(e) => setDraftQty(e.target.value)}
+                    placeholder="Qty"
+                    aria-label="Appliance quantity"
+                    className="w-full border-2 border-[#0A0A0A] bg-white px-2.5 py-2 font-mono text-xs font-bold"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <input
+                    type="number"
+                    min={1}
+                    max={50000}
+                    value={draftWatts}
+                    onChange={(e) => setDraftWatts(e.target.value)}
+                    placeholder={
+                      draftPreviewDefaults ? `~${draftPreviewDefaults.watts}W` : "Watts (opt)"
+                    }
+                    aria-label="Watts per unit (optional)"
+                    className="w-full border-2 border-[#0A0A0A] bg-white px-2.5 py-2 font-mono text-xs"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <input
+                    type="number"
+                    min={0}
+                    max={24}
+                    step={0.5}
+                    value={draftHours}
+                    onChange={(e) => setDraftHours(e.target.value)}
+                    placeholder={
+                      draftPreviewDefaults ? `~${draftPreviewDefaults.dailyHours}h/d` : "Hrs/d (opt)"
+                    }
+                    aria-label="Daily hours (optional)"
+                    className="w-full border-2 border-[#0A0A0A] bg-white px-2.5 py-2 font-mono text-xs"
+                  />
+                </div>
+                <div className="sm:col-span-1">
+                  <button
+                    type="submit"
+                    className="btn-volt flex h-full w-full items-center justify-center px-3 py-2 text-xs"
+                    aria-label="Add appliance"
+                  >
+                    <Plus className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-1.5">
+                {QUICK_APPLIANCE_CHIPS.map((chip) => (
+                  <button
+                    key={chip}
+                    type="button"
+                    onClick={() => addAppliance(chip, 1)}
+                    className="border border-[#0A0A0A] bg-white px-2 py-0.5 font-mono text-[10px] font-bold hover:bg-[#FACC15]"
+                  >
+                    + {chip}
+                  </button>
+                ))}
+              </div>
+            </form>
+
+            {/* Entered Appliances Table with Live +/- Quantity & Optional Watts/Hours */}
+            {enteredAppliances.length > 0 ? (
+              <div className="overflow-x-auto border-2 border-[#0A0A0A]">
+                <table className="w-full text-left font-mono text-xs">
+                  <thead className="border-b-2 border-[#0A0A0A] bg-[#F4F1EA] uppercase">
+                    <tr>
+                      <th className="px-3 py-2">Appliance</th>
+                      <th className="px-3 py-2 text-center">Quantity</th>
+                      <th className="px-3 py-2 text-right">Watts / Unit</th>
+                      <th className="px-3 py-2 text-right">Hrs / Day</th>
+                      <th className="px-3 py-2 text-right">Est. kWh/Day</th>
+                      <th className="px-3 py-2 text-center">Remove</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#0A0A0A]/20 bg-white">
+                    {enteredAppliances.map((item) => {
+                      const checked = loadCheck.items.find((c) => c.id === item.id);
+                      const wattsVal = item.watts ?? checked?.wattsPerUnit ?? 200;
+                      const hoursVal = item.dailyHours ?? checked?.dailyHours ?? 6;
+                      return (
+                        <tr key={item.id}>
+                          <td className="px-3 py-2">
+                            <p className="font-bold">{item.name}</p>
+                            <p className="text-[10px] text-[#404040]">
+                              {checked?.totalConnectedWatts.toLocaleString("en-IN")} W connected ·{" "}
+                              {checked?.wattsSource === "estimated" ? "est. watts" : "your watts"}
+                            </p>
+                          </td>
+                          <td className="px-3 py-2">
+                            <div className="flex items-center justify-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateItem(item.id, {
+                                    quantity: Math.max(1, item.quantity - 1),
+                                  })
+                                }
+                                className="border border-[#0A0A0A] bg-[#F4F1EA] p-1 hover:bg-[#FACC15]"
+                                aria-label={`Decrease ${item.name} quantity`}
+                              >
+                                <Minus className="h-3 w-3" />
+                              </button>
+                              <input
+                                type="number"
+                                min={1}
+                                max={500}
+                                value={item.quantity}
+                                onChange={(e) =>
+                                  updateItem(item.id, {
+                                    quantity: Math.max(1, Math.min(500, Number(e.target.value) || 1)),
+                                  })
+                                }
+                                className="w-12 border border-[#0A0A0A] py-0.5 text-center font-bold"
+                              />
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateItem(item.id, {
+                                    quantity: Math.min(500, item.quantity + 1),
+                                  })
+                                }
+                                className="border border-[#0A0A0A] bg-[#F4F1EA] p-1 hover:bg-[#FACC15]"
+                                aria-label={`Increase ${item.name} quantity`}
+                              >
+                                <Plus className="h-3 w-3" />
+                              </button>
+                            </div>
+                          </td>
+                          <td className="px-3 py-2 text-right">
+                            <input
+                              type="number"
+                              min={1}
+                              max={50000}
+                              value={wattsVal}
+                              onChange={(e) => {
+                                const v = Number(e.target.value);
+                                if (Number.isFinite(v) && v > 0) updateItem(item.id, { watts: v });
+                              }}
+                              className="w-20 border border-[#0A0A0A] px-1.5 py-0.5 text-right font-bold"
+                            />
+                          </td>
+                          <td className="px-3 py-2 text-right">
+                            <input
+                              type="number"
+                              min={0}
+                              max={24}
+                              step={0.5}
+                              value={hoursVal}
+                              onChange={(e) => {
+                                const v = Number(e.target.value);
+                                if (Number.isFinite(v) && v >= 0 && v <= 24) {
+                                  updateItem(item.id, { dailyHours: v });
+                                }
+                              }}
+                              className="w-16 border border-[#0A0A0A] px-1.5 py-0.5 text-right font-bold"
+                            />
+                          </td>
+                          <td className="px-3 py-2 text-right font-bold">
+                            {checked?.dailyKwh ?? 0} kWh
+                          </td>
+                          <td className="px-3 py-2 text-center">
+                            <button
+                              type="button"
+                              onClick={() => removeItem(item.id)}
+                              className="btn-secondary p-1"
+                              aria-label={`Remove ${item.name}`}
+                            >
+                              <Trash2 className="h-3.5 w-3.5 text-[#FF4D4D]" />
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className="border-2 border-dashed border-[#0A0A0A]/50 bg-[#F4F1EA] p-4 font-mono text-xs text-[#404040]">
+                No appliances added yet — tap any quick chip above or type your own equipment to see how many watts &amp; kWh each flat/unit consumes against your bill.
+              </div>
+            )}
+
+            {/* Live Per-Unit Wattage & Bill Reconciliation Preview */}
+            {actualBilledDailyKwh > 0 && (
+              <div
+                className={`border-2 border-[#0A0A0A] p-4 font-mono text-xs ${
+                  loadCheck.status === "under_explained"
+                    ? "bg-[#FFF3C4]"
+                    : loadCheck.status === "aligned"
+                      ? "bg-[#22C55E]/15"
+                      : "bg-[#F4F1EA]"
+                }`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 font-display text-xs font-bold uppercase">
+                    <Zap className="h-4 w-4" />
+                    Live Bill Check ({parsedUnitCount > 1 ? `${parsedUnitCount} Flats/Units` : "Whole Building"})
+                  </span>
+                  <span className="border border-[#0A0A0A] bg-white px-2 py-0.5 text-[10px] font-bold">
+                    {loadCheck.explainedPct}% OF BILL EXPLAINED
+                  </span>
+                </div>
+                <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  <div className="border border-[#0A0A0A] bg-white p-2">
+                    <span className="block text-[9px] uppercase text-[#404040]">
+                      Your Appliances
+                    </span>
+                    <strong>
+                      {loadCheck.modeledDailyKwh} kWh/d ({loadCheck.modeledContinuousWatts} W avg)
+                    </strong>
+                  </div>
+                  <div className="border border-[#0A0A0A] bg-white p-2">
+                    <span className="block text-[9px] uppercase text-[#404040]">
+                      Actual Bill
+                    </span>
+                    <strong>
+                      {loadCheck.actualBilledDailyKwh} kWh/d ({loadCheck.actualBillContinuousWatts} W avg)
+                    </strong>
+                  </div>
+                  <div className="border border-[#0A0A0A] bg-white p-2">
+                    <span className="block text-[9px] uppercase text-[#404040]">
+                      Per Flat / Unit Avg
+                    </span>
+                    <strong>
+                      {loadCheck.perUnitActualDailyKwh} kWh/d ({loadCheck.perUnitActualWattsAvg} W)
+                    </strong>
+                  </div>
+                  <div className="border border-[#0A0A0A] bg-white p-2">
+                    <span className="block text-[9px] uppercase text-[#404040]">
+                      Est. Monthly Cost
+                    </span>
+                    <strong>{formatInr(loadCheck.modeledDailyKwh * 30 * ratePerKwh)}/mo</strong>
+                  </div>
+                </div>
+                <p className="mt-2 text-[11px] text-[#0A0A0A]">{loadCheck.checkSummary}</p>
+              </div>
+            )}
+
+            {/* Optional AC setpoint & maintenance */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {hasAnyAc && (
                 <div className="space-y-1.5">
                   <label
                     htmlFor="q-ac-setpoint"
                     className="block font-display text-xs font-bold uppercase tracking-tight"
                   >
-                    Typical AC Setpoint (If Applicable)
+                    Typical AC Temperature (Optional)
                   </label>
                   <select
                     id="q-ac-setpoint"
                     value={acSetpointRange}
-                    onChange={(e) =>
-                      setAcSetpointRange(e.target.value as AcSetpointRange)
-                    }
-                    className="w-full border-2 border-[#0A0A0A] bg-white px-3 py-2.5 font-mono text-xs font-bold text-[#0A0A0A] shadow-[3px_3px_0px_#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[#FACC15]"
+                    onChange={(e) => setAcSetpointRange(e.target.value as AcSetpointRange)}
+                    className="w-full border-2 border-[#0A0A0A] bg-white px-3 py-2 font-mono text-xs font-bold"
                   >
                     {AC_SETPOINT_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
@@ -409,21 +742,18 @@ export function ContextualQuestionnaire({
                 </div>
               )}
 
-              {/* Maintenance / inspection status dropdown */}
               <div className="space-y-1.5">
                 <label
                   htmlFor="q-maintenance-status"
                   className="block font-display text-xs font-bold uppercase tracking-tight"
                 >
-                  Equipment Maintenance Status
+                  Last Equipment Servicing (Optional)
                 </label>
                 <select
                   id="q-maintenance-status"
                   value={maintenanceStatus}
-                  onChange={(e) =>
-                    setMaintenanceStatus(e.target.value as MaintenanceStatus)
-                  }
-                  className="w-full border-2 border-[#0A0A0A] bg-white px-3 py-2.5 font-mono text-xs font-bold text-[#0A0A0A] shadow-[3px_3px_0px_#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[#FACC15]"
+                  onChange={(e) => setMaintenanceStatus(e.target.value as MaintenanceStatus)}
+                  className="w-full border-2 border-[#0A0A0A] bg-white px-3 py-2 font-mono text-xs font-bold"
                 >
                   {MAINTENANCE_STATUS_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -433,63 +763,6 @@ export function ContextualQuestionnaire({
                 </select>
               </div>
             </div>
-
-            {/* Q4: Conditional Daily Operating Hours Change Slider */}
-            {showHoursSlider ? (
-              <div className="space-y-3 border-t-2 border-dashed border-[#0A0A0A]/40 pt-5">
-                <p className="font-display text-sm font-bold uppercase tracking-tight">
-                  Q4. Daily Operating Hours Change (
-                  {TYPE_META[primaryHeavyAppliance as ApplianceType] ??
-                    "Primary Load"}
-                  )
-                </p>
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div className="border-2 border-[#0A0A0A] bg-[#F4F1EA] p-3">
-                    <div className="flex items-center justify-between font-mono text-xs font-bold">
-                      <span>PREVIOUS HRS / DAY</span>
-                      <span className="border border-[#0A0A0A] bg-white px-2 py-0.5">
-                        {prevHours} hrs
-                      </span>
-                    </div>
-                    <input
-                      type="range"
-                      aria-label="Previous daily operating hours"
-                      min={0}
-                      max={24}
-                      step={0.5}
-                      value={prevHours}
-                      onChange={(e) => setPrevHours(Number(e.target.value))}
-                      className="mt-3 w-full accent-[#22C55E]"
-                    />
-                  </div>
-                  <div className="border-2 border-[#0A0A0A] bg-[#F4F1EA] p-3">
-                    <div className="flex items-center justify-between font-mono text-xs font-bold">
-                      <span>CURRENT HRS / DAY</span>
-                      <span className="border border-[#0A0A0A] bg-[#FACC15] px-2 py-0.5">
-                        {currHours} hrs
-                      </span>
-                    </div>
-                    <input
-                      type="range"
-                      aria-label="Current daily operating hours"
-                      min={0}
-                      max={24}
-                      step={0.5}
-                      value={currHours}
-                      onChange={(e) => setCurrHours(Number(e.target.value))}
-                      className="mt-3 w-full accent-[#3B82F6]"
-                    />
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <div className="border-2 border-dashed border-[#0A0A0A]/40 bg-[#F4F1EA] p-3 font-mono text-xs text-[#404040]">
-                Q4 (Daily operating hours slider) skipped automatically because{" "}
-                {isNothingChanged
-                  ? '"Nothing changed" was selected in Step 1.'
-                  : "no appliance inventory category is selected."}
-              </div>
-            )}
           </>
         )}
 
@@ -501,7 +774,7 @@ export function ContextualQuestionnaire({
             className="btn-secondary inline-flex items-center gap-1.5 px-4 py-2.5 text-xs uppercase disabled:opacity-50"
           >
             <SkipForward className="h-3.5 w-3.5" />
-            Skip &amp; Run Council
+            Skip &amp; Check Bill Only
           </button>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -522,7 +795,7 @@ export function ContextualQuestionnaire({
                 onClick={() => setStep(2)}
                 className="btn-volt inline-flex items-center gap-2 px-5 py-2.5 text-sm"
               >
-                Next: Equipment Context
+                Next: Enter Appliances
                 <ArrowRight className="h-4 w-4" />
               </button>
             ) : (
@@ -533,8 +806,8 @@ export function ContextualQuestionnaire({
                 className="btn-volt inline-flex items-center gap-2 px-6 py-3 text-sm disabled:opacity-50"
               >
                 {isInvestigating
-                  ? "Running 4-Member Council..."
-                  : "Start AI Investigation"}
+                  ? "Checking Your Bill & Appliances..."
+                  : "Check Bill & Run AI Analysis"}
                 <ArrowRight className="h-4 w-4" />
               </button>
             )}

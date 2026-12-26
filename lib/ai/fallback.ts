@@ -15,6 +15,7 @@ import {
   PERIOD_CHANGE_OPTIONS,
   PROPERTY_TYPE_OPTIONS,
 } from "@/lib/ai/questionnaire-schema";
+import type { BusinessLoadCheckResult } from "@/lib/calculations/business-load-check";
 
 export interface FallbackCouncilContext {
   dataSourceMode: "hotel_demo" | "uploaded_csv";
@@ -23,6 +24,7 @@ export interface FallbackCouncilContext {
   anomalies: DetectedAnomaly[];
   exhibits: ExhibitMap;
   questionnaireAnswers?: QuestionnaireAnswers | null;
+  businessLoadCheck?: BusinessLoadCheckResult | null;
   availableActions: ConservationAction[];
 }
 
@@ -103,7 +105,15 @@ export function buildFallbackVerdictTable(ctx: FallbackCouncilContext): VerdictR
 export function buildFallbackAgentFindings(
   ctx: FallbackCouncilContext
 ): Record<"forensics" | "efficiency" | "skeptic" | "auditor", AgentFinding> {
-  const { attribution, anomalies, exhibits, questionnaireAnswers, availableActions, dataSourceMode } = ctx;
+  const {
+    attribution,
+    anomalies,
+    exhibits,
+    questionnaireAnswers,
+    businessLoadCheck,
+    availableActions,
+    dataSourceMode,
+  } = ctx;
   const ext = anomalies.find((a) => a.type === "extended_billing_period");
   const daily = anomalies.find((a) => a.type === "elevated_daily_consumption");
   const overnight = anomalies.find((a) => a.type === "overnight_baseload_jump");
@@ -186,8 +196,10 @@ export function buildFallbackAgentFindings(
   ];
   if (questionnaireAnswers && !questionnaireAnswers.skipped) {
     const propLabel =
+      questionnaireAnswers.businessTypeLabel?.trim() ||
       PROPERTY_TYPE_OPTIONS.find((o) => o.value === questionnaireAnswers.propertyType)
-        ?.label ?? questionnaireAnswers.propertyType;
+        ?.label ||
+      questionnaireAnswers.propertyType;
     const changeLabels = questionnaireAnswers.periodChanges
       .map((c) => PERIOD_CHANGE_OPTIONS.find((o) => o.value === c)?.label ?? c)
       .join(", ");
@@ -205,10 +217,14 @@ export function buildFallbackAgentFindings(
         ? `; primary load ${questionnaireAnswers.primaryHeavyAppliance} reported ${questionnaireAnswers.previousDailyHours}→${questionnaireAnswers.currentDailyHours} hrs/day`
         : "";
     const buildingScaleParts: string[] = [];
-    if (questionnaireAnswers.roomCount !== undefined) {
-      buildingScaleParts.push(`${questionnaireAnswers.roomCount} rooms`);
+    if (questionnaireAnswers.roomCount !== undefined && questionnaireAnswers.roomCount > 0) {
+      buildingScaleParts.push(`${questionnaireAnswers.roomCount} flats/units`);
     }
-    if (questionnaireAnswers.acCount !== undefined) {
+    if (businessLoadCheck && businessLoadCheck.items.length > 0) {
+      buildingScaleParts.push(
+        `${businessLoadCheck.totalConnectedWatts.toLocaleString("en-IN")} W connected (${businessLoadCheck.explainedPct}% of bill)`
+      );
+    } else if (questionnaireAnswers.acCount !== undefined) {
       buildingScaleParts.push(`${questionnaireAnswers.acCount} ACs`);
     }
     const buildingScaleText =
@@ -219,6 +235,13 @@ export function buildFallbackAgentFindings(
     skepticBullets.push({
       text: `USER REPORTED ≠ METER EVIDENCE (${propLabel}${buildingScaleText}): reported "${changeLabels}"${hoursDetail}, typical AC setpoint ${setpointLabel}, maintenance status "${maintLabel}"${situationText} — treated strictly as self-reported context, distinct from meter evidence.`,
       evidenceIds: firstValid(exhibits, userExId ?? totalId),
+      claimType: "user_reported",
+    });
+  }
+  if (businessLoadCheck && businessLoadCheck.items.length > 0) {
+    efficiencyBullets.push({
+      text: businessLoadCheck.checkSummary,
+      evidenceIds: firstValid(exhibits, userExId ?? usageId),
       claimType: "user_reported",
     });
   }
