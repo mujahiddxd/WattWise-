@@ -23,11 +23,13 @@ import {
   QuestionnaireAnswersSchema,
   formatQuestionnaireSummary,
 } from "@/lib/ai/questionnaire-schema";
+import type { SupportedLanguage } from "@/lib/i18n/translations";
 
 export type DataSourceMode = "hotel_demo" | "uploaded_csv";
 
 interface InvestigationStoreState {
   hydrated: boolean;
+  language: SupportedLanguage;
   investigationId: string;
   dataSourceMode: DataSourceMode;
   uploadedFileName: string | null;
@@ -80,6 +82,7 @@ interface InvestigationStoreState {
   saveInvestigationResult: (result: InvestigationResult) => void;
   toggleAppliedAction: (actionId: string) => void;
   startNewInvestigation: () => void;
+  setLanguage: (lang: SupportedLanguage) => void;
 }
 
 function buildUploadedBillsState(params: {
@@ -136,6 +139,7 @@ function buildUploadedBillsState(params: {
 
 export const useInvestigationStore = create<InvestigationStoreState>((set, get) => ({
   hydrated: false,
+  language: "en",
   investigationId: "inv-hotel-greenstay-2026-08",
   dataSourceMode: "hotel_demo",
   uploadedFileName: null,
@@ -356,4 +360,6 @@ export const useInvestigationStore = create<InvestigationStoreState>((set, get) 
       isInvestigating: false,
       appliedActionIds: [],
     }),
+
+  setLanguage: (language) => set({ language }),
 }));

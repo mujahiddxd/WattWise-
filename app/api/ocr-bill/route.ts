@@ -8,8 +8,9 @@ import {
 export const dynamic = "force-dynamic";
 
 const OCR_SYSTEM_PROMPT = [
-  "You are a precise electricity bill OCR extraction engine.",
-  "Extract ONLY values visible in the uploaded electricity bill image or PDF.",
+  "You are a precise multilingual electricity bill OCR extraction engine.",
+  "The uploaded electricity bill may be in English, Hindi, Marathi, Tamil, Telugu, Kannada, Bengali, Gujarati, or another regional language.",
+  "Read any regional or bilingual labels accurately and extract ONLY values visible in the uploaded electricity bill image or PDF into the English JSON keys below.",
   "Never fabricate numbers. If an optional field (fixed_charge, electricity_duty, consumer_number, meter_id, previous_reading_kwh, current_reading_kwh, sanctioned_load_kw, max_demand_kw, due_date) is not present on the bill, omit it or set it to null with a low confidence.",
   "Respond with a single raw JSON object (no markdown fences, no commentary) matching this exact schema:",
   JSON.stringify({

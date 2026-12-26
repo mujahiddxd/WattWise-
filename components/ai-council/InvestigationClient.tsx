@@ -54,6 +54,7 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
     toggleActionWithOverrides,
   } = useActiveInvestigationModel(initialData, { includeSimulation: false });
 
+  const language = useInvestigationStore((s) => s.language);
   const questionnaireAnswers = useInvestigationStore((s) => s.questionnaireAnswers);
   const investigationResult = useInvestigationStore((s) => s.investigationResult);
   const isInvestigating = useInvestigationStore((s) => s.isInvestigating);
@@ -130,6 +131,7 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
             exhibits: updatedExhibits,
             questionnaireAnswers: answers,
             availableActions,
+            language,
           }),
         }),
         minDelay,

@@ -18,6 +18,7 @@ import {
   buildFallbackAgentFindings,
   buildFallbackVerdictTable,
 } from "@/lib/ai/fallback";
+import { LANGUAGE_OPTIONS } from "@/lib/i18n/translations";
 
 export const dynamic = "force-dynamic";
 
@@ -79,7 +80,11 @@ export async function POST(req: Request) {
     // 1. Forensics + Efficiency concurrently
     // 2. Skeptic
     // 3. Chief Auditor
+    const responseLanguage =
+      LANGUAGE_OPTIONS.find((l) => l.code === input.language)?.aiName ?? "English";
+
     const summaryJson = JSON.stringify({
+      RESPONSE_LANGUAGE: responseLanguage,
       AVAILABLE_EXHIBIT_IDS: Object.keys(exhibits),
       dataSourceMode: input.dataSourceMode,
       attribution,

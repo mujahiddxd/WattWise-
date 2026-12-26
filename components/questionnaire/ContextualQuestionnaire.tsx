@@ -253,28 +253,46 @@ export function ContextualQuestionnaire({
       </div>
 
       {/* Step Progress Tabs */}
-      <div className="grid grid-cols-2 border-b-2 border-[#0A0A0A] bg-[#F4F1EA] font-mono text-xs font-bold uppercase">
+      <div className="grid grid-cols-2 border-b-[3px] border-[#0A0A0A] bg-[#F4F1EA] font-display text-sm font-bold uppercase tracking-tight">
         <button
           type="button"
           onClick={() => setStep(1)}
-          className={`px-4 py-2.5 text-left transition-colors ${
+          className={`flex items-center gap-2.5 px-5 py-3 text-left transition-colors ${
             step === 1
-              ? "bg-white text-[#0A0A0A] shadow-[inset_0_-3px_0_#0A0A0A]"
-              : "text-[#404040] hover:bg-white/60"
+              ? "bg-[#0A0A0A] text-[#FACC15]"
+              : "text-[#404040] hover:bg-white hover:text-[#0A0A0A]"
           }`}
         >
-          1. Your Situation &amp; Building
+          <span
+            className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 font-mono text-xs font-bold ${
+              step === 1
+                ? "border-[#FACC15] bg-[#FACC15] text-[#0A0A0A]"
+                : "border-[#0A0A0A] bg-white text-[#0A0A0A]"
+            }`}
+          >
+            1
+          </span>
+          <span>Your Situation &amp; Building</span>
         </button>
         <button
           type="button"
           onClick={() => setStep(2)}
-          className={`border-l-2 border-[#0A0A0A] px-4 py-2.5 text-left transition-colors ${
+          className={`flex items-center gap-2.5 border-l-[3px] border-[#0A0A0A] px-5 py-3 text-left transition-colors ${
             step === 2
-              ? "bg-white text-[#0A0A0A] shadow-[inset_0_-3px_0_#0A0A0A]"
-              : "text-[#404040] hover:bg-white/60"
+              ? "bg-[#0A0A0A] text-[#FACC15]"
+              : "text-[#404040] hover:bg-white hover:text-[#0A0A0A]"
           }`}
         >
-          2. Your Equipment &amp; Hours
+          <span
+            className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 font-mono text-xs font-bold ${
+              step === 2
+                ? "border-[#FACC15] bg-[#FACC15] text-[#0A0A0A]"
+                : "border-[#0A0A0A] bg-white text-[#0A0A0A]"
+            }`}
+          >
+            2
+          </span>
+          <span>Your Equipment &amp; Hours</span>
         </button>
       </div>
 

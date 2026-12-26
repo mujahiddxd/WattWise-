@@ -35,6 +35,7 @@ export const InvestigateRequestSchema = z.object({
   exhibits: z.record(z.any()),
   questionnaireAnswers: QuestionnaireAnswersSchema.nullable().optional(),
   availableActions: z.array(z.any()).default([]),
+  language: z.enum(["en", "hi", "mr", "ta"]).optional(),
 });
 
 /**

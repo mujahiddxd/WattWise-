@@ -11,6 +11,8 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { formatInr, formatSignedPct } from "@/lib/calculations/format";
+import { useInvestigationStore } from "@/store/investigationStore";
+import { UI_COPY } from "@/lib/i18n/translations";
 import type { AttributionResult, NormalizedBillRecord } from "@/types";
 
 interface QuickBillAnswerProps {
@@ -24,6 +26,9 @@ export function QuickBillAnswer({
   previousBill,
   attribution,
 }: QuickBillAnswerProps) {
+  const language = useInvestigationStore((s) => s.language);
+  const copy = UI_COPY[language];
+
   const totalDiff = attribution.totalBillDifferenceInr;
   const absTotal = Math.max(
     Math.abs(attribution.billingPeriodImpactInr) +
@@ -49,7 +54,7 @@ export function QuickBillAnswer({
         <div className="flex items-center gap-2">
           <Zap className="h-5 w-5 fill-[#0A0A0A] text-[#0A0A0A]" />
           <h2 className="font-display text-base font-bold uppercase tracking-tight text-[#0A0A0A]">
-            Quick Answer · Why Your Bill Changed
+            {copy.quickAnswerTitle}
           </h2>
         </div>
         <span className="border-2 border-[#0A0A0A] bg-white px-2.5 py-0.5 font-mono text-xs font-bold text-[#0A0A0A]">
@@ -170,7 +175,7 @@ export function QuickBillAnswer({
             </span>
             <div>
               <p className="font-mono text-[11px] font-bold uppercase text-[#404040]">
-                Billing Days ({extraDays >= 0 ? `+${extraDays}d` : `${extraDays}d`})
+                {copy.billingDaysLabel} ({extraDays >= 0 ? `+${extraDays}d` : `${extraDays}d`})
               </p>
               <p className="font-display text-lg font-bold text-[#0A0A0A]">
                 {formatInr(attribution.billingPeriodImpactInr)}
@@ -189,7 +194,7 @@ export function QuickBillAnswer({
             </span>
             <div>
               <p className="font-mono text-[11px] font-bold uppercase text-[#404040]">
-                Daily Electricity Use
+                {copy.dailyUseLabel}
               </p>
               <p className="font-display text-lg font-bold text-[#0A0A0A]">
                 {formatInr(attribution.usageIncreaseImpactInr)}
@@ -208,7 +213,7 @@ export function QuickBillAnswer({
             </span>
             <div>
               <p className="font-mono text-[11px] font-bold uppercase text-[#404040]">
-                Electricity Rate Change
+                {copy.rateChangeLabel}
               </p>
               <p className="font-display text-lg font-bold text-[#0A0A0A]">
                 {formatInr(attribution.tariffVarianceImpactInr)}
@@ -235,7 +240,7 @@ export function QuickBillAnswer({
             href="/investigation"
             className="btn-volt inline-flex items-center gap-2 px-5 py-2.5 text-sm"
           >
-            Describe Building &amp; Ask AI
+            {copy.askAiCta}
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>

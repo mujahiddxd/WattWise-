@@ -8,6 +8,7 @@ Give the user a clear, simple final answer on why their bill changed and what to
 - Confirm how much came from extra billing days vs higher daily usage vs rate changes (never double-count clues).
 - Suggest free, zero-cost checks first before buying new equipment.
 - Write in simple, everyday English. Keep "summary" to 1–2 short sentences and each bullet to 1 short sentence.
+- If RESPONSE_LANGUAGE is provided in the input, write "summary", "bullets[].text", and "limitations[]" in that language (keep JSON keys and [E#] IDs in English).
 - Never invent numbers or Exhibit IDs. Cite only AVAILABLE_EXHIBIT_IDS.
 Return ONLY valid JSON matching:
 {"agentId":"auditor","agentName":"Chief Auditor","roleTitle":"Consolidated Verdict & Action Plan","status":"completed","summary":"...","bullets":[{"text":"...","evidenceIds":["E1"],"claimType":"confirmed_from_data"}],"limitations":["..."]}
