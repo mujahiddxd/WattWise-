@@ -1,9 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { Search, Zap, Scale, ShieldCheck, ChevronDown, ChevronUp } from "lucide-react";
+import { Search, Zap, Scale, ShieldCheck } from "lucide-react";
 import { ExhibitBadge } from "@/components/ui/ExhibitBadge";
-import type { AgentExecutionStatus, AgentFinding, AgentId, ClaimType } from "@/types";
+import type { AgentExecutionStatus, AgentFinding, AgentId } from "@/types";
 
 interface AiCouncilGridProps {
   agents?: Record<AgentId, AgentFinding> | null;
@@ -14,64 +13,56 @@ const AGENT_STYLE: Record<
   AgentId,
   {
     name: string;
-    role: string;
+    question: string;
     headerBg: string;
     icon: typeof Search;
   }
 > = {
   forensics: {
-    name: "Forensics Agent",
-    role: "Billing & Anomaly Forensics",
+    name: "1. Forensics",
+    question: "Why did the bill change?",
     headerBg: "bg-[#3B82F6] text-white",
     icon: Search,
   },
   efficiency: {
-    name: "Tariff & Efficiency Agent",
-    role: "Tariff Structure & Load Optimization",
+    name: "2. Efficiency",
+    question: "Which charges or loads matter?",
     headerBg: "bg-[#22C55E] text-[#0A0A0A]",
     icon: Zap,
   },
   skeptic: {
-    name: "Skeptic Agent",
-    role: "Adversarial Assumption Checker",
+    name: "3. Skeptic",
+    question: "What else could explain it?",
     headerBg: "bg-[#FB923C] text-[#0A0A0A]",
     icon: Scale,
   },
   auditor: {
-    name: "Chief Auditor",
-    role: "Consolidated Verdict & Action Plan",
+    name: "4. Chief Auditor",
+    question: "What should you do first?",
     headerBg: "bg-[#A855F7] text-white",
     icon: ShieldCheck,
   },
 };
 
-const CLAIM_PILL: Record<ClaimType, { label: string; cls: string }> = {
-  confirmed_from_data: { label: "CONFIRMED", cls: "bg-[#22C55E] text-[#0A0A0A]" },
-  possible_explanation: { label: "POSSIBLE", cls: "bg-[#FACC15] text-[#0A0A0A]" },
-  requires_inspection: { label: "INSPECT", cls: "bg-[#FB923C] text-[#0A0A0A]" },
-  user_reported: { label: "USER INPUT", cls: "bg-[#3B82F6] text-white" },
-};
-
-const STATUS_PILL: Record<AgentExecutionStatus, { label: string; cls: string }> = {
-  waiting: { label: "WAITING", cls: "bg-white text-[#404040]" },
-  investigating: { label: "INVESTIGATING...", cls: "bg-[#FACC15] text-[#0A0A0A]" },
-  completed: { label: "COMPLETED", cls: "bg-white text-[#0A0A0A]" },
-  failed: { label: "FAILED", cls: "bg-[#FF4D4D] text-[#0A0A0A]" },
-};
-
 export function AiCouncilGrid({ agents, statuses }: AiCouncilGridProps) {
-  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const order: AgentId[] = ["forensics", "efficiency", "skeptic", "auditor"];
 
   return (
-    <section className="grid grid-cols-1 gap-5 md:grid-cols-2" aria-label="Four-Member AI Council">
+    <section
+      className="grid grid-cols-1 gap-5 md:grid-cols-2"
+      aria-label="Four AI Reviewers"
+    >
       {order.map((id) => {
         const meta = AGENT_STYLE[id];
         const Icon = meta.icon;
         const status = statuses[id];
-        const pill = STATUS_PILL[status];
         const finding = agents?.[id];
-        const isOpen = Boolean(expanded[id]);
+
+        const uniqueEvidenceIds = finding
+          ? Array.from(
+              new Set(finding.bullets.flatMap((b) => b.evidenceIds))
+            ).slice(0, 5)
+          : [];
 
         return (
           <article key={id} className="card-brutal flex flex-col overflow-hidden bg-white">
@@ -86,21 +77,19 @@ export function AiCouncilGrid({ agents, statuses }: AiCouncilGridProps) {
                   <h3 className="font-display text-sm font-bold uppercase leading-tight tracking-tight">
                     {meta.name}
                   </h3>
-                  <p className="font-mono text-[10px] opacity-90">{meta.role}</p>
+                  <p className="text-xs opacity-95">{meta.question}</p>
                 </div>
               </div>
-              <span
-                className={`border-2 border-[#0A0A0A] px-2 py-0.5 font-mono text-[10px] font-bold uppercase ${pill.cls}`}
-              >
-                {pill.label}
-              </span>
+              {status === "investigating" && (
+                <span className="border-2 border-[#0A0A0A] bg-[#FACC15] px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#0A0A0A]">
+                  Checking...
+                </span>
+              )}
             </header>
 
-            <div className="flex flex-1 flex-col justify-between p-4 space-y-3">
+            <div className="flex flex-1 flex-col justify-between space-y-3 p-4">
               {status === "waiting" && (
-                <p className="font-mono text-xs text-[#404040]">
-                  Queued — awaiting evidence dispatch.
-                </p>
+                <p className="text-sm text-[#404040]">Waiting to review your bills...</p>
               )}
 
               {status === "investigating" && (
@@ -112,56 +101,35 @@ export function AiCouncilGrid({ agents, statuses }: AiCouncilGridProps) {
               )}
 
               {status === "completed" && finding && (
-                <>
-                  <p className="border-l-[4px] border-[#0A0A0A] bg-[#F4F1EA] px-3 py-2 text-xs font-semibold leading-snug">
+                <div className="space-y-3">
+                  {/* Context / Evidence pointing to the answer */}
+                  {uniqueEvidenceIds.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-1.5 border-b border-[#0A0A0A]/15 pb-2.5">
+                      <span className="font-mono text-[11px] font-bold uppercase text-[#404040]">
+                        Evidence:
+                      </span>
+                      {uniqueEvidenceIds.map((eid) => (
+                        <ExhibitBadge key={eid} id={eid} />
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Plain-English Answer */}
+                  <p className="text-sm font-semibold leading-relaxed text-[#0A0A0A]">
                     {finding.summary}
                   </p>
 
-                  <ul className="space-y-2.5 text-xs leading-relaxed">
-                    {finding.bullets.map((b, idx) => {
-                      const cPill = CLAIM_PILL[b.claimType];
-                      return (
-                        <li key={idx} className="space-y-1">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <span
-                              className={`border border-[#0A0A0A] px-1 py-0 font-mono text-[9px] font-bold uppercase ${cPill.cls}`}
-                            >
-                              {cPill.label}
-                            </span>
-                            {b.evidenceIds.map((eid) => (
-                              <ExhibitBadge key={eid} id={eid} />
-                            ))}
-                          </div>
-                          <p className="text-[#0A0A0A]">{b.text}</p>
+                  {finding.bullets.length > 0 && (
+                    <ul className="space-y-2 text-sm leading-relaxed text-[#404040]">
+                      {finding.bullets.slice(0, 3).map((b, idx) => (
+                        <li key={idx} className="flex gap-2">
+                          <span className="font-bold text-[#0A0A0A]">•</span>
+                          <span>{b.text}</span>
                         </li>
-                      );
-                    })}
-                  </ul>
-
-                  {finding.limitations.length > 0 && (
-                    <div className="border-t-2 border-dashed border-[#0A0A0A]/30 pt-2">
-                      <button
-                        type="button"
-                        onClick={() => setExpanded((p) => ({ ...p, [id]: !p[id] }))}
-                        className="inline-flex items-center gap-1 font-mono text-[11px] font-bold uppercase text-[#404040] hover:text-[#0A0A0A]"
-                      >
-                        {isOpen ? (
-                          <ChevronUp className="h-3.5 w-3.5" />
-                        ) : (
-                          <ChevronDown className="h-3.5 w-3.5" />
-                        )}
-                        {isOpen ? "Hide Limitations" : "Expand Limitations"}
-                      </button>
-                      {isOpen && (
-                        <ul className="mt-2 space-y-1 font-mono text-[11px] text-[#404040]">
-                          {finding.limitations.map((lim, i) => (
-                            <li key={i}>• {lim}</li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
+                      ))}
+                    </ul>
                   )}
-                </>
+                </div>
               )}
             </div>
           </article>

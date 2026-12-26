@@ -9,6 +9,8 @@ export interface AgentContextInput {
 
 const COMMON_RULES = `
 STRICT RULES:
+- Write in simple, everyday English that any business owner can understand in 5 seconds. Avoid jargon like "attribution", "variance", "sub-findings", "normalized", or "reconciled".
+- Keep "summary" to 1–2 short, clear sentences and each bullet to 1 short sentence.
 - Never invent numbers, rupee amounts, or kWh values not present in EVIDENCE.
 - Every bullet MUST cite 1+ existing Exhibit IDs from AVAILABLE_EXHIBIT_IDS (e.g. "E1", "E7").
 - NEVER claim an appliance fault/malfunction is proven by monthly bills alone.

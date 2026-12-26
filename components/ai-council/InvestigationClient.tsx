@@ -139,7 +139,7 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#404040]">
-              Phases 4–6 · Contextual Input · 4-Agent Council · Causal Graph
+              Step 2 · Tell Us About Your Building &amp; Get Plain-English Answers
             </p>
             <h1 className="mt-0.5 font-display text-3xl font-bold uppercase tracking-tight">
               Bill Investigation
@@ -184,7 +184,7 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
           />
         )}
 
-        {/* Execution Mode Banner (strict honesty: never silently fake live AI) */}
+        {/* Execution Mode Banner */}
         {investigationResult && (
           <div
             className={`flex flex-wrap items-center justify-between gap-2 border-2 border-[#0A0A0A] px-4 py-2.5 font-mono text-xs shadow-[3px_3px_0px_#0A0A0A] ${
@@ -198,39 +198,36 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
               {investigationResult.providerLabel}
             </span>
             <span className="text-[11px] text-[#0A0A0A]">
-              Run ID: {investigationResult.runId} · Stripped hallucinated citations:{" "}
-              <strong>{investigationResult.strippedCitationCount}</strong> · Exhibits:{" "}
-              <strong>{Object.keys(activeExhibits).length}</strong>
+              Click any <strong>[E#]</strong> badge to inspect the exact bill or data record.
             </span>
           </div>
         )}
 
-        {/* Phase 5: 4-Member AI Council Grid */}
+        {/* 4 Clear AI Reviewer Answers (always visible, evidence -> plain-English answer) */}
         {(isInvestigating || investigationResult) && (
           <AiCouncilGrid agents={investigationResult?.agents} statuses={statuses} />
         )}
 
-        {/* Phase 6: Verdict Table, Causal Evidence Graph, Recommended Actions */}
+        {/* Verdict & Recommended Actions */}
         {investigationResult && (
           <>
-            {activeAttr ? (
-              <CausalEvidenceGraph attribution={activeAttr} anomalies={activeAnoms} />
-            ) : (
-              <div className="card-brutal border-t-[6px] border-t-[#3B82F6] bg-white p-4 font-mono text-xs">
-                <strong>Single-Period Upload:</strong> Add at least 2 billing periods on the{" "}
-                <Link href="/dashboard?upload=1" className="font-bold underline">
-                  Overview Dashboard
-                </Link>{" "}
-                to render period-over-period Rupee Attribution and the Causal Evidence Graph.
-              </div>
-            )}
-
             <VerdictSection
               verdictTable={investigationResult.verdictTable}
               recommendedActions={investigationResult.recommendedActions}
               appliedActionIds={appliedActionIds}
               onToggleAction={handleToggleAction}
             />
+
+            {activeAttr && (
+              <details className="card-brutal bg-white">
+                <summary className="cursor-pointer select-none px-5 py-3.5 font-display text-sm font-bold uppercase tracking-tight hover:bg-[#F4F1EA]">
+                  Causal Evidence Graph (Optional Visual)
+                </summary>
+                <div className="border-t-2 border-[#0A0A0A] p-4">
+                  <CausalEvidenceGraph attribution={activeAttr} anomalies={activeAnoms} />
+                </div>
+              </details>
+            )}
           </>
         )}
       </main>

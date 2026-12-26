@@ -5,27 +5,33 @@ import { usePathname } from "next/navigation";
 import { Zap, Check } from "lucide-react";
 import { useInvestigationStore } from "@/store/investigationStore";
 
+import { useSimulationStore } from "@/store/simulationStore";
+
 interface StepItem {
-  num: number;
   label: string;
   href: string;
-  available: boolean;
 }
 
-const STEPS: StepItem[] = [
-  { num: 1, label: "1. OVERVIEW", href: "/dashboard", available: true },
-  { num: 2, label: "2. INVESTIGATION", href: "/investigation", available: true },
-  { num: 3, label: "3. DIGITAL TWIN", href: "/digital-twin", available: true },
-  { num: 4, label: "4. SAVINGS LAB", href: "/savings", available: true },
-  { num: 5, label: "5. REPORT", href: "/report", available: true },
+const ALL_STEPS: StepItem[] = [
+  { label: "OVERVIEW", href: "/dashboard" },
+  { label: "INVESTIGATION", href: "/investigation" },
+  { label: "DIGITAL TWIN", href: "/digital-twin" },
+  { label: "SAVINGS LAB", href: "/savings" },
+  { label: "REPORT", href: "/report" },
 ];
 
 export function TopNav() {
   const pathname = usePathname();
   const dataSourceMode = useInvestigationStore((s) => s.dataSourceMode);
   const uploadedFileName = useInvestigationStore((s) => s.uploadedFileName);
+  const customBuilding = useSimulationStore((s) => s.customBuilding);
 
-  const activeIdx = STEPS.findIndex((s) => pathname.startsWith(s.href));
+  const showDigitalTwin = dataSourceMode === "hotel_demo" || customBuilding !== null;
+  const visibleSteps = ALL_STEPS.filter(
+    (s) => s.href !== "/digital-twin" || showDigitalTwin
+  );
+
+  const activeIdx = visibleSteps.findIndex((s) => pathname.startsWith(s.href));
 
   return (
     <header className="sticky top-0 z-40 border-b-[3px] border-[#0A0A0A] bg-white">
@@ -40,21 +46,9 @@ export function TopNav() {
         </Link>
 
         <nav className="flex flex-wrap items-center gap-1.5" aria-label="Investigation steps">
-          {STEPS.map((step, idx) => {
+          {visibleSteps.map((step, idx) => {
             const isActive = pathname.startsWith(step.href);
             const isCompleted = activeIdx > idx;
-
-            if (!step.available) {
-              return (
-                <span
-                  key={step.href}
-                  title="Built in next stage"
-                  className="inline-flex cursor-not-allowed items-center gap-1 border-2 border-[#0A0A0A]/40 bg-[#F4F1EA] px-2.5 py-1 font-display text-[11px] font-bold uppercase tracking-tight text-[#404040]/70"
-                >
-                  {step.label}
-                </span>
-              );
-            }
 
             return (
               <Link
@@ -71,7 +65,7 @@ export function TopNav() {
                     <Check className="h-2.5 w-2.5 text-[#0A0A0A]" />
                   </span>
                 )}
-                {step.label}
+                {idx + 1}. {step.label}
               </Link>
             );
           })}

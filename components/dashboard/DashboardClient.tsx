@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -29,6 +29,7 @@ interface DashboardClientProps {
 export function DashboardClient({ initialData }: DashboardClientProps) {
   const searchParams = useSearchParams();
   const [uploadOpen, setUploadOpen] = useState(false);
+  const [sampleStep, setSampleStep] = useState<"closed" | "csv" | "passbook">("closed");
 
   const hydrateFromServer = useInvestigationStore((s) => s.hydrateFromServer);
   const hydrated = useInvestigationStore((s) => s.hydrated);
@@ -42,6 +43,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
   const reconciliation = useInvestigationStore((s) => s.reconciliation);
   const resetToHotelDemo = useInvestigationStore((s) => s.resetToHotelDemo);
   const customBuilding = useSimulationStore((s) => s.customBuilding);
+  const appliedSampleRef = useRef(false);
 
   useEffect(() => {
     hydrateFromServer(initialData);
@@ -50,6 +52,10 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
   useEffect(() => {
     if (searchParams.get("upload") === "1") {
       setUploadOpen(true);
+    }
+    if (searchParams.get("sample") === "1" && !appliedSampleRef.current) {
+      appliedSampleRef.current = true;
+      setSampleStep("csv");
     }
   }, [searchParams]);
 
@@ -65,6 +71,140 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
   const currentBill = bills[bills.length - 1];
   const previousBill = bills.length >= 2 ? bills[bills.length - 2] : undefined;
 
+  if (sampleStep !== "closed") {
+    return (
+      <div className="min-h-screen bg-canvas text-ink-primary">
+        <TopNav />
+        <main className="mx-auto flex max-w-2xl flex-col justify-center px-4 py-12 md:px-6">
+          {sampleStep === "csv" ? (
+            <div className="card-brutal-hero overflow-hidden bg-white">
+              <div className="flex items-center justify-between border-b-[3px] border-[#0A0A0A] bg-[#FACC15] px-5 py-3">
+                <div>
+                  <p className="font-mono text-[10px] font-bold uppercase text-[#0A0A0A]/80">
+                    Step 1 of 2 · Sample Hotel Demo
+                  </p>
+                  <h1 className="font-display text-xl font-bold uppercase tracking-tight text-[#0A0A0A]">
+                    Add Hotel Electricity Bill CSV
+                  </h1>
+                </div>
+              </div>
+
+              <div className="space-y-5 p-6">
+                <p className="text-sm leading-relaxed text-[#404040]">
+                  Before viewing the dashboard, attach the sample 6-month electricity bill CSV for a
+                  hotel so WattWise can read and check the monthly bills:
+                </p>
+
+                <div className="space-y-2 border-2 border-dashed border-[#0A0A0A] bg-[#F4F1EA] p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-2 font-mono text-xs font-bold text-[#0A0A0A]">
+                      <Upload className="h-4 w-4" />
+                      sample-hotel-6m-bills.csv
+                    </span>
+                    <span className="border border-[#0A0A0A] bg-[#22C55E] px-2 py-0.5 font-mono text-[10px] font-bold uppercase">
+                      Ready · 6 Rows
+                    </span>
+                  </div>
+                  <p className="font-mono text-[11px] text-[#404040]">
+                    Columns: bill_label, start_date, end_date, billing_days, total_kwh, total_bill_inr
+                  </p>
+                </div>
+
+                <div className="flex items-center justify-between gap-3 pt-2">
+                  <Link href="/" className="btn-secondary px-4 py-2.5 text-xs uppercase">
+                    ← Cancel
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      resetToHotelDemo();
+                      setSampleStep("passbook");
+                    }}
+                    className="btn-volt px-5 py-2.5 text-sm"
+                  >
+                    Import CSV to Passbook →
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="card-brutal-hero overflow-hidden bg-white">
+              <div className="flex items-center justify-between border-b-[3px] border-[#0A0A0A] bg-[#FACC15] px-5 py-3">
+                <div>
+                  <p className="font-mono text-[10px] font-bold uppercase text-[#0A0A0A]/80">
+                    Step 2 of 2 · Sample Hotel Demo
+                  </p>
+                  <h1 className="font-display text-xl font-bold uppercase tracking-tight text-[#0A0A0A]">
+                    Electricity Bill Passbook (6 Months)
+                  </h1>
+                </div>
+              </div>
+
+              <div className="space-y-5 p-6">
+                <p className="text-sm leading-relaxed text-[#404040]">
+                  Imported <strong>sample-hotel-6m-bills.csv</strong>. Here is your 6-month
+                  electricity passbook before we break down why the latest bill jumped:
+                </p>
+
+                <div className="overflow-x-auto border-2 border-[#0A0A0A]">
+                  <table className="w-full text-left font-mono text-xs">
+                    <thead className="border-b-2 border-[#0A0A0A] bg-[#F4F1EA] uppercase">
+                      <tr>
+                        <th className="px-3 py-2">Month</th>
+                        <th className="px-3 py-2 text-right">Days</th>
+                        <th className="px-3 py-2 text-right">Units</th>
+                        <th className="px-3 py-2 text-right">Bill</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {initialData.dataset.bills.map((b, idx) => {
+                        const isLatest = idx === initialData.dataset.bills.length - 1;
+                        return (
+                          <tr
+                            key={b.id}
+                            className={`border-b border-[#0A0A0A]/15 last:border-b-0 ${
+                              isLatest ? "bg-[#FFF3C4] font-bold" : "bg-white"
+                            }`}
+                          >
+                            <td className="px-3 py-2">{b.billLabel}</td>
+                            <td className="px-3 py-2 text-right">{b.billingDays}d</td>
+                            <td className="px-3 py-2 text-right">
+                              {b.totalKwh.toLocaleString("en-IN")} kWh
+                            </td>
+                            <td className="px-3 py-2 text-right">
+                              {formatInr(b.totalBillInr)}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="flex items-center justify-between gap-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setSampleStep("csv")}
+                    className="btn-secondary px-4 py-2.5 text-xs uppercase"
+                  >
+                    ← Back
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSampleStep("closed")}
+                    className="btn-volt px-5 py-2.5 text-sm"
+                  >
+                    Open Overview Dashboard →
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-canvas text-ink-primary">
       <TopNav />
@@ -75,10 +215,12 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
           <div>
             <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#404040]">
               {isHotelDemo
-                ? `${dataset.building.name} · ${dataset.building.location.city}, ${dataset.building.location.state}`
-                : uploadedFileName
-                  ? `Uploaded Electricity Bills · ${uploadedFileName}`
-                  : "Uploaded Electricity Bills"}
+                ? `Sample 6-Month Hotel Bills · ${dataset.building.name}`
+                : uploadedFileName === "sample-hotel-6m-bills.csv"
+                  ? "Sample 6-Month Hotel Bills (Assumed Entered)"
+                  : uploadedFileName
+                    ? `Uploaded Electricity Bills · ${uploadedFileName}`
+                    : "Uploaded Electricity Bills"}
             </p>
             <h1 className="mt-0.5 font-display text-3xl font-bold uppercase tracking-tight">
               Overview Dashboard
@@ -130,15 +272,17 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-2 border-2 border-[#0A0A0A] bg-[#FFF3C4] px-4 py-2 font-mono text-xs shadow-[3px_3px_0px_#0A0A0A]">
             <span className="font-bold uppercase">
-              {customBuilding
-                ? `Building-Level Bills + ${customBuilding.originKind === "uploaded_room_csv" ? "Uploaded Room CSV" : "Custom Building"} (${customBuilding.building.name})`
-                : "Building-Level View Only — Uploaded bills have no room-level or submeter data"}
+              {uploadedFileName === "sample-hotel-6m-bills.csv"
+                ? "6 Months of Sample Hotel Bills Loaded — Next, describe your building & situation to our AI"
+                : customBuilding
+                  ? `Building-Level Bills + ${customBuilding.originKind === "uploaded_room_csv" ? "Uploaded Room CSV" : "Custom Building"} (${customBuilding.building.name})`
+                  : "Building-Level Bills Only — Next, tell our AI about your building & equipment"}
             </span>
             <Link
-              href="/digital-twin"
+              href="/investigation"
               className="font-bold uppercase underline decoration-2 hover:text-[#3B82F6]"
             >
-              {customBuilding ? "Open 3D Twin →" : "Configure Building / Room CSV →"}
+              Describe Building &amp; Investigate →
             </Link>
           </div>
         )}

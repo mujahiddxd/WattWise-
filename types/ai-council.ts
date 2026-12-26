@@ -44,7 +44,10 @@ export type MaintenanceStatus =
 export interface QuestionnaireAnswers {
   skipped?: boolean;
   propertyType: PropertyType;
+  roomCount?: number;
+  acCount?: number;
   periodChanges: PeriodChangeOption[];
+  situationDescription?: string;
   primaryHeavyAppliance:
     | "ac"
     | "fan"

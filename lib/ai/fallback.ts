@@ -119,24 +119,24 @@ export function buildFallbackAgentFindings(
   const forensicsBullets: AgentFinding["bullets"] = [];
   if (attribution) {
     forensicsBullets.push({
-      text: `${attribution.currentBillLabel} bill rose by ${formatInr(attribution.totalBillDifferenceInr)} (${formatSignedPct(attribution.totalBillPctChange)}), from ${formatInr(attribution.previousBillInr)} to ${formatInr(attribution.currentBillInr)}.`,
+      text: `Your ${attribution.currentBillLabel} bill went up by ${formatInr(attribution.totalBillDifferenceInr)} (${formatSignedPct(attribution.totalBillPctChange)}), from ${formatInr(attribution.previousBillInr)} to ${formatInr(attribution.currentBillInr)}.`,
       evidenceIds: firstValid(exhibits, totalId, attribution.exhibitIds.previousBill, attribution.exhibitIds.currentBill),
       claimType: "confirmed_from_data",
     });
     forensicsBullets.push({
-      text: `Billing duration changed from ${attribution.previousBillDays} to ${attribution.currentBillDays} days (${attribution.extraBillingDays >= 0 ? "+" : ""}${attribution.extraBillingDays} d), accounting for ${formatInr(attribution.billingPeriodImpactInr)} of the delta.`,
+      text: `This bill covered ${attribution.currentBillDays} days instead of ${attribution.previousBillDays} days (${attribution.extraBillingDays >= 0 ? "+" : ""}${attribution.extraBillingDays} days), which explains ${formatInr(attribution.billingPeriodImpactInr)} of the increase.`,
       evidenceIds: firstValid(exhibits, periodId, ext?.evidenceIds[0]),
       claimType: "confirmed_from_data",
     });
     forensicsBullets.push({
-      text: `After billing-day normalization, daily usage moved from ${attribution.previousDailyKwh} to ${attribution.currentDailyKwh} kWh/day (${formatSignedPct(attribution.dailyKwhPctChange)}), accounting for ${formatInr(attribution.usageIncreaseImpactInr)}.`,
+      text: `Daily electricity use went from ${attribution.previousDailyKwh} to ${attribution.currentDailyKwh} kWh per day (${formatSignedPct(attribution.dailyKwhPctChange)}), adding ${formatInr(attribution.usageIncreaseImpactInr)}.`,
       evidenceIds: firstValid(exhibits, usageId, daily?.evidenceIds[0]),
       claimType: "confirmed_from_data",
     });
   }
   if (overnight) {
     forensicsBullets.push({
-      text: `Overnight base-load (00:00–05:00) rose from ${overnight.baselineValue} to ${overnight.measuredValue} kWh/day (+${overnight.pctChange}%). This is a sub-finding explaining the daily-usage slice, not extra rupees on top of the total bill delta.`,
+      text: `Nighttime usage (midnight–5 AM) jumped from ${overnight.baselineValue} to ${overnight.measuredValue} kWh/day (+${overnight.pctChange}%), which helps explain the higher daily usage.`,
       evidenceIds: firstValid(exhibits, overnight.evidenceIds[0]),
       claimType: "confirmed_from_data",
     });
@@ -145,14 +145,14 @@ export function buildFallbackAgentFindings(
   const efficiencyBullets: AgentFinding["bullets"] = [];
   if (attribution) {
     efficiencyBullets.push({
-      text: `Effective tariff rate variance contributed ${formatInr(attribution.tariffVarianceImpactInr)} between billing periods (editable demo tariff assumption).`,
+      text: `Electricity rate changes added ${formatInr(attribution.tariffVarianceImpactInr)} compared to last month.`,
       evidenceIds: firstValid(exhibits, tariffId),
       claimType: "confirmed_from_data",
     });
   }
   if (unocc) {
     efficiencyBullets.push({
-      text: `Synthetic occupancy + schedule records show ${unocc.affectedRoomNumbers?.length ?? 0} unoccupied rooms (${unocc.affectedRoomNumbers?.join(", ")}) running ACs >1 hr/day (${unocc.measuredValue} kWh/day, projected ${formatInr(unocc.estimatedImpactInr ?? 0)} over ${attribution?.currentBillDays ?? 36} days).`,
+      text: `${unocc.affectedRoomNumbers?.length ?? 0} empty rooms (${unocc.affectedRoomNumbers?.join(", ")}) had ACs running over 1 hr/day (${unocc.measuredValue} kWh/day, ~${formatInr(unocc.estimatedImpactInr ?? 0)} over ${attribution?.currentBillDays ?? 36} days).`,
       evidenceIds: firstValid(exhibits, unocc.evidenceIds[0]),
       claimType: "possible_explanation",
     });
@@ -160,13 +160,13 @@ export function buildFallbackAgentFindings(
   if (availableActions.length > 0) {
     const topAction = availableActions[0];
     efficiencyBullets.push({
-      text: `Top zero-cost action ("${topAction.title}") has a modeled projection of ${formatInr(topAction.projectedMonthlySavingsInr)}/month (${topAction.estimatedMonthlyKwhReduction} kWh/mo) — not a measured saving.`,
+      text: `Best free fix ("${topAction.title}") could save about ${formatInr(topAction.projectedMonthlySavingsInr)}/month (${topAction.estimatedMonthlyKwhReduction} kWh/mo).`,
       evidenceIds: firstValid(exhibits, topAction.evidenceIds[0] ?? usageId, beeExId),
       claimType: "possible_explanation",
     });
   } else {
     efficiencyBullets.push({
-      text: `Uploaded bill CSV contains whole-building totals only; appliance-level efficiency comparisons require submeter or inventory data.`,
+      text: `Your uploaded file only has total monthly bills, so we can't see individual appliances unless you add room or equipment details.`,
       evidenceIds: firstValid(exhibits, usageId, beeExId),
       claimType: "possible_explanation",
     });
@@ -174,12 +174,12 @@ export function buildFallbackAgentFindings(
 
   const skepticBullets: AgentFinding["bullets"] = [
     {
-      text: "Monthly totals alone cannot prove a broken AC compressor or wiring fault. Flagged patterns require physical inspection before purchasing replacements.",
+      text: "A monthly bill alone cannot prove an AC or machine is broken — check equipment physically before buying replacements.",
       evidenceIds: firstValid(exhibits, totalId),
       claimType: "requires_inspection",
     },
     {
-      text: "Never double-count sub-findings: overnight base-load jump and unoccupied room ACs both explain the same ₹ daily-usage slice — do not add them on top of the total bill difference.",
+      text: "Nighttime usage and empty-room ACs are clues inside that same higher-daily-usage amount — don't add them on top of the total bill jump.",
       evidenceIds: firstValid(exhibits, usageId, overnight?.evidenceIds[0], unocc?.evidenceIds[0]),
       claimType: "confirmed_from_data",
     },
@@ -204,8 +204,20 @@ export function buildFallbackAgentFindings(
       questionnaireAnswers.currentDailyHours !== undefined
         ? `; primary load ${questionnaireAnswers.primaryHeavyAppliance} reported ${questionnaireAnswers.previousDailyHours}→${questionnaireAnswers.currentDailyHours} hrs/day`
         : "";
+    const buildingScaleParts: string[] = [];
+    if (questionnaireAnswers.roomCount !== undefined) {
+      buildingScaleParts.push(`${questionnaireAnswers.roomCount} rooms`);
+    }
+    if (questionnaireAnswers.acCount !== undefined) {
+      buildingScaleParts.push(`${questionnaireAnswers.acCount} ACs`);
+    }
+    const buildingScaleText =
+      buildingScaleParts.length > 0 ? ` [${buildingScaleParts.join(", ")}]` : "";
+    const situationText = questionnaireAnswers.situationDescription?.trim()
+      ? `; user note: "${questionnaireAnswers.situationDescription.trim()}"`
+      : "";
     skepticBullets.push({
-      text: `USER REPORTED ≠ METER EVIDENCE (${propLabel}): reported "${changeLabels}"${hoursDetail}, typical AC setpoint ${setpointLabel}, maintenance status "${maintLabel}" — treated strictly as self-reported context, distinct from meter evidence.`,
+      text: `USER REPORTED ≠ METER EVIDENCE (${propLabel}${buildingScaleText}): reported "${changeLabels}"${hoursDetail}, typical AC setpoint ${setpointLabel}, maintenance status "${maintLabel}"${situationText} — treated strictly as self-reported context, distinct from meter evidence.`,
       evidenceIds: firstValid(exhibits, userExId ?? totalId),
       claimType: "user_reported",
     });
@@ -221,14 +233,14 @@ export function buildFallbackAgentFindings(
   const auditorBullets: AgentFinding["bullets"] = [];
   if (attribution) {
     auditorBullets.push({
-      text: `Strict reconciliation confirmed: ${formatInr(attribution.totalBillDifferenceInr)} = ${formatInr(attribution.billingPeriodImpactInr)} (billing days) + ${formatInr(attribution.usageIncreaseImpactInr)} (higher daily usage) + ${formatInr(attribution.tariffVarianceImpactInr)} (tariff variance).`,
+      text: `Total bill change (${formatInr(attribution.totalBillDifferenceInr)}) = ${formatInr(attribution.billingPeriodImpactInr)} from extra days + ${formatInr(attribution.usageIncreaseImpactInr)} from higher daily use + ${formatInr(attribution.tariffVarianceImpactInr)} from rate changes.`,
       evidenceIds: firstValid(exhibits, totalId, periodId, usageId, tariffId),
       claimType: "confirmed_from_data",
     });
   }
   if (overnight || unocc) {
     auditorBullets.push({
-      text: `Primary investigation leads are overnight common-area/base-load schedules and unattended ACs in unoccupied rooms — both supported by synthetic records and pending physical check.`,
+      text: `Check what is running overnight and make sure empty rooms are switched off first.`,
       evidenceIds: firstValid(exhibits, overnight?.evidenceIds[0], unocc?.evidenceIds[0]),
       claimType: "possible_explanation",
     });
@@ -236,8 +248,8 @@ export function buildFallbackAgentFindings(
   auditorBullets.push({
     text:
       availableActions.length > 0
-        ? `Prioritize ${availableActions.filter((a) => a.investmentInr === 0).length} zero-cost schedule actions before capital replacements; all savings shown are assumption-based projections.`
-        : "Collect operating-hours logs and submeter checks next to narrow the cause of the normalized daily consumption change.",
+        ? `Start with ${availableActions.filter((a) => a.investmentInr === 0).length} free schedule fixes before spending money on new equipment.`
+        : "Track daily opening/closing hours or big appliances next to see what is driving the extra daily usage.",
     evidenceIds: firstValid(exhibits, beeExId ?? totalId),
     claimType: "requires_inspection",
   });
@@ -249,10 +261,10 @@ export function buildFallbackAgentFindings(
       roleTitle: "Billing & Anomaly Forensics",
       status: "completed",
       summary: attribution
-        ? `Isolated ${formatInr(attribution.billingPeriodImpactInr)} from extended billing days and ${formatInr(attribution.usageIncreaseImpactInr)} from genuine daily-usage growth.`
-        : "Insufficient billing periods for multi-month comparison.",
-      bullets: forensicsBullets.length > 0 ? forensicsBullets : [{ text: "No anomalies calculated.", evidenceIds: firstValid(exhibits, totalId), claimType: "confirmed_from_data" }],
-      limitations: ["Uses synthetic demo records when running the GreenStay Hotel scenario."],
+        ? `${formatInr(attribution.billingPeriodImpactInr)} of the increase is just extra billing days, and ${formatInr(attribution.usageIncreaseImpactInr)} is from using more electricity each day.`
+        : "Need at least 2 bills to compare month over month.",
+      bullets: forensicsBullets.length > 0 ? forensicsBullets : [{ text: "No unusual changes found.", evidenceIds: firstValid(exhibits, totalId), claimType: "confirmed_from_data" }],
+      limitations: ["Sample hotel data uses synthetic records."],
     },
     efficiency: {
       agentId: "efficiency",
@@ -261,19 +273,19 @@ export function buildFallbackAgentFindings(
       status: "completed",
       summary:
         availableActions.length > 0
-          ? `Identified ${availableActions.length} dataset-derived conservation actions led by zero-cost schedule changes.`
-          : "Analyzed tariff variance; appliance actions require submeter/inventory data.",
+          ? `Found ${availableActions.length} practical ways to cut waste, starting with free schedule fixes.`
+          : "Checked your electricity rate; equipment-level tips need appliance or room details.",
       bullets: efficiencyBullets,
-      limitations: ["BEE setpoint savings (~6%/°C) and replacement wattages are editable assumptions, not guarantees."],
+      limitations: ["Savings numbers are estimates, not guaranteed."],
     },
     skeptic: {
       agentId: "skeptic",
       agentName: "Skeptic Agent",
       roleTitle: "Adversarial Assumption Checker",
       status: "completed",
-      summary: "Challenged fault claims, prevented double-counting of sub-findings, and separated user input from meter evidence.",
+      summary: "Double-checked that we aren't guessing broken equipment or counting the same rupees twice.",
       bullets: skepticBullets,
-      limitations: ["Cannot validate physical maintenance condition from bill/schedule files alone."],
+      limitations: ["Bills alone cannot show physical machine condition."],
     },
     auditor: {
       agentId: "auditor",
@@ -281,10 +293,10 @@ export function buildFallbackAgentFindings(
       roleTitle: "Consolidated Verdict & Action Plan",
       status: "completed",
       summary: attribution
-        ? `Reconciled the exact ${formatInr(attribution.totalBillDifferenceInr)} change with transparent uncertainty and prioritized zero-cost checks first.`
-        : "Completed preliminary single-period audit review.",
+        ? `Your bill rose by ${formatInr(attribution.totalBillDifferenceInr)}. Check the free operational fixes below before buying anything new.`
+        : "Preliminary review complete for your single bill.",
       bullets: auditorBullets,
-      limitations: ["Projected savings are NOT measured reductions until verified with post-change meter readings."],
+      limitations: ["Estimated savings should be checked against next month's bill."],
     },
   };
 }

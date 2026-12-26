@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
@@ -184,6 +185,54 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
       onSelectRoom={selectRoom}
     />
   );
+
+  if (dataSourceMode === "uploaded_csv" && !customBuilding) {
+    return (
+      <div className="min-h-screen bg-canvas text-ink-primary">
+        <TopNav />
+        <main className="mx-auto max-w-4xl space-y-6 px-4 py-10 md:px-6">
+          <div className="card-brutal-hero border-t-[6px] border-t-[#3B82F6] bg-white p-6 space-y-4">
+            <span className="inline-block border-2 border-[#0A0A0A] bg-[#FACC15] px-2 py-0.5 font-mono text-[11px] font-bold uppercase">
+              Uploaded Bill CSV · Building-Level Only
+            </span>
+            <h1 className="font-display text-3xl font-bold uppercase tracking-tight">
+              No 3D Building Model Needed
+            </h1>
+            <p className="text-sm leading-relaxed text-[#404040]">
+              You uploaded whole-building electricity bills (for example, a restaurant, office,
+              retail shop, or hostel). WattWise does not assume a 3D hotel or predefined ACs for
+              your data.
+            </p>
+            <div className="flex flex-wrap gap-3 pt-2">
+              <Link href="/dashboard" className="btn-volt px-5 py-2.5 text-xs">
+                Back to Overview
+              </Link>
+              <Link href="/investigation" className="btn-secondary px-5 py-2.5 text-xs uppercase">
+                Go to AI Investigation
+              </Link>
+              <button
+                type="button"
+                onClick={() => setBuilderOpen(true)}
+                className="btn-secondary inline-flex items-center gap-1.5 px-4 py-2.5 text-xs uppercase"
+              >
+                <Building2 className="h-4 w-4" />
+                Configure Custom Building (Optional)
+              </button>
+            </div>
+          </div>
+        </main>
+
+        <CustomBuildingModal
+          open={builderOpen}
+          onClose={() => setBuilderOpen(false)}
+          actualBilledDailyKwh={actualBilledDailyKwh}
+          targetBillLabel={targetBillLabel}
+          replacementOptions={baseDataset.replacementOptions}
+        />
+        <EvidenceDrawer />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-canvas text-ink-primary">

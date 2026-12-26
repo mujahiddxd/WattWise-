@@ -59,12 +59,13 @@ export default function LandingPage() {
             Know where your electricity went.
           </h1>
           <p className="max-w-lg text-lg leading-relaxed text-[#404040]">
+            Assume a hotel entered its past 6 months of electricity bills —{" "}
             {dataset.building.name}&rsquo;s {attribution.currentBillLabel} bill rose by{" "}
-            <strong>{formatInr(attribution.totalBillDifferenceInr)}</strong>. Open the meter to see why.
+            <strong>{formatInr(attribution.totalBillDifferenceInr)}</strong>. Open the meter to see why, then describe your building and ACs.
           </p>
           <div className="flex flex-wrap gap-3">
-            <Link href="/dashboard" className="btn-volt inline-flex items-center px-6 py-3.5 text-sm">
-              Try the hotel demo
+            <Link href="/dashboard?sample=1" className="btn-volt inline-flex items-center px-6 py-3.5 text-sm">
+              Try 6-Month Hotel Bill Demo
             </Link>
             <Link href="/dashboard?upload=1" className="btn-secondary inline-flex items-center gap-2 px-6 py-3.5 text-sm uppercase">
               <Upload className="h-4 w-4" />
@@ -154,7 +155,7 @@ export default function LandingPage() {
           <h2 className="font-display text-4xl font-bold text-white">
             {formatInr(attribution.usageIncreaseImpactInr)} still needs an explanation.
           </h2>
-          <Link href="/dashboard" className="btn-volt inline-flex px-8 py-4">
+          <Link href="/dashboard?sample=1" className="btn-volt inline-flex px-8 py-4">
             Investigate the hotel
           </Link>
         </section>
