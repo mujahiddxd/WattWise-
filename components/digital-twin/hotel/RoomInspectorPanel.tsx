@@ -33,8 +33,7 @@ export function RoomInspectorPanel({
           Select a Room to Inspect
         </p>
         <p className="mt-2 font-mono text-xs text-[#404040]">
-          Click any of the 40 room blocks in 3D/2D — try{" "}
-          <span className="font-bold text-[#FF4D4D]">Room 204</span> (unoccupied room with active AC).
+          Click any room block in 3D/2D to view its electricity heat map level and test schedule changes.
         </p>
       </aside>
     );

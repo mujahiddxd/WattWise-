@@ -150,21 +150,21 @@ export function computeHotelSimulation(params: {
     const isElevated = occupied && simulatedAcHours > 2.2;
 
     let status: RoomEnergyStatus = "normal";
-    let statusLabel = "Expected consumption";
+    let statusLabel = "Low / Baseline Usage";
     if (!occInfo) {
       status = "insufficient";
-      statusLabel = "Insufficient occupancy data";
+      statusLabel = "No occupancy record";
     } else if (isModified && simulatedDailyKwh < baselineDailyKwh - 0.005) {
       status = "reduced";
-      statusLabel = "Projected reduction (Simulated)";
+      statusLabel = "Simulated reduction";
       reducedRoomCount += 1;
     } else if (isUnoccupiedAcAnomaly) {
       status = "anomaly";
-      statusLabel = "Potential unnecessary AC usage";
+      statusLabel = "High usage (Heat Peak)";
       anomalyRoomCount += 1;
     } else if (isElevated) {
       status = "elevated";
-      statusLabel = "Elevated cooling load";
+      statusLabel = "Moderate usage";
     }
 
     totalBaselineDaily += baselineDailyKwh;

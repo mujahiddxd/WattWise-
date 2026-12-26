@@ -296,7 +296,7 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
             </button>
             <div className="card-brutal flex items-center gap-4 px-4 py-2 font-mono text-xs">
               <div>
-                <span className="text-[10px] uppercase text-[#404040]">Flagged</span>
+                <span className="text-[10px] uppercase text-[#404040]">Heat Peaks</span>
                 <p className="font-bold text-[#FF4D4D]">{sim.totals.anomalyRoomCount} rooms</p>
               </div>
               <div className="h-7 w-[2px] bg-[#0A0A0A]" />
@@ -470,20 +470,20 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
             <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-[#0A0A0A] bg-white px-4 py-2 font-mono text-[10px] font-bold uppercase">
               <div className="flex flex-wrap items-center gap-3">
                 <span className="inline-flex items-center gap-1">
-                  <span style={{ backgroundColor: ROOM_STATUS_COLORS.normal }} className="h-3 w-3 border border-[#0A0A0A]" />
-                  Expected
+                  <span style={{ backgroundColor: ROOM_STATUS_COLORS.normal }} className="h-3 w-3 rounded-full border border-[#0A0A0A]" />
+                  Low Usage
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <span style={{ backgroundColor: ROOM_STATUS_COLORS.elevated }} className="h-3 w-3 border border-[#0A0A0A]" />
-                  Elevated
+                  <span style={{ backgroundColor: ROOM_STATUS_COLORS.elevated }} className="h-3 w-3 rounded-full border border-[#0A0A0A]" />
+                  Moderate Usage
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <span style={{ backgroundColor: ROOM_STATUS_COLORS.anomaly }} className="h-3 w-3 border border-[#0A0A0A]" />
-                  Anomaly (Unoccupied AC)
+                  <span style={{ backgroundColor: ROOM_STATUS_COLORS.anomaly }} className="h-3 w-3 rounded-full border border-[#0A0A0A]" />
+                  High Usage (Heat Peak)
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <span style={{ backgroundColor: ROOM_STATUS_COLORS.reduced }} className="h-3 w-3 border border-[#0A0A0A]" />
-                  Projected Reduction
+                  <span style={{ backgroundColor: ROOM_STATUS_COLORS.reduced }} className="h-3 w-3 rounded-full border border-[#0A0A0A]" />
+                  Simulated Reduction
                 </span>
               </div>
               <span className="inline-flex items-center gap-1 text-[#404040]">
