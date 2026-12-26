@@ -48,14 +48,24 @@ export interface EquipmentUsageEntry {
   currentDailyHours: number;
 }
 
+export interface UserEnteredAppliance {
+  id: string;
+  name: string;
+  quantity: number;
+  watts?: number;
+  dailyHours?: number;
+}
+
 export interface QuestionnaireAnswers {
   skipped?: boolean;
   propertyType: PropertyType;
+  businessTypeLabel?: string;
   roomCount?: number;
   acCount?: number;
   periodChanges: PeriodChangeOption[];
   situationDescription?: string;
   equipmentItems?: EquipmentUsageEntry[];
+  enteredAppliances?: UserEnteredAppliance[];
   primaryHeavyAppliance:
     | "ac"
     | "fan"
