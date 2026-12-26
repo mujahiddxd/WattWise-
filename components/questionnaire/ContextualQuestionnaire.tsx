@@ -347,14 +347,18 @@ export function ContextualQuestionnaire({
           </>
         ) : (
           <>
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div
+              className={`grid grid-cols-1 gap-4 ${
+                acCountInput.trim() === "0" ? "md:grid-cols-2" : "md:grid-cols-3"
+              }`}
+            >
               {/* Q3: Primary heavy-load appliance category dropdown (from live inventory) */}
               <div className="space-y-1.5">
                 <label
                   htmlFor="q-primary-appliance"
                   className="block font-display text-xs font-bold uppercase tracking-tight"
                 >
-                  Q3. Primary Heavy-Load Appliance
+                  Primary Heavy-Load Equipment
                 </label>
                 <select
                   id="q-primary-appliance"
@@ -379,37 +383,39 @@ export function ContextualQuestionnaire({
                 </select>
               </div>
 
-              {/* Q5: Typical AC setpoint dropdown */}
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="q-ac-setpoint"
-                  className="block font-display text-xs font-bold uppercase tracking-tight"
-                >
-                  Q5. Typical AC Setpoint
-                </label>
-                <select
-                  id="q-ac-setpoint"
-                  value={acSetpointRange}
-                  onChange={(e) =>
-                    setAcSetpointRange(e.target.value as AcSetpointRange)
-                  }
-                  className="w-full border-2 border-[#0A0A0A] bg-white px-3 py-2.5 font-mono text-xs font-bold text-[#0A0A0A] shadow-[3px_3px_0px_#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[#FACC15]"
-                >
-                  {AC_SETPOINT_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              {/* Typical AC setpoint dropdown (hidden when user reported 0 ACs) */}
+              {acCountInput.trim() !== "0" && (
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="q-ac-setpoint"
+                    className="block font-display text-xs font-bold uppercase tracking-tight"
+                  >
+                    Typical AC Setpoint (If Applicable)
+                  </label>
+                  <select
+                    id="q-ac-setpoint"
+                    value={acSetpointRange}
+                    onChange={(e) =>
+                      setAcSetpointRange(e.target.value as AcSetpointRange)
+                    }
+                    className="w-full border-2 border-[#0A0A0A] bg-white px-3 py-2.5 font-mono text-xs font-bold text-[#0A0A0A] shadow-[3px_3px_0px_#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[#FACC15]"
+                  >
+                    {AC_SETPOINT_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
 
-              {/* Q6: Maintenance / inspection status dropdown */}
+              {/* Maintenance / inspection status dropdown */}
               <div className="space-y-1.5">
                 <label
                   htmlFor="q-maintenance-status"
                   className="block font-display text-xs font-bold uppercase tracking-tight"
                 >
-                  Q6. Maintenance / Inspection Status
+                  Equipment Maintenance Status
                 </label>
                 <select
                   id="q-maintenance-status"

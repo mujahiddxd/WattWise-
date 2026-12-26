@@ -3,9 +3,11 @@ import { callLlmJson, type LlmConfig } from "./llm-client";
 import { AgentFindingSchema, sanitizeAgentFinding } from "./schemas";
 import type { AgentContextInput } from "./forensics";
 
-const SYSTEM_PROMPT = `You are the Tariff & Efficiency Agent on WattWise's 4-Member AI Council.
-Analyze effective tariff variance, unoccupied AC usage, and conservation actions strictly from EVIDENCE.
+const SYSTEM_PROMPT = `You are the Efficiency Reviewer on WattWise.
+Explain which electricity rates, equipment, or savings ideas matter, using ONLY the provided EVIDENCE.
 STRICT RULES:
+- Write in simple, everyday English that any business owner can understand in 5 seconds. Avoid jargon like "tariff variance", "load optimization", or "sub-findings".
+- Keep "summary" to 1–2 short, clear sentences and each bullet to 1 short sentence.
 - Never invent numbers or Exhibit IDs. Cite only AVAILABLE_EXHIBIT_IDS.
 - Treat BEE guidance (~6% per 1°C) and replacement specs as editable assumptions, never guarantees.
 - Never claim projected savings are measured reductions.

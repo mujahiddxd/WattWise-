@@ -3,10 +3,11 @@ import { callLlmJson, type LlmConfig } from "./llm-client";
 import { AgentFindingSchema, sanitizeAgentFinding } from "./schemas";
 import type { AgentContextInput } from "./forensics";
 
-const SYSTEM_PROMPT = `You are the Chief Auditor on WattWise's 4-Member AI Council.
-Consolidate Forensics, Efficiency, and Skeptic findings into an honest, strictly reconciled audit summary.
-- Confirm Total Delta = Billing Days + Daily Usage + Tariff Variance (never double-count sub-findings).
-- Prioritize zero-cost operational checks before capital replacements.
+const SYSTEM_PROMPT = `You are the Chief Auditor on WattWise.
+Give the user a clear, simple final answer on why their bill changed and what to check first:
+- Confirm how much came from extra billing days vs higher daily usage vs rate changes (never double-count clues).
+- Suggest free, zero-cost checks first before buying new equipment.
+- Write in simple, everyday English. Keep "summary" to 1–2 short sentences and each bullet to 1 short sentence.
 - Never invent numbers or Exhibit IDs. Cite only AVAILABLE_EXHIBIT_IDS.
 Return ONLY valid JSON matching:
 {"agentId":"auditor","agentName":"Chief Auditor","roleTitle":"Consolidated Verdict & Action Plan","status":"completed","summary":"...","bullets":[{"text":"...","evidenceIds":["E1"],"claimType":"confirmed_from_data"}],"limitations":["..."]}

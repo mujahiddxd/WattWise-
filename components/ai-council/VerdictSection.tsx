@@ -30,15 +30,12 @@ export function VerdictSection({
 
   return (
     <div className="space-y-6">
-      {/* Consolidated Verdict Table */}
+      {/* Summary Table */}
       <section className="card-brutal-hero overflow-hidden bg-white">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-[#0A0A0A] bg-[#A855F7] px-5 py-3 text-white">
           <h2 className="font-display text-base font-bold uppercase tracking-tight">
-            Consolidated Investigation Verdict
+            Summary of What We Found
           </h2>
-          <span className="border-2 border-[#0A0A0A] bg-white px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#0A0A0A]">
-            Evidence-Bounded Claims
-          </span>
         </div>
 
         <div className="overflow-x-auto">
@@ -46,7 +43,7 @@ export function VerdictSection({
             <thead className="border-b-2 border-[#0A0A0A] bg-[#F4F1EA] font-mono uppercase">
               <tr>
                 <th className="px-4 py-2.5">Finding</th>
-                <th className="px-4 py-2.5">Audit Status</th>
+                <th className="px-4 py-2.5">Status</th>
                 <th className="px-4 py-2.5">Evidence</th>
               </tr>
             </thead>
@@ -92,10 +89,10 @@ export function VerdictSection({
         <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#0A0A0A] bg-[#22C55E] px-5 py-3">
           <div>
             <h2 className="font-display text-base font-bold uppercase tracking-tight text-[#0A0A0A]">
-              Recommended Conservation Actions (Estimated Projections)
+              Suggested Ways to Save Money (Estimates)
             </h2>
             <p className="font-mono text-[11px] text-[#0A0A0A]/80">
-              Applying or undoing an action updates selection state locally — never re-runs the AI Council.
+              Select actions below to estimate your monthly savings.
             </p>
           </div>
           {appliedActionIds.length > 0 && (

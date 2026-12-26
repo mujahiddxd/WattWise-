@@ -64,7 +64,7 @@ export default function LandingPage() {
             <strong>{formatInr(attribution.totalBillDifferenceInr)}</strong>. Open the meter to see why, then describe your building and ACs.
           </p>
           <div className="flex flex-wrap gap-3">
-            <Link href="/dashboard" className="btn-volt inline-flex items-center px-6 py-3.5 text-sm">
+            <Link href="/dashboard?sample=1" className="btn-volt inline-flex items-center px-6 py-3.5 text-sm">
               Try 6-Month Hotel Bill Demo
             </Link>
             <Link href="/dashboard?upload=1" className="btn-secondary inline-flex items-center gap-2 px-6 py-3.5 text-sm uppercase">
@@ -155,7 +155,7 @@ export default function LandingPage() {
           <h2 className="font-display text-4xl font-bold text-white">
             {formatInr(attribution.usageIncreaseImpactInr)} still needs an explanation.
           </h2>
-          <Link href="/dashboard" className="btn-volt inline-flex px-8 py-4">
+          <Link href="/dashboard?sample=1" className="btn-volt inline-flex px-8 py-4">
             Investigate the hotel
           </Link>
         </section>

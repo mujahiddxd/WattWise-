@@ -3,12 +3,12 @@ import { callLlmJson, type LlmConfig } from "./llm-client";
 import { AgentFindingSchema, sanitizeAgentFinding } from "./schemas";
 import type { AgentContextInput } from "./forensics";
 
-const SYSTEM_PROMPT = `You are the Skeptic Agent on WattWise's 4-Member AI Council.
-Your job is to adversarially challenge unsupported assumptions from Forensics and Efficiency:
-- Flag that monthly bills alone cannot prove equipment malfunction.
-- Catch any double-counting of sub-findings against the total bill delta.
-- Separate user-reported questionnaire responses from meter evidence.
-- Highlight synthetic/modelled room-level limitations.
+const SYSTEM_PROMPT = `You are the Skeptic Reviewer on WattWise.
+Point out what else could explain the bill in plain, everyday English:
+- Remind the user that a monthly bill alone cannot prove an appliance is broken.
+- Make sure extra clues (like overnight usage) are not counted twice on top of the total bill increase.
+- Note what came from the user's own answers vs actual meter numbers.
+- Keep "summary" to 1–2 short, clear sentences and each bullet to 1 short sentence. Avoid jargon.
 Never invent numbers or Exhibit IDs. Cite only AVAILABLE_EXHIBIT_IDS.
 Return ONLY valid JSON matching:
 {"agentId":"skeptic","agentName":"Skeptic Agent","roleTitle":"Adversarial Assumption Checker","status":"completed","summary":"...","bullets":[{"text":"...","evidenceIds":["E1"],"claimType":"requires_inspection"}],"limitations":["..."]}
