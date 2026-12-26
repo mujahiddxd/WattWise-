@@ -5,6 +5,11 @@ import { useInvestigationStore } from "@/store/investigationStore";
 import { useSimulationStore } from "@/store/simulationStore";
 import { buildHotelConservationActions } from "@/lib/recommendations/hotel-actions";
 import { computeWholeBuildingSimulation } from "@/lib/simulation/hotel-savings-lab";
+import { buildBuildingPlanActions } from "@/lib/simulation/savings-plan";
+import {
+  buildEnteredApplianceActions,
+  checkBusinessLoadAgainstBill,
+} from "@/lib/calculations/business-load-check";
 import { resolveActiveBuildingModel } from "@/lib/calculations/active-model";
 import {
   resolveActiveRatePerKwh,
@@ -54,6 +59,7 @@ export function useActiveInvestigationModel(
   const exhibits = useInvestigationStore((s) => s.exhibits);
   const tariffConfig = useInvestigationStore((s) => s.tariffConfig);
   const currentTariffBreakdown = useInvestigationStore((s) => s.currentTariffBreakdown);
+  const questionnaireAnswers = useInvestigationStore((s) => s.questionnaireAnswers);
   const appliedActionIds = useInvestigationStore((s) => s.appliedActionIds);
   const toggleAppliedAction = useInvestigationStore((s) => s.toggleAppliedAction);
 
@@ -62,6 +68,7 @@ export function useActiveInvestigationModel(
   const beeSetpointPctPerDegree = useSimulationStore((s) => s.beeSetpointPctPerDegree);
   const customBuilding = useSimulationStore((s) => s.customBuilding);
   const customDevices = useSimulationStore((s) => s.customDevices);
+  const customPlanActions = useSimulationStore((s) => s.customPlanActions);
   const applyActionOverrides = useSimulationStore((s) => s.applyActionOverrides);
   const clearActionOverrides = useSimulationStore((s) => s.clearActionOverrides);
 
@@ -103,22 +110,75 @@ export function useActiveInvestigationModel(
     [dataSourceMode, dataset, customBuilding, customDevices, targetLabel, actualBilledDailyKwh]
   );
 
-  const availableActions = useMemo(
+  const businessLoadCheck = useMemo(
     () =>
-      activeModel
-        ? buildHotelConservationActions({
-            appliances: activeModel.appliances,
-            operatingSchedules: activeModel.operatingSchedules,
-            occupancy: activeModel.occupancy,
-            replacementOptions: dataset.replacementOptions,
-            normalizedBills: bills,
-            anomalies: activeAnomalies,
-            ratePerKwh,
-            daysPerMonth: 30,
-          })
-        : [],
-    [activeModel, dataset.replacementOptions, bills, activeAnomalies, ratePerKwh]
+      checkBusinessLoadAgainstBill({
+        enteredAppliances: questionnaireAnswers?.enteredAppliances ?? [],
+        unitCount: questionnaireAnswers?.roomCount,
+        actualBilledDailyKwh,
+        ratePerKwh,
+        daysPerMonth: 30,
+      }),
+    [questionnaireAnswers, actualBilledDailyKwh, ratePerKwh]
   );
+
+  const availableActions = useMemo(() => {
+    const modelActions = activeModel
+      ? buildHotelConservationActions({
+          appliances: activeModel.appliances,
+          operatingSchedules: activeModel.operatingSchedules,
+          occupancy: activeModel.occupancy,
+          replacementOptions: dataset.replacementOptions,
+          normalizedBills: bills,
+          anomalies: activeAnomalies,
+          ratePerKwh,
+          daysPerMonth: 30,
+        })
+      : [];
+
+    const enteredActions = buildEnteredApplianceActions({
+      loadCheck: businessLoadCheck,
+      ratePerKwh,
+      daysPerMonth: 30,
+    });
+
+    const buildingPlanActions = buildBuildingPlanActions({
+      dataSourceMode,
+      normalizedBills: bills,
+      attribution: activeAttribution,
+      questionnaireAnswers,
+      ratePerKwh,
+      beeSetpointPctPerDegree,
+      daysPerMonth: 30,
+    });
+
+    const seen = new Set<string>();
+    const combined: ConservationAction[] = [];
+    for (const act of [
+      ...modelActions,
+      ...enteredActions,
+      ...buildingPlanActions,
+      ...customPlanActions,
+    ]) {
+      if (!seen.has(act.id)) {
+        seen.add(act.id);
+        combined.push(act);
+      }
+    }
+    return combined;
+  }, [
+    activeModel,
+    dataset.replacementOptions,
+    bills,
+    activeAnomalies,
+    ratePerKwh,
+    businessLoadCheck,
+    dataSourceMode,
+    activeAttribution,
+    questionnaireAnswers,
+    beeSetpointPctPerDegree,
+    customPlanActions,
+  ]);
 
   const simResult = useMemo(
     () =>
@@ -172,11 +232,13 @@ export function useActiveInvestigationModel(
     activeExhibits,
     ratePerKwh,
     activeModel,
+    businessLoadCheck,
     availableActions,
     simResult,
     appliedActionIds,
     beeSetpointPctPerDegree,
     customDevices,
+    customPlanActions,
     toggleActionWithOverrides,
     toggleAppliedAction,
     applyActionOverrides,

@@ -1,0 +1,77 @@
+import { describe, expect, it } from "vitest";
+import {
+  buildEnteredApplianceActions,
+  checkBusinessLoadAgainstBill,
+  estimateEquipmentDefaults,
+} from "@/lib/calculations/business-load-check";
+import {
+  QuestionnaireAnswersSchema,
+  formatQuestionnaireSummary,
+} from "@/lib/ai/questionnaire-schema";
+
+describe("Free-form business & appliance wattage checker", () => {
+  it("estimates sensible defaults for free-form appliance names when watts/hours are omitted", () => {
+    const ac = estimateEquipmentDefaults("1.5T Split AC");
+    expect(ac.watts).toBe(1200);
+    expect(ac.dailyHours).toBe(6);
+
+    const geyser = estimateEquipmentDefaults("Bathroom Geyser");
+    expect(geyser.watts).toBe(2000);
+
+    const pump = estimateEquipmentDefaults("Borewell Water Pump");
+    expect(pump.watts).toBe(750);
+
+    const compressor = estimateEquipmentDefaults("Custom Dental Compressor");
+    expect(compressor.watts).toBe(750);
+
+    const unknown = estimateEquipmentDefaults("Custom Boutique Fixture");
+    expect(unknown.watts).toBe(200);
+  });
+
+  it("checks entered appliances against actual bill kWh and calculates per-unit watts", () => {
+    const res = checkBusinessLoadAgainstBill({
+      enteredAppliances: [
+        { id: "a1", name: "Split AC", quantity: 4 }, // 4 * 1200W * 6h = 28.8 kWh/d
+        { id: "a2", name: "Refrigerator", quantity: 4 }, // 4 * 160W * 24h = 15.36 kWh/d
+        { id: "a3", name: "Ceiling Fan", quantity: 8 }, // 8 * 75W * 10h = 6.0 kWh/d
+      ],
+      unitCount: 4,
+      actualBilledDailyKwh: 70,
+      ratePerKwh: 10,
+    });
+
+    expect(res.unitCount).toBe(4);
+    expect(res.totalConnectedWatts).toBe(4 * 1200 + 4 * 160 + 8 * 75);
+    expect(res.modeledDailyKwh).toBe(50.16);
+    expect(res.unexplainedDailyKwh).toBe(19.84);
+    expect(res.status).toBe("under_explained");
+    expect(res.perUnitActualDailyKwh).toBe(17.5);
+    expect(res.perUnitActualWattsAvg).toBe(Math.round((70 * 1000) / 24 / 4));
+
+    const actions = buildEnteredApplianceActions({
+      loadCheck: res,
+      ratePerKwh: 10,
+    });
+    expect(actions.some((a) => a.id.startsWith("entered-trim-"))).toBe(true);
+    expect(actions.some((a) => a.id === "entered-investigate-unexplained-watts")).toBe(true);
+  });
+
+  it("validates free-form business labels and entered appliances in QuestionnaireAnswersSchema", () => {
+    const parsed = QuestionnaireAnswersSchema.safeParse({
+      businessTypeLabel: "4-Flat Apartment Building",
+      roomCount: 4,
+      situationDescription: "2nd floor tenants installed an extra AC last month.",
+      enteredAppliances: [
+        { id: "eq-1", name: "Split AC", quantity: 5, watts: 1400, dailyHours: 7 },
+        { id: "eq-2", name: "Water Pump", quantity: 1 },
+      ],
+    });
+    expect(parsed.success).toBe(true);
+    if (parsed.success) {
+      const summary = formatQuestionnaireSummary(parsed.data);
+      expect(summary).toContain("4-Flat Apartment Building");
+      expect(summary).toContain("4 units/flats");
+      expect(summary).toContain("6 appliances");
+    }
+  });
+});

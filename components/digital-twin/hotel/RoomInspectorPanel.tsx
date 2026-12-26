@@ -25,6 +25,7 @@ export function RoomInspectorPanel({
   const setRoomSetpointDelta = useSimulationStore((s) => s.setRoomSetpointDelta);
   const setRoomAcOption = useSimulationStore((s) => s.setRoomAcOption);
   const setRoomFanOption = useSimulationStore((s) => s.setRoomFanOption);
+  const resetRoomOverrides = useSimulationStore((s) => s.resetRoomOverrides);
 
   if (!summary) {
     return (
@@ -229,13 +230,7 @@ export function RoomInspectorPanel({
         {summary.isModified && (
           <button
             type="button"
-            onClick={() => {
-              setRoomAcShutdown(room.roomNumber, false);
-              setRoomAcHours(room.roomNumber, summary.baselineAcHours);
-              setRoomSetpointDelta(room.roomNumber, 0);
-              setRoomAcOption(room.roomNumber, undefined);
-              setRoomFanOption(room.roomNumber, undefined);
-            }}
+            onClick={() => resetRoomOverrides(room.roomNumber)}
             className="btn-secondary w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs uppercase"
           >
             <RotateCcw className="h-3.5 w-3.5" />

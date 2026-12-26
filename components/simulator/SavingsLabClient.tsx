@@ -9,6 +9,7 @@ import { ApplianceComparator } from "@/components/comparator/ApplianceComparator
 import { AddCustomDeviceModal } from "./AddCustomDeviceModal";
 import { ConservationSimulator } from "./ConservationSimulator";
 import { BudgetPlanner } from "./BudgetPlanner";
+import { DraftSavingsPlan } from "./DraftSavingsPlan";
 import { useInvestigationStore } from "@/store/investigationStore";
 import {
   useActiveInvestigationModel,
@@ -63,6 +64,22 @@ export function SavingsLabClient({ initialData }: SavingsLabClientProps) {
       }
     }
   };
+
+  const handleSelectPhaseActions = (phaseActions: ConservationAction[]) => {
+    for (const act of phaseActions) {
+      if (!appliedActionIds.includes(act.id)) {
+        toggleAppliedAction(act.id);
+        applyActionOverrides(act);
+      }
+    }
+  };
+
+  const planBuildingName = activeModel
+    ? activeModel.building.name
+    : uploadedFileName ?? "Uploaded Building";
+  const planBaselineCostInr = simResult
+    ? simResult.baselineMonthlyCostInr
+    : Math.round(actualBilledDailyKwh * 30 * ratePerKwh);
 
   const isBuildingLevelCsvOnly =
     dataSourceMode === "uploaded_csv" && activeModel === null;
@@ -168,6 +185,17 @@ export function SavingsLabClient({ initialData }: SavingsLabClientProps) {
           </div>
         </div>
 
+        <DraftSavingsPlan
+          buildingName={planBuildingName}
+          targetBillLabel={targetLabel}
+          baselineMonthlyCostInr={planBaselineCostInr}
+          ratePerKwh={ratePerKwh}
+          allActions={availableActions}
+          appliedActionIds={appliedActionIds}
+          onToggleAction={handleToggleAction}
+          onSelectPhaseActions={handleSelectPhaseActions}
+        />
+
         {isBuildingLevelCsvOnly ? (
           <section className="card-brutal-hero border-t-[6px] border-t-[#FACC15] bg-white p-6 space-y-5">
             <div className="flex items-start gap-3">
@@ -180,7 +208,7 @@ export function SavingsLabClient({ initialData }: SavingsLabClientProps) {
                   Your latest bill (<strong>{targetLabel}</strong>) averages{" "}
                   <strong>{actualBilledDailyKwh} kWh/day</strong> at{" "}
                   <strong>₹{ratePerKwh}/kWh</strong>. Test how much a realistic daily usage cut
-                  saves you per month:
+                  saves you per month, or add specific equipment below:
                 </p>
               </div>
             </div>
