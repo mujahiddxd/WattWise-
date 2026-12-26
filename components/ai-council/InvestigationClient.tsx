@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { RotateCcw, ArrowLeft, Info, AlertTriangle } from "lucide-react";
+import { RotateCcw, ArrowLeft, Info, AlertTriangle, CheckCircle2, Lightbulb } from "lucide-react";
 import { TopNav } from "@/components/ui/TopNav";
 import { EvidenceDrawer } from "@/components/ui/EvidenceDrawer";
 import { ContextualQuestionnaire } from "@/components/questionnaire/ContextualQuestionnaire";
@@ -203,31 +203,55 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
           </div>
         )}
 
-        {/* 4 Clear AI Reviewer Answers (always visible, evidence -> plain-English answer) */}
-        {(isInvestigating || investigationResult) && (
-          <AiCouncilGrid agents={investigationResult?.agents} statuses={statuses} />
+        {/* Live progress while AI Reviewers are running */}
+        {isInvestigating && !investigationResult && (
+          <AiCouncilGrid agents={undefined} statuses={statuses} />
         )}
 
-        {/* Verdict & Recommended Actions */}
+        {/* Quick Answer + Top Actions first, Deep Analysis collapsed below */}
         {investigationResult && (
           <>
-            <VerdictSection
-              verdictTable={investigationResult.verdictTable}
-              recommendedActions={investigationResult.recommendedActions}
-              appliedActionIds={appliedActionIds}
-              onToggleAction={handleToggleAction}
-            />
-
-            {activeAttr && (
-              <details className="card-brutal bg-white">
-                <summary className="cursor-pointer select-none px-5 py-3.5 font-display text-sm font-bold uppercase tracking-tight hover:bg-[#F4F1EA]">
-                  Causal Evidence Graph (Optional Visual)
-                </summary>
-                <div className="border-t-2 border-[#0A0A0A] p-4">
-                  <CausalEvidenceGraph attribution={activeAttr} anomalies={activeAnoms} />
+            <section className="card-brutal-hero overflow-hidden bg-white">
+              <div className="flex items-center gap-2 border-b-[3px] border-[#0A0A0A] bg-[#22C55E] px-5 py-3">
+                <CheckCircle2 className="h-5 w-5 text-[#0A0A0A]" />
+                <h2 className="font-display text-base font-bold uppercase tracking-tight text-[#0A0A0A]">
+                  Quick Answer
+                </h2>
+              </div>
+              <div className="space-y-4 p-5">
+                <p className="text-base font-semibold leading-relaxed text-[#0A0A0A]">
+                  {investigationResult.agents.auditor.summary}
+                </p>
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                  <div className="flex items-start gap-2.5 border border-[#0A0A0A]/20 bg-[#F4F1EA] p-3 text-sm">
+                    <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#3B82F6]" />
+                    <span>{investigationResult.agents.forensics.summary}</span>
+                  </div>
+                  <div className="flex items-start gap-2.5 border border-[#0A0A0A]/20 bg-[#FFFDF7] p-3 text-sm">
+                    <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-[#A855F7]" />
+                    <span>{investigationResult.agents.efficiency.summary}</span>
+                  </div>
                 </div>
-              </details>
-            )}
+              </div>
+            </section>
+
+            <details className="card-brutal bg-white">
+              <summary className="cursor-pointer select-none px-5 py-3.5 font-display text-sm font-bold uppercase tracking-tight hover:bg-[#F4F1EA]">
+                View Deep Analysis (4 AI Reviewers, Summary Table, Actions &amp; Evidence Graph)
+              </summary>
+              <div className="space-y-6 border-t-2 border-[#0A0A0A] bg-[#F4F1EA]/50 p-5">
+                <AiCouncilGrid agents={investigationResult.agents} statuses={statuses} />
+
+                <VerdictSection
+                  verdictTable={investigationResult.verdictTable}
+                  recommendedActions={investigationResult.recommendedActions}
+                  appliedActionIds={appliedActionIds}
+                  onToggleAction={handleToggleAction}
+                />
+
+                {activeAttr && <CausalEvidenceGraph attribution={activeAttr} anomalies={activeAnoms} />}
+              </div>
+            </details>
           </>
         )}
       </main>

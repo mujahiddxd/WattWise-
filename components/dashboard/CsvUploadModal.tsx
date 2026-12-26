@@ -236,6 +236,7 @@ export function CsvUploadModal({ open, onClose }: CsvUploadModalProps) {
                       <th className="px-2.5 py-2">Dates</th>
                       <th className="px-2.5 py-2 text-right">Days</th>
                       <th className="px-2.5 py-2 text-right">kWh</th>
+                      <th className="px-2.5 py-2 text-right">Readings</th>
                       <th className="px-2.5 py-2 text-right">Bill</th>
                     </tr>
                   </thead>
@@ -246,12 +247,30 @@ export function CsvUploadModal({ open, onClose }: CsvUploadModalProps) {
                         <td className="px-2.5 py-1.5">{r.startDate} → {r.endDate}</td>
                         <td className="px-2.5 py-1.5 text-right">{r.billingDays}</td>
                         <td className="px-2.5 py-1.5 text-right">{r.totalKwh.toLocaleString("en-IN")}</td>
+                        <td className="px-2.5 py-1.5 text-right text-[#404040]">
+                          {r.previousReadingKwh !== undefined && r.currentReadingKwh !== undefined
+                            ? `${r.previousReadingKwh.toLocaleString("en-IN")} → ${r.currentReadingKwh.toLocaleString("en-IN")}`
+                            : "—"}
+                        </td>
                         <td className="px-2.5 py-1.5 text-right">{formatInr(r.totalBillInr)}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
+              {parsed.warnings && parsed.warnings.length > 0 && (
+                <div className="border-2 border-[#0A0A0A] bg-[#FFF3C4] p-3 space-y-1">
+                  <p className="flex items-center gap-1.5 font-mono text-xs font-bold uppercase text-[#0A0A0A]">
+                    <AlertTriangle className="h-3.5 w-3.5 text-[#FB923C]" />
+                    Bill Checker Warnings ({parsed.warnings.length})
+                  </p>
+                  <ul className="space-y-0.5 font-mono text-[11px] text-[#0A0A0A]">
+                    {parsed.warnings.map((w, i) => (
+                      <li key={i}>• {w}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           )}
             </>

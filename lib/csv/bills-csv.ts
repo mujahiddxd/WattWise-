@@ -34,6 +34,15 @@ export const BILL_CSV_COLUMN_ALIASES: Record<string, string[]> = {
   ],
   tariff_rate_per_kwh: ["tariff_rate_per_kwh", "rate", "rate_per_kwh", "tariff_rate", "unit_rate"],
   tariff_category: ["tariff_category", "category", "tariff"],
+  consumer_number: ["consumer_number", "consumer_no", "account_number", "account_no", "ca_number"],
+  meter_id: ["meter_id", "meter_no", "meter_number", "serial_no"],
+  previous_reading_kwh: ["previous_reading_kwh", "prev_reading", "previous_reading", "opening_reading"],
+  current_reading_kwh: ["current_reading_kwh", "curr_reading", "current_reading", "closing_reading"],
+  sanctioned_load_kw: ["sanctioned_load_kw", "sanctioned_load", "contract_demand", "contract_demand_kw"],
+  max_demand_kw: ["max_demand_kw", "max_demand", "recorded_demand", "md_kw"],
+  fixed_charge_inr: ["fixed_charge_inr", "fixed_charge", "demand_charge"],
+  electricity_duty_inr: ["electricity_duty_inr", "electricity_duty", "duty", "tax"],
+  due_date: ["due_date", "payment_due_date"],
 };
 
 const UploadRowSchema = z.object({
@@ -52,6 +61,15 @@ const UploadRowSchema = z.object({
   total_bill_inr: z.coerce.number().nonnegative("total_bill_inr must be >= 0"),
   tariff_rate_per_kwh: z.coerce.number().nonnegative().optional(),
   tariff_category: z.string().trim().optional(),
+  consumer_number: z.string().trim().optional(),
+  meter_id: z.string().trim().optional(),
+  previous_reading_kwh: z.coerce.number().nonnegative().optional(),
+  current_reading_kwh: z.coerce.number().nonnegative().optional(),
+  sanctioned_load_kw: z.coerce.number().nonnegative().optional(),
+  max_demand_kw: z.coerce.number().nonnegative().optional(),
+  fixed_charge_inr: z.coerce.number().nonnegative().optional(),
+  electricity_duty_inr: z.coerce.number().nonnegative().optional(),
+  due_date: z.string().trim().optional(),
 });
 
 export interface CsvValidationIssue {
@@ -65,6 +83,7 @@ export interface ParsedBillsCsvResult {
   records: BillingRecord[];
   mappedColumns: Record<string, string>;
   issues: CsvValidationIssue[];
+  warnings?: string[];
   duplicates: string[];
   overlappingPeriods: string[];
   missingColumns: string[];
@@ -137,6 +156,7 @@ export function parseAndValidateBillsCsv(
   };
 
   const issues: CsvValidationIssue[] = [];
+  const warnings: string[] = [];
   const records: BillingRecord[] = [];
   const seenLabels = new Set<string>();
   const seenIds = new Set<string>();
@@ -158,6 +178,10 @@ export function parseAndValidateBillsCsv(
     const rawKwh = pick(rawRow, "total_kwh").trim();
     const rawBill = pick(rawRow, "total_bill_inr").trim();
     const rawRate = pick(rawRow, "tariff_rate_per_kwh").trim();
+    const optNum = (key: string) => {
+      const val = pick(rawRow, key).trim();
+      return val === "" ? undefined : val;
+    };
 
     const normalizedInput = {
       id: pick(rawRow, "id").trim() || undefined,
@@ -169,6 +193,15 @@ export function parseAndValidateBillsCsv(
       total_bill_inr: rawBill === "" ? undefined : rawBill,
       tariff_rate_per_kwh: rawRate ? rawRate : undefined,
       tariff_category: pick(rawRow, "tariff_category").trim() || undefined,
+      consumer_number: pick(rawRow, "consumer_number").trim() || undefined,
+      meter_id: pick(rawRow, "meter_id").trim() || undefined,
+      previous_reading_kwh: optNum("previous_reading_kwh"),
+      current_reading_kwh: optNum("current_reading_kwh"),
+      sanctioned_load_kw: optNum("sanctioned_load_kw"),
+      max_demand_kw: optNum("max_demand_kw"),
+      fixed_charge_inr: optNum("fixed_charge_inr"),
+      electricity_duty_inr: optNum("electricity_duty_inr"),
+      due_date: pick(rawRow, "due_date").trim() || undefined,
     };
 
     const result = UploadRowSchema.safeParse(normalizedInput);
@@ -219,6 +252,28 @@ export function parseAndValidateBillsCsv(
       v.tariff_rate_per_kwh ??
       (v.total_kwh > 0 ? Number((v.total_bill_inr / v.total_kwh).toFixed(4)) : 10);
 
+    if (
+      v.previous_reading_kwh !== undefined &&
+      v.current_reading_kwh !== undefined
+    ) {
+      const meterDiff = Number((v.current_reading_kwh - v.previous_reading_kwh).toFixed(2));
+      if (Math.abs(meterDiff - v.total_kwh) > 1) {
+        warnings.push(
+          `Row ${rowNumber} (${v.bill_label}): Meter reading difference (${meterDiff} kWh) does not match billed units (${v.total_kwh} kWh).`
+        );
+      }
+    }
+
+    if (
+      v.sanctioned_load_kw !== undefined &&
+      v.max_demand_kw !== undefined &&
+      v.max_demand_kw > v.sanctioned_load_kw
+    ) {
+      warnings.push(
+        `Row ${rowNumber} (${v.bill_label}): Max demand (${v.max_demand_kw} kW) exceeded sanctioned load (${v.sanctioned_load_kw} kW).`
+      );
+    }
+
     records.push({
       id: recordId,
       billLabel: v.bill_label,
@@ -233,6 +288,25 @@ export function parseAndValidateBillsCsv(
       sourceFile: fileName,
       sourceRowNumber: rowNumber,
       ingestionSource: "csv_upload",
+      ...(v.consumer_number ? { consumerNumber: v.consumer_number } : {}),
+      ...(v.meter_id ? { meterId: v.meter_id } : {}),
+      ...(v.previous_reading_kwh !== undefined
+        ? { previousReadingKwh: v.previous_reading_kwh }
+        : {}),
+      ...(v.current_reading_kwh !== undefined
+        ? { currentReadingKwh: v.current_reading_kwh }
+        : {}),
+      ...(v.sanctioned_load_kw !== undefined
+        ? { sanctionedLoadKw: v.sanctioned_load_kw }
+        : {}),
+      ...(v.max_demand_kw !== undefined ? { maxDemandKw: v.max_demand_kw } : {}),
+      ...(v.fixed_charge_inr !== undefined
+        ? { fixedChargeInr: v.fixed_charge_inr }
+        : {}),
+      ...(v.electricity_duty_inr !== undefined
+        ? { electricityDutyInr: v.electricity_duty_inr }
+        : {}),
+      ...(v.due_date ? { dueDate: v.due_date } : {}),
     });
   });
 
@@ -242,6 +316,19 @@ export function parseAndValidateBillsCsv(
       field: "csv",
       message: "CSV contains no data rows.",
     });
+  }
+
+  // Check for unexplained multi-day gaps between consecutive sorted bills
+  const sortedByStart = [...records].sort((a, b) => a.startDate.localeCompare(b.startDate));
+  for (let i = 1; i < sortedByStart.length; i++) {
+    const prevEnd = Date.parse(`${sortedByStart[i - 1].endDate}T00:00:00Z`);
+    const nextStart = Date.parse(`${sortedByStart[i].startDate}T00:00:00Z`);
+    const gapDays = Math.round((nextStart - prevEnd) / 86_400_000) - 1;
+    if (gapDays > 1) {
+      warnings.push(
+        `Date gap of ${gapDays} days between ${sortedByStart[i - 1].billLabel} and ${sortedByStart[i].billLabel}.`
+      );
+    }
   }
 
   const periodCheck = validateBillingPeriods(records);
@@ -255,6 +342,7 @@ export function parseAndValidateBillsCsv(
     records,
     mappedColumns,
     issues,
+    ...(warnings.length > 0 ? { warnings } : {}),
     duplicates,
     overlappingPeriods: periodCheck.overlappingPeriods,
     missingColumns,

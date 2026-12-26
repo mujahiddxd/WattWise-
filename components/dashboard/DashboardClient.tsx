@@ -17,6 +17,7 @@ import { KpiGrid } from "./KpiGrid";
 import { DashboardCharts } from "./DashboardCharts";
 import { TariffBreakdownPanel } from "./TariffBreakdownPanel";
 import { CsvUploadModal } from "./CsvUploadModal";
+import { QuickBillAnswer } from "./QuickBillAnswer";
 import { useInvestigationStore } from "@/store/investigationStore";
 import { useSimulationStore } from "@/store/simulationStore";
 import { formatInr } from "@/lib/calculations/format";
@@ -152,6 +153,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
                       <tr>
                         <th className="px-3 py-2">Month</th>
                         <th className="px-3 py-2 text-right">Days</th>
+                        <th className="px-3 py-2 text-right">Meter Reading</th>
                         <th className="px-3 py-2 text-right">Units</th>
                         <th className="px-3 py-2 text-right">Bill</th>
                       </tr>
@@ -168,6 +170,11 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
                           >
                             <td className="px-3 py-2">{b.billLabel}</td>
                             <td className="px-3 py-2 text-right">{b.billingDays}d</td>
+                            <td className="px-3 py-2 text-right text-[#404040]">
+                              {b.previousReadingKwh !== undefined && b.currentReadingKwh !== undefined
+                                ? `${b.previousReadingKwh.toLocaleString("en-IN")} → ${b.currentReadingKwh.toLocaleString("en-IN")}`
+                                : "—"}
+                            </td>
                             <td className="px-3 py-2 text-right">
                               {b.totalKwh.toLocaleString("en-IN")} kWh
                             </td>
@@ -308,158 +315,110 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
           </div>
         )}
 
-        {/* Prominent Anomaly Alert Card */}
-        {attr && attr.totalBillDifferenceInr > 0 && (
-          <section className="card-brutal-hero overflow-hidden bg-[#FFF3C4]">
-            <div className="flex items-center justify-between border-b-2 border-[#0A0A0A] bg-[#FF4D4D] px-5 py-2.5 text-[#0A0A0A]">
-              <div className="flex items-center gap-2 font-display text-sm font-bold uppercase tracking-wider">
-                <AlertTriangle className="h-4 w-4" />
-                Unusual Electricity Consumption Detected
-              </div>
-              <span className="border-2 border-[#0A0A0A] bg-white px-2 py-0.5 font-mono text-[11px] font-bold">
-                {activeAnomalies.length} FLAGS
-              </span>
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-4 p-5">
-              <div className="max-w-3xl space-y-2">
-                <p className="text-base font-semibold leading-snug text-[#0A0A0A]">
-                  Your electricity bill increased by{" "}
-                  <span className="tabular-nums-mono font-bold underline decoration-2">
-                    {formatInr(attr.totalBillDifferenceInr)}
-                  </span>{" "}
-                  <ExhibitBadge id={attr.exhibitIds.totalDifference} />. An extended billing period
-                  explains{" "}
-                  <span className="tabular-nums-mono font-bold">
-                    {formatInr(attr.billingPeriodImpactInr)}
-                  </span>{" "}
-                  <ExhibitBadge id={attr.exhibitIds.billingPeriodImpact} />. Investigate the
-                  remaining{" "}
-                  <span className="tabular-nums-mono font-bold">
-                    {formatInr(attr.usageIncreaseImpactInr)}
-                  </span>{" "}
-                  higher daily usage <ExhibitBadge id={attr.exhibitIds.usageIncreaseImpact} />.
-                </p>
-                <div className="flex flex-wrap gap-2 pt-1">
-                  {activeAnomalies.map((anom) => (
-                    <span
-                      key={anom.id}
-                      className="inline-flex items-center gap-1.5 border-2 border-[#0A0A0A] bg-white px-2 py-1 font-mono text-[11px] font-bold"
-                    >
-                      <span
-                        className={`inline-block h-2 w-2 border border-[#0A0A0A] ${
-                          anom.severity === "critical" ? "bg-[#FF4D4D]" : "bg-[#FB923C]"
-                        }`}
-                      />
-                      {anom.isSubFinding && (
-                        <span className="border border-[#0A0A0A] bg-[#F4F1EA] px-1 text-[9px] uppercase text-[#404040]">
-                          Sub-finding
-                        </span>
-                      )}
-                      {anom.title}
-                      {anom.evidenceIds[0] && <ExhibitBadge id={anom.evidenceIds[0]} />}
-                    </span>
-                  ))}
-                </div>
-                <p className="font-mono text-[11px] text-[#404040]">
-                  Strict attribution: {formatInr(attr.totalBillDifferenceInr)} = {formatInr(attr.billingPeriodImpactInr)} (billing days) + {formatInr(attr.usageIncreaseImpactInr)} (daily usage). Sub-findings explain the daily-usage slice and are never added on top of {formatInr(attr.totalBillDifferenceInr)}.
-                </p>
-              </div>
-
-              <Link
-                href="/investigation"
-                className="btn-volt inline-flex items-center gap-2 px-5 py-3 text-sm"
-              >
-                Investigate Increase
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
-          </section>
-        )}
-
-        {/* 6 KPI Cards */}
-        {currentBill && (
-          <KpiGrid
+        {/* Quick Answer Visual (above the fold) */}
+        {attr && currentBill && previousBill && (
+          <QuickBillAnswer
             currentBill={currentBill}
             previousBill={previousBill}
             attribution={attr}
           />
         )}
 
-        {/* Configurable Tariff Breakdown */}
-        <TariffBreakdownPanel />
+        {/* Collapsed Deep Analysis (KPIs, Charts, Tariff, Ledger) */}
+        <details className="card-brutal bg-white">
+          <summary className="cursor-pointer select-none px-5 py-3.5 font-display text-sm font-bold uppercase tracking-tight hover:bg-[#F4F1EA]">
+            View Deep Analysis (6-Month Charts, KPIs, Tariff &amp; Bill Ledger)
+          </summary>
+          <div className="space-y-6 border-t-2 border-[#0A0A0A] bg-[#F4F1EA]/50 p-5">
+            {currentBill && (
+              <KpiGrid
+                currentBill={currentBill}
+                previousBill={previousBill}
+                attribution={attr}
+              />
+            )}
 
-        {/* 5 Neubrutalist Charts */}
-        <DashboardCharts
-          normalizedBills={bills}
-          attribution={attr}
-          hourlyConsumption={dataset.hourlyConsumption}
-          appliances={dataset.appliances}
-          operatingSchedules={dataset.operatingSchedules}
-          isHotelDemo={isHotelDemo}
-        />
+            <TariffBreakdownPanel />
 
-        {/* Historical Bills & Normalization Ledger */}
-        <section className="card-brutal overflow-hidden">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#0A0A0A] bg-white px-5 py-3">
-            <h2 className="font-display text-sm font-bold uppercase tracking-tight">
-              Billing History & Normalization Ledger
-            </h2>
-            <span className="font-mono text-[11px] text-[#404040]">
-              Formula: daily kWh = total kWh ÷ billing days
-            </span>
-          </div>
-          <div className="overflow-x-auto bg-white">
-            <table className="w-full text-left font-mono text-xs">
-              <thead className="border-b-2 border-[#0A0A0A] bg-[#F4F1EA] uppercase">
-                <tr>
-                  <th className="px-4 py-2.5">Period</th>
-                  <th className="px-4 py-2.5">Dates</th>
-                  <th className="px-4 py-2.5 text-right">Days</th>
-                  <th className="px-4 py-2.5 text-right">Total kWh</th>
-                  <th className="px-4 py-2.5 text-right">kWh / Day</th>
-                  <th className="px-4 py-2.5 text-right">Total Bill</th>
-                  <th className="px-4 py-2.5 text-right">Daily Cost</th>
-                  <th className="px-4 py-2.5 text-center">Exhibit</th>
-                </tr>
-              </thead>
-              <tbody>
-                {bills.map((b) => {
-                  const isCurrent = b.id === currentBill?.id;
-                  const billExhibit = Object.values(activeExhibits).find(
-                    (ex) => ex.stableKey === `normalized:${b.id}`
-                  );
-                  return (
-                    <tr
-                      key={b.id}
-                      className={`border-b border-[#0A0A0A]/20 last:border-b-0 ${
-                        isCurrent ? "bg-[#FFF3C4] font-bold" : "hover:bg-[#F4F1EA]/60"
-                      }`}
-                    >
-                      <td className="px-4 py-2.5">{b.billLabel}</td>
-                      <td className="px-4 py-2.5 text-[#404040]">
-                        {b.startDate} → {b.endDate}
-                      </td>
-                      <td className="px-4 py-2.5 text-right tabular-nums-mono">{b.billingDays}</td>
-                      <td className="px-4 py-2.5 text-right tabular-nums-mono">
-                        {b.totalKwh.toLocaleString("en-IN")}
-                      </td>
-                      <td className="px-4 py-2.5 text-right tabular-nums-mono">{b.dailyKwh}</td>
-                      <td className="px-4 py-2.5 text-right tabular-nums-mono">
-                        {formatInr(b.totalBillInr)}
-                      </td>
-                      <td className="px-4 py-2.5 text-right tabular-nums-mono">
-                        {formatInr(b.dailyCostInr, 2)}
-                      </td>
-                      <td className="px-4 py-2.5 text-center">
-                        {billExhibit && <ExhibitBadge id={billExhibit.id} />}
-                      </td>
+            <DashboardCharts
+              normalizedBills={bills}
+              attribution={attr}
+              hourlyConsumption={dataset.hourlyConsumption}
+              appliances={dataset.appliances}
+              operatingSchedules={dataset.operatingSchedules}
+              isHotelDemo={isHotelDemo}
+            />
+
+            {/* Historical Bills & Normalization Ledger */}
+            <section className="card-brutal overflow-hidden">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#0A0A0A] bg-white px-5 py-3">
+                <h2 className="font-display text-sm font-bold uppercase tracking-tight">
+                  Billing History & Normalization Ledger
+                </h2>
+                <span className="font-mono text-[11px] text-[#404040]">
+                  Formula: daily kWh = total kWh ÷ billing days
+                </span>
+              </div>
+              <div className="overflow-x-auto bg-white">
+                <table className="w-full text-left font-mono text-xs">
+                  <thead className="border-b-2 border-[#0A0A0A] bg-[#F4F1EA] uppercase">
+                    <tr>
+                      <th className="px-4 py-2.5">Period</th>
+                      <th className="px-4 py-2.5">Dates</th>
+                      <th className="px-4 py-2.5 text-right">Days</th>
+                      <th className="px-4 py-2.5 text-right">Readings</th>
+                      <th className="px-4 py-2.5 text-right">Total kWh</th>
+                      <th className="px-4 py-2.5 text-right">kWh / Day</th>
+                      <th className="px-4 py-2.5 text-right">Total Bill</th>
+                      <th className="px-4 py-2.5 text-right">Daily Cost</th>
+                      <th className="px-4 py-2.5 text-center">Exhibit</th>
                     </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                  </thead>
+                  <tbody>
+                    {bills.map((b) => {
+                      const isCurrent = b.id === currentBill?.id;
+                      const billExhibit = Object.values(activeExhibits).find(
+                        (ex) => ex.stableKey === `normalized:${b.id}`
+                      );
+                      return (
+                        <tr
+                          key={b.id}
+                          className={`border-b border-[#0A0A0A]/20 last:border-b-0 ${
+                            isCurrent ? "bg-[#FFF3C4] font-bold" : "hover:bg-[#F4F1EA]/60"
+                          }`}
+                        >
+                          <td className="px-4 py-2.5">{b.billLabel}</td>
+                          <td className="px-4 py-2.5 text-[#404040]">
+                            {b.startDate} → {b.endDate}
+                          </td>
+                          <td className="px-4 py-2.5 text-right tabular-nums-mono">{b.billingDays}</td>
+                          <td className="px-4 py-2.5 text-right tabular-nums-mono text-[#404040]">
+                            {b.previousReadingKwh !== undefined && b.currentReadingKwh !== undefined
+                              ? `${b.previousReadingKwh.toLocaleString("en-IN")} → ${b.currentReadingKwh.toLocaleString("en-IN")}`
+                              : "—"}
+                          </td>
+                          <td className="px-4 py-2.5 text-right tabular-nums-mono">
+                            {b.totalKwh.toLocaleString("en-IN")}
+                          </td>
+                          <td className="px-4 py-2.5 text-right tabular-nums-mono">{b.dailyKwh}</td>
+                          <td className="px-4 py-2.5 text-right tabular-nums-mono">
+                            {formatInr(b.totalBillInr)}
+                          </td>
+                          <td className="px-4 py-2.5 text-right tabular-nums-mono">
+                            {formatInr(b.dailyCostInr, 2)}
+                          </td>
+                          <td className="px-4 py-2.5 text-center">
+                            {billExhibit && <ExhibitBadge id={billExhibit.id} />}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </section>
           </div>
-        </section>
+        </details>
 
         <footer className="pb-6 font-mono text-xs text-[#404040]">
           {isHotelDemo ? dataset.building.disclaimer : "Uploaded bill CSV — whole-building records only."}

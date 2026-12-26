@@ -13,6 +13,11 @@ import type {
   RoomRecord,
 } from "@/types";
 
+const optionalNum = z.preprocess((val) => {
+  if (val === null || val === undefined || val === "") return undefined;
+  return val;
+}, z.coerce.number().nonnegative().optional());
+
 const BillCsvRowSchema = z.object({
   id: z.string().min(1),
   bill_label: z.string().min(1),
@@ -24,6 +29,12 @@ const BillCsvRowSchema = z.object({
   tariff_rate_per_kwh: z.coerce.number().nonnegative(),
   tariff_category: z.string().min(1),
   synthetic_data: z.enum(["true", "false"]),
+  consumer_number: z.string().optional(),
+  meter_id: z.string().optional(),
+  previous_reading_kwh: optionalNum,
+  current_reading_kwh: optionalNum,
+  sanctioned_load_kw: optionalNum,
+  max_demand_kw: optionalNum,
 });
 
 const HourlyCsvRowSchema = z.object({
@@ -83,6 +94,18 @@ export function loadHotelDataset(
       syntheticData: v.synthetic_data === "true",
       sourceFile: "data/hotel/bills.csv",
       ingestionSource: "hotel_demo",
+      ...(v.consumer_number ? { consumerNumber: v.consumer_number } : {}),
+      ...(v.meter_id ? { meterId: v.meter_id } : {}),
+      ...(v.previous_reading_kwh !== undefined
+        ? { previousReadingKwh: v.previous_reading_kwh }
+        : {}),
+      ...(v.current_reading_kwh !== undefined
+        ? { currentReadingKwh: v.current_reading_kwh }
+        : {}),
+      ...(v.sanctioned_load_kw !== undefined
+        ? { sanctionedLoadKw: v.sanctioned_load_kw }
+        : {}),
+      ...(v.max_demand_kw !== undefined ? { maxDemandKw: v.max_demand_kw } : {}),
     };
   });
 

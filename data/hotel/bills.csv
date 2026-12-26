@@ -1,7 +1,7 @@
-id,bill_label,start_date,end_date,billing_days,total_kwh,total_bill_inr,tariff_rate_per_kwh,tariff_category,synthetic_data
-bill-2026-03,March 2026,2026-03-01,2026-03-31,31,2945,29450,10,Commercial LT (Editable Demo Rate),true
-bill-2026-04,April 2026,2026-04-01,2026-04-30,30,2940,29400,10,Commercial LT (Editable Demo Rate),true
-bill-2026-05,May 2026,2026-05-01,2026-05-31,31,3100,31000,10,Commercial LT (Editable Demo Rate),true
-bill-2026-06,June 2026,2026-06-01,2026-06-30,30,2970,29700,10,Commercial LT (Editable Demo Rate),true
-bill-2026-07,July 2026,2026-07-01,2026-07-30,30,3000,30000,10,Commercial LT (Editable Demo Rate),true
-bill-2026-08,August 2026,2026-07-31,2026-09-04,36,4200,42000,10,Commercial LT (Editable Demo Rate),true
+id,bill_label,start_date,end_date,billing_days,total_kwh,total_bill_inr,tariff_rate_per_kwh,tariff_category,synthetic_data,consumer_number,meter_id,previous_reading_kwh,current_reading_kwh,sanctioned_load_kw,max_demand_kw
+bill-2026-03,March 2026,2026-03-01,2026-03-31,31,2945,29450,10,Commercial LT (Editable Demo Rate),true,GS-MUM-1042,MTR-88412,10000,12945,25,18.4
+bill-2026-04,April 2026,2026-04-01,2026-04-30,30,2940,29400,10,Commercial LT (Editable Demo Rate),true,GS-MUM-1042,MTR-88412,12945,15885,25,19.1
+bill-2026-05,May 2026,2026-05-01,2026-05-31,31,3100,31000,10,Commercial LT (Editable Demo Rate),true,GS-MUM-1042,MTR-88412,15885,18985,25,20.5
+bill-2026-06,June 2026,2026-06-01,2026-06-30,30,2970,29700,10,Commercial LT (Editable Demo Rate),true,GS-MUM-1042,MTR-88412,18985,21955,25,19.8
+bill-2026-07,July 2026,2026-07-01,2026-07-30,30,3000,30000,10,Commercial LT (Editable Demo Rate),true,GS-MUM-1042,MTR-88412,21955,24955,25,20.2
+bill-2026-08,August 2026,2026-07-31,2026-09-04,36,4200,42000,10,Commercial LT (Editable Demo Rate),true,GS-MUM-1042,MTR-88412,24955,29155,25,24.2

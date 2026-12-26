@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 const OCR_SYSTEM_PROMPT = [
   "You are a precise electricity bill OCR extraction engine.",
   "Extract ONLY values visible in the uploaded electricity bill image or PDF.",
-  "Never fabricate numbers. If an optional field (fixed_charge, electricity_duty) is not present on the bill, omit it or set it to null with a low confidence.",
+  "Never fabricate numbers. If an optional field (fixed_charge, electricity_duty, consumer_number, meter_id, previous_reading_kwh, current_reading_kwh, sanctioned_load_kw, max_demand_kw, due_date) is not present on the bill, omit it or set it to null with a low confidence.",
   "Respond with a single raw JSON object (no markdown fences, no commentary) matching this exact schema:",
   JSON.stringify({
     bill_label: "e.g. August 2026",
@@ -22,6 +22,13 @@ const OCR_SYSTEM_PROMPT = [
     tariff_category: "e.g. Commercial LT",
     fixed_charge: "number or null",
     electricity_duty: "number or null",
+    consumer_number: "string or null",
+    meter_id: "string or null",
+    previous_reading_kwh: "number or null",
+    current_reading_kwh: "number or null",
+    sanctioned_load_kw: "number or null",
+    max_demand_kw: "number or null",
+    due_date: "YYYY-MM-DD or null",
     confidence: {
       bill_label: 0.95,
       start_date: 0.95,

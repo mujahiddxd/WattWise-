@@ -28,6 +28,11 @@ const optionalConfidenceScore = z.preprocess((val) => {
   return val;
 }, ConfidenceScoreSchema.optional());
 
+const optionalTrimmedString = z.preprocess((val) => {
+  if (val === null || val === undefined || val === "") return undefined;
+  return val;
+}, z.string().trim().min(1).optional());
+
 export const OcrConfidenceMapSchema = z
   .object({
     bill_label: ConfidenceScoreSchema,
@@ -39,6 +44,13 @@ export const OcrConfidenceMapSchema = z
     tariff_category: ConfidenceScoreSchema,
     fixed_charge: optionalConfidenceScore,
     electricity_duty: optionalConfidenceScore,
+    consumer_number: optionalConfidenceScore,
+    meter_id: optionalConfidenceScore,
+    previous_reading_kwh: optionalConfidenceScore,
+    current_reading_kwh: optionalConfidenceScore,
+    sanctioned_load_kw: optionalConfidenceScore,
+    max_demand_kw: optionalConfidenceScore,
+    due_date: optionalConfidenceScore,
   })
   .strict();
 
@@ -72,6 +84,13 @@ export const OcrExtractedBillSchema = z
     tariff_category: z.string().trim().min(1, "tariff_category is required"),
     fixed_charge: optionalNonNegativeNumber,
     electricity_duty: optionalNonNegativeNumber,
+    consumer_number: optionalTrimmedString,
+    meter_id: optionalTrimmedString,
+    previous_reading_kwh: optionalNonNegativeNumber,
+    current_reading_kwh: optionalNonNegativeNumber,
+    sanctioned_load_kw: optionalNonNegativeNumber,
+    max_demand_kw: optionalNonNegativeNumber,
+    due_date: optionalTrimmedString,
     confidence: OcrConfidenceMapSchema,
   })
   .strict();
@@ -121,6 +140,13 @@ export const OcrBillDraftSchema = z.object({
   tariff_category: z.string().trim().min(1, "Tariff category is required"),
   fixed_charge: optionalNonNegativeNumber,
   electricity_duty: optionalNonNegativeNumber,
+  consumer_number: optionalTrimmedString,
+  meter_id: optionalTrimmedString,
+  previous_reading_kwh: optionalNonNegativeNumber,
+  current_reading_kwh: optionalNonNegativeNumber,
+  sanctioned_load_kw: optionalNonNegativeNumber,
+  max_demand_kw: optionalNonNegativeNumber,
+  due_date: optionalTrimmedString,
 });
 
 export type OcrBillDraft = z.infer<typeof OcrBillDraftSchema>;
@@ -242,6 +268,28 @@ export function normalizeOcrBillPayload(raw: unknown): OcrNormalizationResult {
     );
   }
 
+  if (
+    data.previous_reading_kwh !== undefined &&
+    data.current_reading_kwh !== undefined
+  ) {
+    const meterDiff = Number((data.current_reading_kwh - data.previous_reading_kwh).toFixed(2));
+    if (Math.abs(meterDiff - data.total_kwh) > 1) {
+      warnings.push(
+        `Meter reading difference (${meterDiff} kWh) does not match billed units (${data.total_kwh} kWh). Please verify.`
+      );
+    }
+  }
+
+  if (
+    data.sanctioned_load_kw !== undefined &&
+    data.max_demand_kw !== undefined &&
+    data.max_demand_kw > data.sanctioned_load_kw
+  ) {
+    warnings.push(
+      `Max demand (${data.max_demand_kw} kW) exceeded sanctioned load (${data.sanctioned_load_kw} kW) — check for demand penalty.`
+    );
+  }
+
   return {
     ok: true,
     data,
@@ -339,6 +387,23 @@ export function ocrDraftToBillingRecord(
       syntheticData: false,
       sourceFile: sourceFile || "ocr-upload",
       ingestionSource,
+      ...(v.consumer_number ? { consumerNumber: v.consumer_number } : {}),
+      ...(v.meter_id ? { meterId: v.meter_id } : {}),
+      ...(v.previous_reading_kwh !== undefined
+        ? { previousReadingKwh: v.previous_reading_kwh }
+        : {}),
+      ...(v.current_reading_kwh !== undefined
+        ? { currentReadingKwh: v.current_reading_kwh }
+        : {}),
+      ...(v.sanctioned_load_kw !== undefined
+        ? { sanctionedLoadKw: v.sanctioned_load_kw }
+        : {}),
+      ...(v.max_demand_kw !== undefined ? { maxDemandKw: v.max_demand_kw } : {}),
+      ...(v.fixed_charge !== undefined ? { fixedChargeInr: v.fixed_charge } : {}),
+      ...(v.electricity_duty !== undefined
+        ? { electricityDutyInr: v.electricity_duty }
+        : {}),
+      ...(v.due_date ? { dueDate: v.due_date } : {}),
     },
   };
 }

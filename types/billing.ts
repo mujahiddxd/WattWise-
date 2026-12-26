@@ -18,6 +18,15 @@ export interface BillRecord {
   sourceFile: string;
   sourceRowNumber?: number;
   ingestionSource?: BillIngestionSource;
+  consumerNumber?: string;
+  meterId?: string;
+  previousReadingKwh?: number;
+  currentReadingKwh?: number;
+  sanctionedLoadKw?: number;
+  maxDemandKw?: number;
+  fixedChargeInr?: number;
+  electricityDutyInr?: number;
+  dueDate?: string;
 }
 
 /** Canonical billing record type shared by demo datasets and uploaded CSVs. */

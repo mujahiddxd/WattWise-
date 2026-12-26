@@ -2,6 +2,8 @@
 
 import { Component, type ReactNode } from "react";
 import { Canvas } from "@react-three/fiber";
+import { ContactShadows, Environment, Lightformer, Sky } from "@react-three/drei";
+import { ACESFilmicToneMapping } from "three";
 import type { SimulatedRoomSummary } from "@/lib/simulation/hotel-sim";
 import { HotelBuilding3D } from "./HotelBuilding3D";
 import { CameraController } from "./CameraController";
@@ -54,19 +56,61 @@ export function HotelScene({
 }: HotelSceneProps) {
   return (
     <WebGlErrorBoundary fallback={fallback2D}>
-      <div className="h-[580px] w-full bg-[#F4F1EA]">
+      <div className="h-[580px] w-full bg-[#DCE8F5]">
         <Canvas
-          camera={{ position: [16, 12, 18], fov: 38, near: 0.1, far: 150 }}
+          shadows
+          camera={{ position: [17, 11.5, 20], fov: 38, near: 0.1, far: 180 }}
           dpr={[1, 1.5]}
-          gl={{ antialias: true, powerPreference: "default" }}
+          gl={{
+            antialias: true,
+            toneMapping: ACESFilmicToneMapping,
+            toneMappingExposure: 1.02,
+          }}
         >
-          {/* Bright Neubrutalist architectural canvas matching page background */}
-          <color attach="background" args={["#F4F1EA"]} />
+          <Sky sunPosition={[20, 14, 16]} turbidity={3.5} rayleigh={0.75} />
 
-          {/* Crisp flat lighting — no dark sci-fi glow or heavy shadows */}
-          <ambientLight intensity={1.05} />
-          <directionalLight position={[14, 22, 16]} intensity={0.9} />
-          <directionalLight position={[-12, 10, -10]} intensity={0.35} />
+          {/* Procedural PBR reflection environment (no external HDRI fetch) */}
+          <Environment resolution={128}>
+            <Lightformer
+              form="rect"
+              intensity={2.2}
+              color="#ffffff"
+              position={[12, 16, 10]}
+              scale={[18, 10, 1]}
+              target={[0, 0, 0]}
+            />
+            <Lightformer
+              form="rect"
+              intensity={1.1}
+              color="#bae6fd"
+              position={[-14, 8, -10]}
+              scale={[20, 10, 1]}
+              target={[0, 0, 0]}
+            />
+            <Lightformer
+              form="rect"
+              intensity={0.6}
+              color="#e7e2d7"
+              position={[0, -6, 0]}
+              rotation={[-Math.PI / 2, 0, 0]}
+              scale={[30, 30, 1]}
+            />
+          </Environment>
+
+          <hemisphereLight args={["#dbeafe", "#d6d3cb", 0.6]} />
+          <directionalLight
+            castShadow
+            position={[16, 24, 18]}
+            intensity={1.35}
+            shadow-mapSize-width={1024}
+            shadow-mapSize-height={1024}
+            shadow-camera-left={-18}
+            shadow-camera-right={18}
+            shadow-camera-top={18}
+            shadow-camera-bottom={-18}
+            shadow-bias={-0.0005}
+          />
+          <directionalLight position={[-14, 10, -12]} intensity={0.4} color="#e0f2fe" />
 
           <HotelBuilding3D
             roomSummaries={roomSummaries}
@@ -77,6 +121,14 @@ export function HotelScene({
             showReception={showReception}
             showKitchen={showKitchen}
             onSelectRoom={onSelectRoom}
+          />
+
+          <ContactShadows
+            position={[0, -1.61, 1.5]}
+            opacity={0.35}
+            scale={38}
+            blur={2.2}
+            far={14}
           />
 
           <CameraController

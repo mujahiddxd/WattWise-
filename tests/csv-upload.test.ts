@@ -71,4 +71,23 @@ describe("Bill CSV upload parser & validator", () => {
     expect(res2.mappedColumns.total_kwh).toBe("units");
     expect(res2.records[0].billingDays).toBe(31);
   });
+
+  it("flags meter-reading math mismatches, demand exceedances, and date gaps as warnings", () => {
+    const csv = [
+      "bill_label,start_date,end_date,total_kwh,total_bill_inr,consumer_number,meter_id,previous_reading_kwh,current_reading_kwh,sanctioned_load_kw,max_demand_kw",
+      "March 2026,2026-03-01,2026-03-31,1000,10000,ACC-1,MTR-1,5000,6200,20,24.5",
+      "May 2026,2026-05-05,2026-05-31,1100,11000,ACC-1,MTR-1,6200,7300,20,18.0",
+    ].join("\n");
+
+    const res = parseAndValidateBillsCsv(csv, "real-bill.csv");
+    expect(res.valid).toBe(true);
+    expect(res.records[0].consumerNumber).toBe("ACC-1");
+    expect(res.records[0].meterId).toBe("MTR-1");
+    expect(res.records[0].previousReadingKwh).toBe(5000);
+    expect(res.records[0].currentReadingKwh).toBe(6200);
+    expect(res.warnings).toBeDefined();
+    expect(res.warnings?.some((w) => w.includes("Meter reading difference"))).toBe(true);
+    expect(res.warnings?.some((w) => w.includes("exceeded sanctioned load"))).toBe(true);
+    expect(res.warnings?.some((w) => w.includes("Date gap"))).toBe(true);
+  });
 });
