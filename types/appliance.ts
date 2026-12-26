@@ -11,6 +11,23 @@ export interface ApplianceReplacementRef {
   label: string;
 }
 
+export type SpecSource = "BEE/Manufacturer Rated Spec" | "Editable Estimate";
+
+export interface BrandCatalogEntry {
+  id: string;
+  applianceType: ApplianceType;
+  brand: string;
+  modelSeries: string;
+  capacity: string;
+  energyRating: string;
+  ratedPowerWatts: number;
+  assumedDutyCycle: number;
+  avgOperatingPowerWatts: number;
+  estimatedPriceInr: number;
+  specSource: SpecSource;
+  sourceReference: string;
+}
+
 export interface ApplianceRecord {
   id: string;
   brand: string;
@@ -18,6 +35,9 @@ export interface ApplianceRecord {
   energyRating: string;
   capacity: string;
   avgOperatingPowerWatts: number;
+  ratedPowerWatts?: number;
+  assumedDutyCycle?: number;
+  specSource?: SpecSource;
   isPowerConfigurable: boolean;
   powerAssumptionNote: string;
   zoneId: string;

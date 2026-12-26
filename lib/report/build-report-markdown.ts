@@ -56,9 +56,11 @@ export function buildAuditReportMarkdown(p: AuditReportPayload): string {
         ? "Uploaded Bills + Room Submeter CSV"
         : p.originKind === "custom_builder"
           ? "User-Configured Custom Building Model"
-          : p.dataSourceMode === "hotel_demo"
-            ? "SYNTHETIC DEMO DATA (Modelled Room-Level Estimates)"
-            : "Uploaded Whole-Building Bills (CSV/OCR)"
+          : p.originKind === "custom_devices_only"
+            ? "Uploaded Bills + User-Added Custom Devices"
+            : p.dataSourceMode === "hotel_demo"
+              ? "SYNTHETIC DEMO DATA (Modelled Room-Level Estimates)"
+              : "Uploaded Whole-Building Bills (CSV/OCR)"
     }`
   );
   lines.push(`- **Editable Tariff Assumption:** ₹${p.ratePerKwh}/kWh`);

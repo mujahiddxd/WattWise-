@@ -3,6 +3,11 @@
 import { create } from "zustand";
 import type { ConservationAction } from "@/types";
 import type { GeneratedCustomBuilding } from "@/lib/simulation/custom-building";
+import {
+  buildCustomDeviceEntries,
+  type CustomDeviceEntry,
+  type CustomDeviceInput,
+} from "@/lib/calculations/brand-catalog";
 
 export interface RoomSimulationOverride {
   acShutdown?: boolean;
@@ -64,6 +69,9 @@ interface SimulationStoreState {
   // Optional user-configured custom 3D building (never mutates originalHotelDataset)
   customBuilding: GeneratedCustomBuilding | null;
 
+  // User-added real-brand custom devices (never mutates originalHotelDataset)
+  customDevices: CustomDeviceEntry[];
+
   // Actions
   selectFloor: (floor: number | null) => void;
   toggleExplodeFloors: () => void;
@@ -84,6 +92,12 @@ interface SimulationStoreState {
   applyActionOverrides: (action: ConservationAction) => void;
   clearActionOverrides: (action: ConservationAction) => void;
   setCustomBuilding: (building: GeneratedCustomBuilding | null) => void;
+  addCustomDevices: (
+    input: CustomDeviceInput,
+    existingApplianceIds?: string[]
+  ) => CustomDeviceEntry[];
+  removeCustomDevice: (applianceId: string) => void;
+  clearCustomDevices: () => void;
   resetSimulation: () => void;
 }
 
@@ -99,6 +113,7 @@ export const useSimulationStore = create<SimulationStoreState>((set, get) => ({
   roomOverrides: {},
   globalControls: DEFAULT_GLOBAL_CONTROLS,
   customBuilding: null,
+  customDevices: [],
 
   selectFloor: (floor) => set({ selectedFloor: floor }),
   toggleExplodeFloors: () => set((s) => ({ explodeFloors: !s.explodeFloors })),
@@ -232,6 +247,27 @@ export const useSimulationStore = create<SimulationStoreState>((set, get) => ({
       selectedRoomNumber: null,
       cameraResetTick: s.cameraResetTick + 1,
     })),
+
+  addCustomDevices: (input, existingApplianceIds = []) => {
+    const currentIds = get().customDevices.map((d) => d.appliance.id);
+    const created = buildCustomDeviceEntries(input, [
+      ...existingApplianceIds,
+      ...currentIds,
+    ]);
+    set((s) => ({
+      customDevices: [...s.customDevices, ...created],
+    }));
+    return created;
+  },
+
+  removeCustomDevice: (applianceId) =>
+    set((s) => ({
+      customDevices: s.customDevices.filter(
+        (d) => d.appliance.id !== applianceId
+      ),
+    })),
+
+  clearCustomDevices: () => set({ customDevices: [] }),
 
   resetSimulation: () =>
     set({

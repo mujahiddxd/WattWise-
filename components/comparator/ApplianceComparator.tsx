@@ -1,8 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowLeftRight, Check, Info } from "lucide-react";
 import { compareApplianceAlternative } from "@/lib/calculations/appliance-energy";
+import {
+  BRAND_CATALOG,
+  brandSpecToReplacementOption,
+  computeEffectiveWatts,
+  getBrandsForType,
+  getSpecsForTypeAndBrand,
+} from "@/lib/calculations/brand-catalog";
 import { formatInr } from "@/lib/calculations/format";
 import { useSimulationStore } from "@/store/simulationStore";
 import type { ApplianceRecord, ApplianceType, ReplacementOption } from "@/types";
@@ -14,12 +21,12 @@ interface ApplianceComparatorProps {
 }
 
 const TYPE_OPTIONS: Array<{ type: ApplianceType; label: string; defaultHours: number }> = [
-  { type: "ac", label: "Air Conditioner (1.5T 3★)", defaultHours: 8 },
-  { type: "fan", label: "Ceiling Fan (75W)", defaultHours: 8 },
-  { type: "led", label: "LED Light (12W)", defaultHours: 6 },
-  { type: "tv", label: "LED TV (100W)", defaultHours: 3 },
-  { type: "water_heater", label: "Water Heater (2,000W)", defaultHours: 1 },
-  { type: "refrigerator", label: "Refrigerator (200W)", defaultHours: 24 },
+  { type: "ac", label: "Air Conditioner", defaultHours: 8 },
+  { type: "fan", label: "Ceiling Fan", defaultHours: 8 },
+  { type: "led", label: "LED Light", defaultHours: 6 },
+  { type: "tv", label: "LED TV", defaultHours: 3 },
+  { type: "water_heater", label: "Water Heater", defaultHours: 1 },
+  { type: "refrigerator", label: "Refrigerator", defaultHours: 24 },
 ];
 
 export function ApplianceComparator({
@@ -27,27 +34,170 @@ export function ApplianceComparator({
   replacementOptions,
   ratePerKwh,
 }: ApplianceComparatorProps) {
-  const [selectedType, setSelectedType] = useState<ApplianceType>("ac");
-  const [dailyHours, setDailyHours] = useState<number>(8);
+  const availableTypeOptions = useMemo(() => {
+    const filtered = TYPE_OPTIONS.filter((t) =>
+      appliances.some((a) => a.type === t.type)
+    );
+    return filtered.length > 0 ? filtered : TYPE_OPTIONS;
+  }, [appliances]);
+
+  const [selectedType, setSelectedType] = useState<ApplianceType>(
+    availableTypeOptions[0]?.type ?? "ac"
+  );
+  const [dailyHours, setDailyHours] = useState<number>(
+    availableTypeOptions[0]?.defaultHours ?? 8
+  );
+
+  // Strict brand selection for comparison against the active inventory baseline
+  const catalogBrands = useMemo(
+    () => getBrandsForType(selectedType),
+    [selectedType]
+  );
+  const [compareBrand, setCompareBrand] = useState<string>(
+    () => catalogBrands[0] ?? ""
+  );
+  const brandSpecs = useMemo(
+    () => getSpecsForTypeAndBrand(selectedType, compareBrand),
+    [selectedType, compareBrand]
+  );
+  const [compareSpecId, setCompareSpecId] = useState<string>(
+    () => brandSpecs[0]?.id ?? ""
+  );
+  const [manualWattsInput, setManualWattsInput] = useState<string>("");
 
   const globalControls = useSimulationStore((s) => s.globalControls);
   const setGlobalControl = useSimulationStore((s) => s.setGlobalControl);
 
-  const availableTypeOptions = TYPE_OPTIONS.filter((t) =>
-    appliances.some((a) => a.type === t.type)
+  useEffect(() => {
+    if (!availableTypeOptions.some((t) => t.type === selectedType)) {
+      const first = availableTypeOptions[0];
+      if (first) {
+        setSelectedType(first.type);
+        setDailyHours(first.defaultHours);
+      }
+    }
+  }, [availableTypeOptions, selectedType]);
+
+  useEffect(() => {
+    const nextBrands = getBrandsForType(selectedType);
+    if (!nextBrands.includes(compareBrand)) {
+      setCompareBrand(nextBrands[0] ?? "");
+    }
+  }, [selectedType, compareBrand]);
+
+  useEffect(() => {
+    const nextSpecs = getSpecsForTypeAndBrand(selectedType, compareBrand);
+    if (nextSpecs.length > 0 && !nextSpecs.some((s) => s.id === compareSpecId)) {
+      setCompareSpecId(nextSpecs[0].id);
+    }
+  }, [selectedType, compareBrand, compareSpecId]);
+
+  const activeCatalogSpec = useMemo(
+    () =>
+      brandSpecs.find((s) => s.id === compareSpecId) ??
+      brandSpecs[0] ??
+      BRAND_CATALOG.find(
+        (b) =>
+          b.applianceType === selectedType &&
+          b.brand.toLowerCase() === compareBrand.toLowerCase()
+      ) ??
+      null,
+    [brandSpecs, compareSpecId, selectedType, compareBrand]
   );
-  const activeType = availableTypeOptions.some((t) => t.type === selectedType)
-    ? selectedType
-    : availableTypeOptions[0]?.type ?? selectedType;
 
-  const existingSample = appliances.find((a) => a.type === activeType);
-  const alternatives = replacementOptions.filter((o) => o.applianceType === activeType);
+  // Baseline sample from active inventory (or fallback to first spec of that type if none)
+  const existingFromInventory = appliances.find((a) => a.type === selectedType);
+  const fallbackBaselineSpec = BRAND_CATALOG.find(
+    (b) => b.applianceType === selectedType
+  );
+  const existingBaseline: Pick<
+    ApplianceRecord,
+    "brand" | "energyRating" | "avgOperatingPowerWatts" | "ratedPowerWatts" | "assumedDutyCycle" | "specSource"
+  > | null = existingFromInventory
+    ? existingFromInventory
+    : fallbackBaselineSpec
+      ? {
+          brand: fallbackBaselineSpec.brand,
+          energyRating: fallbackBaselineSpec.energyRating,
+          avgOperatingPowerWatts: fallbackBaselineSpec.avgOperatingPowerWatts,
+          ratedPowerWatts: fallbackBaselineSpec.ratedPowerWatts,
+          assumedDutyCycle: fallbackBaselineSpec.assumedDutyCycle,
+          specSource: fallbackBaselineSpec.specSource,
+        }
+      : null;
 
-  if (!existingSample || alternatives.length === 0) return null;
+  if (!existingBaseline) return null;
 
-  const comparisons = alternatives.map((opt) => ({
-    opt,
-    cmp: compareApplianceAlternative(existingSample, dailyHours, opt, ratePerKwh, 30),
+  const parsedManualWatts =
+    manualWattsInput.trim() !== "" &&
+    Number.isFinite(Number(manualWattsInput)) &&
+    Number(manualWattsInput) > 0
+      ? Number(manualWattsInput)
+      : undefined;
+
+  const effectiveBaseline =
+    parsedManualWatts !== undefined
+      ? {
+          ...existingBaseline,
+          avgOperatingPowerWatts: computeEffectiveWatts(
+            parsedManualWatts,
+            existingBaseline.assumedDutyCycle ?? 1
+          ),
+          ratedPowerWatts: parsedManualWatts,
+          specSource: "Editable Estimate" as const,
+        }
+      : existingBaseline;
+
+  const fleetAlternatives = replacementOptions.filter(
+    (o) => o.applianceType === selectedType
+  );
+
+  const selectedBrandOption = activeCatalogSpec
+    ? brandSpecToReplacementOption(activeCatalogSpec)
+    : null;
+
+  const alternatives: Array<{
+    opt: ReplacementOption;
+    isFleetOption: boolean;
+    specSourceLabel: string;
+    ratedPowerWatts?: number;
+    assumedDutyCycle?: number;
+  }> = [];
+
+  if (selectedBrandOption && activeCatalogSpec) {
+    alternatives.push({
+      opt: selectedBrandOption,
+      isFleetOption: false,
+      specSourceLabel: activeCatalogSpec.specSource,
+      ratedPowerWatts: activeCatalogSpec.ratedPowerWatts,
+      assumedDutyCycle: activeCatalogSpec.assumedDutyCycle,
+    });
+  }
+
+  for (const fleetOpt of fleetAlternatives) {
+    if (
+      selectedBrandOption &&
+      fleetOpt.brand.toLowerCase() === selectedBrandOption.brand.toLowerCase() &&
+      fleetOpt.avgOperatingPowerWatts === selectedBrandOption.avgOperatingPowerWatts
+    ) {
+      continue;
+    }
+    alternatives.push({
+      opt: fleetOpt,
+      isFleetOption: true,
+      specSourceLabel: "Editable Estimate",
+    });
+  }
+
+  const comparisons = alternatives.map((item) => ({
+    ...item,
+    cmp: compareApplianceAlternative(
+      effectiveBaseline,
+      dailyHours,
+      item.opt,
+      ratePerKwh,
+      30
+    ),
   }));
 
   const handleApplyOption = (opt: ReplacementOption) => {
@@ -70,26 +220,31 @@ export function ApplianceComparator({
         <div className="flex items-center gap-2">
           <ArrowLeftRight className="h-5 w-5" />
           <h2 className="font-display text-base font-bold uppercase tracking-tight">
-            Phase 8 · Appliance Comparator
+            Phase 8 · Brand-Accurate Appliance Comparator
           </h2>
         </div>
         <span className="border-2 border-[#0A0A0A] bg-white px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#0A0A0A]">
-          Estimated Projection · Synthetic Specs
+          Rated / Editable Estimates · Never Field-Measured
         </span>
       </div>
 
       <div className="space-y-5 p-5">
         {/* Controls */}
-        <div className="flex flex-wrap items-end gap-4">
-          <div className="flex-1 min-w-[220px]">
-            <label className="block font-mono text-[11px] font-bold uppercase text-[#404040]">
-              Select Appliance Type
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <label
+              htmlFor="cmp-type"
+              className="block font-mono text-[11px] font-bold uppercase text-[#404040]"
+            >
+              1. Appliance Type
             </label>
             <select
-              value={activeType}
+              id="cmp-type"
+              value={selectedType}
               onChange={(e) => {
                 const t = e.target.value as ApplianceType;
                 setSelectedType(t);
+                setManualWattsInput("");
                 const def = TYPE_OPTIONS.find((x) => x.type === t);
                 if (def) setDailyHours(def.defaultHours);
               }}
@@ -103,23 +258,85 @@ export function ApplianceComparator({
             </select>
           </div>
 
-          <div className="w-full max-w-xs">
-            <div className="flex items-center justify-between font-mono text-[11px] font-bold">
-              <span>ASSUMED DAILY USAGE</span>
-              <span className="border border-[#0A0A0A] bg-[#FACC15] px-1.5 py-0.5">
-                {dailyHours} hrs/day
-              </span>
-            </div>
+          <div>
+            <label
+              htmlFor="cmp-brand"
+              className="block font-mono text-[11px] font-bold uppercase text-[#404040]"
+            >
+              2. Compare Company / Brand
+            </label>
+            <select
+              id="cmp-brand"
+              value={compareBrand}
+              onChange={(e) => setCompareBrand(e.target.value)}
+              className="mt-1 w-full border-2 border-[#0A0A0A] bg-white px-3 py-2 font-mono text-xs font-bold"
+            >
+              {catalogBrands.map((b) => (
+                <option key={b} value={b}>
+                  {b}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label
+              htmlFor="cmp-model"
+              className="block font-mono text-[11px] font-bold uppercase text-[#404040]"
+            >
+              3. Brand Capacity / Star Spec
+            </label>
+            <select
+              id="cmp-model"
+              value={activeCatalogSpec?.id ?? ""}
+              onChange={(e) => setCompareSpecId(e.target.value)}
+              className="mt-1 w-full border-2 border-[#0A0A0A] bg-white px-3 py-2 font-mono text-xs font-bold"
+            >
+              {brandSpecs.map((spec) => (
+                <option key={spec.id} value={spec.id}>
+                  {spec.capacity} · {spec.energyRating} ({spec.ratedPowerWatts}W)
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label
+              htmlFor="cmp-manual-watts"
+              className="block font-mono text-[11px] font-bold uppercase text-[#404040]"
+            >
+              Existing Nameplate Override (W)
+            </label>
             <input
-              type="range"
-              min={0.5}
-              max={24}
-              step={0.5}
-              value={dailyHours}
-              onChange={(e) => setDailyHours(Number(e.target.value))}
-              className="mt-2 w-full accent-[#3B82F6]"
+              id="cmp-manual-watts"
+              type="number"
+              min={1}
+              max={25000}
+              placeholder={`Default ${existingBaseline.ratedPowerWatts ?? existingBaseline.avgOperatingPowerWatts}W`}
+              value={manualWattsInput}
+              onChange={(e) => setManualWattsInput(e.target.value)}
+              className="mt-1 w-full border-2 border-[#0A0A0A] bg-white px-3 py-2 font-mono text-xs font-bold"
             />
           </div>
+        </div>
+
+        <div className="max-w-sm">
+          <div className="flex items-center justify-between font-mono text-[11px] font-bold">
+            <span>ASSUMED DAILY USAGE</span>
+            <span className="border border-[#0A0A0A] bg-[#FACC15] px-1.5 py-0.5">
+              {dailyHours} hrs/day
+            </span>
+          </div>
+          <input
+            type="range"
+            aria-label="Assumed daily usage hours"
+            min={0.5}
+            max={24}
+            step={0.5}
+            value={dailyHours}
+            onChange={(e) => setDailyHours(Number(e.target.value))}
+            className="mt-2 w-full accent-[#3B82F6]"
+          />
         </div>
 
         {/* Comparison Matrix */}
@@ -129,24 +346,52 @@ export function ApplianceComparator({
               <tr>
                 <th className="px-4 py-2.5">Specification</th>
                 <th className="px-4 py-2.5 bg-white">
-                  Existing ({existingSample.brand} {existingSample.energyRating})
+                  Existing ({effectiveBaseline.brand} {effectiveBaseline.energyRating})
                 </th>
                 {comparisons.map(({ opt }) => (
                   <th key={opt.id} className="px-4 py-2.5 bg-[#FFF3C4]">
-                    {opt.brand} {opt.energyRating}
+                    {opt.brand} {opt.energyRating} ({opt.capacity})
                   </th>
                 ))}
               </tr>
             </thead>
             <tbody className="divide-y divide-[#0A0A0A]/20">
               <tr>
-                <td className="px-4 py-2 font-bold">Avg Assumed Power</td>
+                <td className="px-4 py-2 font-bold">Spec Source</td>
+                <td className="px-4 py-2 text-[11px]">
+                  {effectiveBaseline.specSource ?? "Editable Estimate"}
+                </td>
+                {comparisons.map(({ opt, specSourceLabel }) => (
+                  <td key={opt.id} className="px-4 py-2 text-[11px] font-bold">
+                    {specSourceLabel}
+                  </td>
+                ))}
+              </tr>
+              <tr>
+                <td className="px-4 py-2 font-bold">Rated Power / Duty Cycle</td>
                 <td className="px-4 py-2 tabular-nums-mono">
-                  {(existingSample.avgOperatingPowerWatts / 1000).toFixed(3)} kW
+                  {effectiveBaseline.ratedPowerWatts ?? effectiveBaseline.avgOperatingPowerWatts}W
+                  {effectiveBaseline.assumedDutyCycle !== undefined
+                    ? ` × ${effectiveBaseline.assumedDutyCycle}`
+                    : ""}
+                </td>
+                {comparisons.map(({ opt, ratedPowerWatts, assumedDutyCycle }) => (
+                  <td key={opt.id} className="px-4 py-2 tabular-nums-mono">
+                    {ratedPowerWatts ?? opt.avgOperatingPowerWatts}W
+                    {assumedDutyCycle !== undefined ? ` × ${assumedDutyCycle}` : ""}
+                  </td>
+                ))}
+              </tr>
+              <tr>
+                <td className="px-4 py-2 font-bold">Avg Operating Power</td>
+                <td className="px-4 py-2 tabular-nums-mono">
+                  {(effectiveBaseline.avgOperatingPowerWatts / 1000).toFixed(3)} kW (
+                  {effectiveBaseline.avgOperatingPowerWatts}W)
                 </td>
                 {comparisons.map(({ opt }) => (
                   <td key={opt.id} className="px-4 py-2 tabular-nums-mono font-bold">
-                    {(opt.avgOperatingPowerWatts / 1000).toFixed(3)} kW
+                    {(opt.avgOperatingPowerWatts / 1000).toFixed(3)} kW (
+                    {opt.avgOperatingPowerWatts}W)
                   </td>
                 ))}
               </tr>
@@ -164,7 +409,9 @@ export function ApplianceComparator({
               <tr>
                 <td className="px-4 py-2 font-bold">Monthly Expense (₹{ratePerKwh}/kWh)</td>
                 <td className="px-4 py-2 tabular-nums-mono">
-                  {comparisons[0] ? formatInr(comparisons[0].cmp.existing.monthlyCostInr) : "—"}
+                  {comparisons[0]
+                    ? formatInr(comparisons[0].cmp.existing.monthlyCostInr)
+                    : "—"}
                 </td>
                 {comparisons.map(({ opt, cmp }) => (
                   <td key={opt.id} className="px-4 py-2 tabular-nums-mono font-bold">
@@ -176,7 +423,10 @@ export function ApplianceComparator({
                 <td className="px-4 py-2 font-bold">Est. Monthly Savings (1 unit)</td>
                 <td className="px-4 py-2">—</td>
                 {comparisons.map(({ opt, cmp }) => (
-                  <td key={opt.id} className="px-4 py-2 tabular-nums-mono font-bold text-[#0A0A0A]">
+                  <td
+                    key={opt.id}
+                    className="px-4 py-2 tabular-nums-mono font-bold text-[#0A0A0A]"
+                  >
                     {formatInr(cmp.projectedMonthlyCostSavingsInr)}
                   </td>
                 ))}
@@ -210,14 +460,21 @@ export function ApplianceComparator({
                   </td>
                 ))}
               </tr>
-              {(activeType === "ac" || activeType === "fan") && (
+              {(selectedType === "ac" || selectedType === "fan") && (
                 <tr>
                   <td className="px-4 py-2.5 font-bold">Simulate Fleet Swap</td>
                   <td className="px-4 py-2.5 text-[#404040]">Baseline</td>
-                  {comparisons.map(({ opt }) => {
+                  {comparisons.map(({ opt, isFleetOption }) => {
+                    if (!isFleetOption) {
+                      return (
+                        <td key={opt.id} className="px-4 py-2.5 text-[#404040]">
+                          Brand spec comparison
+                        </td>
+                      );
+                    }
                     const isApplied =
-                      (activeType === "ac" && globalControls.acOptionId === opt.id) ||
-                      (activeType === "fan" && globalControls.fanOptionId === opt.id);
+                      (selectedType === "ac" && globalControls.acOptionId === opt.id) ||
+                      (selectedType === "fan" && globalControls.fanOptionId === opt.id);
                     return (
                       <td key={opt.id} className="px-4 py-2.5">
                         <button
@@ -249,7 +506,7 @@ export function ApplianceComparator({
 
         <p className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#404040]">
           <Info className="h-3.5 w-3.5 shrink-0" />
-          Synthetic wattage specifications used for comparison. Brand and star ratings alone do not guarantee field consumption.
+          Comparisons use the exact selected brand&apos;s rated wattage × assumed duty cycle (never swapped to a default brand). Not field-measured consumption.
         </p>
       </div>
     </section>

@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Building2, Info, RotateCcw, Upload } from "lucide-react";
+import { Building2, Info, Plus, RotateCcw, Upload } from "lucide-react";
 import { TopNav } from "@/components/ui/TopNav";
 import { EvidenceDrawer } from "@/components/ui/EvidenceDrawer";
 import { ApplianceComparator } from "@/components/comparator/ApplianceComparator";
+import { AddCustomDeviceModal } from "./AddCustomDeviceModal";
 import { ConservationSimulator } from "./ConservationSimulator";
 import { BudgetPlanner } from "./BudgetPlanner";
 import { useInvestigationStore } from "@/store/investigationStore";
@@ -45,6 +46,8 @@ interface SavingsLabClientProps {
 }
 
 export function SavingsLabClient({ initialData }: SavingsLabClientProps) {
+  const [addDeviceOpen, setAddDeviceOpen] = useState(false);
+
   const hydrateFromServer = useInvestigationStore((s) => s.hydrateFromServer);
   const hydrated = useInvestigationStore((s) => s.hydrated);
   const dataSourceMode = useInvestigationStore((s) => s.dataSourceMode);
@@ -62,6 +65,7 @@ export function SavingsLabClient({ initialData }: SavingsLabClientProps) {
   const globalControls = useSimulationStore((s) => s.globalControls);
   const beeSetpointPctPerDegree = useSimulationStore((s) => s.beeSetpointPctPerDegree);
   const customBuilding = useSimulationStore((s) => s.customBuilding);
+  const customDevices = useSimulationStore((s) => s.customDevices);
   const applyActionOverrides = useSimulationStore((s) => s.applyActionOverrides);
   const clearActionOverrides = useSimulationStore((s) => s.clearActionOverrides);
 
@@ -93,10 +97,11 @@ export function SavingsLabClient({ initialData }: SavingsLabClientProps) {
         dataSourceMode,
         hotelDataset: dataset,
         customBuilding,
+        customDevices,
         targetBillLabel: targetLabel,
         actualBilledDailyKwh,
       }),
-    [dataSourceMode, dataset, customBuilding, targetLabel, actualBilledDailyKwh]
+    [dataSourceMode, dataset, customBuilding, customDevices, targetLabel, actualBilledDailyKwh]
   );
 
   const availableActions = useMemo(
@@ -190,6 +195,11 @@ export function SavingsLabClient({ initialData }: SavingsLabClientProps) {
                   Active Model: Custom Building ({activeModel.building.name})
                 </span>
               )}
+              {activeModel?.origin === "custom_devices_only" && (
+                <span className="border border-[#0A0A0A] bg-[#22C55E] px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase">
+                  Active Model: Custom Devices ({customDevices.length})
+                </span>
+              )}
               {isBuildingLevelCsvOnly && (
                 <span className="border border-[#0A0A0A] bg-[#FFF3C4] px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase">
                   Building-Level CSV Mode
@@ -201,7 +211,17 @@ export function SavingsLabClient({ initialData }: SavingsLabClientProps) {
             </h1>
           </div>
 
-          {simResult ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setAddDeviceOpen(true)}
+              className="btn-volt inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs"
+            >
+              <Plus className="h-4 w-4" />
+              Add Custom Device{customDevices.length > 0 ? ` (${customDevices.length})` : ""}
+            </button>
+
+            {simResult ? (
             <div className="card-brutal flex flex-wrap items-center gap-4 px-4 py-2.5 font-mono text-xs">
               <div>
                 <span className="text-[10px] uppercase text-[#404040]">
@@ -252,6 +272,7 @@ export function SavingsLabClient({ initialData }: SavingsLabClientProps) {
               </div>
             )
           )}
+          </div>
         </div>
 
         {isBuildingLevelCsvOnly ? (
@@ -273,9 +294,17 @@ export function SavingsLabClient({ initialData }: SavingsLabClientProps) {
             </div>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => setAddDeviceOpen(true)}
+                className="btn-volt inline-flex items-center gap-2 px-4 py-2.5 text-xs"
+              >
+                <Plus className="h-4 w-4" />
+                Add Custom Device
+              </button>
               <Link
                 href="/digital-twin?builder=1"
-                className="btn-volt inline-flex items-center gap-2 px-4 py-2.5 text-xs"
+                className="btn-secondary inline-flex items-center gap-2 px-4 py-2.5 text-xs uppercase"
               >
                 <Building2 className="h-4 w-4" />
                 Configure Custom Building
@@ -355,6 +384,14 @@ export function SavingsLabClient({ initialData }: SavingsLabClientProps) {
         )}
       </main>
 
+      <AddCustomDeviceModal
+        open={addDeviceOpen}
+        onClose={() => setAddDeviceOpen(false)}
+        rooms={activeModel?.rooms ?? []}
+        commonAreas={activeModel?.building.commonAreas ?? []}
+        existingApplianceIds={activeModel?.appliances.map((a) => a.id) ?? []}
+        ratePerKwh={ratePerKwh}
+      />
       <EvidenceDrawer />
     </div>
   );

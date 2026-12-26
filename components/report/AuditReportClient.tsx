@@ -63,6 +63,7 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
   const globalControls = useSimulationStore((s) => s.globalControls);
   const beeSetpointPctPerDegree = useSimulationStore((s) => s.beeSetpointPctPerDegree);
   const customBuilding = useSimulationStore((s) => s.customBuilding);
+  const customDevices = useSimulationStore((s) => s.customDevices);
 
   useEffect(() => {
     hydrateFromServer(initialData);
@@ -92,10 +93,11 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
         dataSourceMode,
         hotelDataset: dataset,
         customBuilding,
+        customDevices,
         targetBillLabel: targetLabel,
         actualBilledDailyKwh,
       }),
-    [dataSourceMode, dataset, customBuilding, targetLabel, actualBilledDailyKwh]
+    [dataSourceMode, dataset, customBuilding, customDevices, targetLabel, actualBilledDailyKwh]
   );
 
   const buildingName = activeModel
@@ -272,9 +274,11 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
                   ? "UPLOADED ROOM CSV"
                   : activeModel?.origin === "custom_builder"
                     ? "CUSTOM BUILDING MODEL"
-                    : dataSourceMode === "hotel_demo"
-                      ? "SYNTHETIC DEMO DATA"
-                      : "UPLOADED BILLS"}
+                    : activeModel?.origin === "custom_devices_only"
+                      ? "CUSTOM DEVICE INVENTORY"
+                      : dataSourceMode === "hotel_demo"
+                        ? "SYNTHETIC DEMO DATA"
+                        : "UPLOADED BILLS"}
               </span>
               <h2 className="mt-3 font-display text-3xl font-bold uppercase tracking-tight">
                 WattWise Electricity Audit Report

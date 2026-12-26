@@ -12,6 +12,7 @@ import {
   Crosshair,
   AlertTriangle,
   Building2,
+  Plus,
   Upload,
 } from "lucide-react";
 import { TopNav } from "@/components/ui/TopNav";
@@ -19,6 +20,7 @@ import { EvidenceDrawer } from "@/components/ui/EvidenceDrawer";
 import { useInvestigationStore } from "@/store/investigationStore";
 import { useSimulationStore } from "@/store/simulationStore";
 import { computeHotelSimulation, ROOM_STATUS_COLORS } from "@/lib/simulation/hotel-sim";
+import { mergeCustomDevicesIntoModel } from "@/lib/calculations/brand-catalog";
 import { syncCustomBuildingWithBill } from "@/lib/simulation/custom-building";
 import { resolveActiveRatePerKwh } from "@/lib/calculations/client-engine";
 import { formatInr } from "@/lib/calculations/format";
@@ -26,6 +28,7 @@ import { HotelGrid2D } from "@/components/digital-twin/shared/HotelGrid2D";
 import { RoomInspectorPanel } from "./RoomInspectorPanel";
 import { CustomBuildingModal } from "./CustomBuildingModal";
 import { RoomCsvUploadModal } from "./RoomCsvUploadModal";
+import { AddCustomDeviceModal } from "@/components/simulator/AddCustomDeviceModal";
 import type { SerializableHotelDataset } from "@/lib/calculations/client-engine";
 import type {
   AttributionResult,
@@ -65,6 +68,7 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
   const searchParams = useSearchParams();
   const [builderOpen, setBuilderOpen] = useState(false);
   const [roomCsvOpen, setRoomCsvOpen] = useState(false);
+  const [addDeviceOpen, setAddDeviceOpen] = useState(false);
 
   const hydrateFromServer = useInvestigationStore((s) => s.hydrateFromServer);
   const hydrated = useInvestigationStore((s) => s.hydrated);
@@ -83,6 +87,7 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
   const beeSetpointPctPerDegree = useSimulationStore((s) => s.beeSetpointPctPerDegree);
   const roomOverrides = useSimulationStore((s) => s.roomOverrides);
   const customBuilding = useSimulationStore((s) => s.customBuilding);
+  const customDevices = useSimulationStore((s) => s.customDevices);
 
   const selectFloor = useSimulationStore((s) => s.selectFloor);
   const toggleExplodeFloors = useSimulationStore((s) => s.toggleExplodeFloors);
@@ -133,11 +138,27 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
   );
 
   const activeBuilding = syncedCustomBuilding?.building ?? baseDataset.building;
-  const activeRooms = syncedCustomBuilding?.rooms ?? baseDataset.rooms;
-  const activeAppliances = syncedCustomBuilding?.appliances ?? baseDataset.appliances;
+  const baseRooms = syncedCustomBuilding?.rooms ?? baseDataset.rooms;
+  const baseAppliances = syncedCustomBuilding?.appliances ?? baseDataset.appliances;
   const activeOccupancy = syncedCustomBuilding?.occupancy ?? baseDataset.occupancy;
-  const activeSchedules =
+  const baseSchedules =
     syncedCustomBuilding?.operatingSchedules ?? baseDataset.operatingSchedules;
+
+  const mergedModel = useMemo(
+    () =>
+      mergeCustomDevicesIntoModel({
+        rooms: baseRooms,
+        appliances: baseAppliances,
+        operatingSchedules: baseSchedules,
+        customDevices,
+        targetBillLabel,
+      }),
+    [baseRooms, baseAppliances, baseSchedules, customDevices, targetBillLabel]
+  );
+
+  const activeRooms = mergedModel.rooms;
+  const activeAppliances = mergedModel.appliances;
+  const activeSchedules = mergedModel.operatingSchedules;
   const floorList = Array.from({ length: activeBuilding.floors }, (_, i) => i + 1);
   const showReception = activeBuilding.commonAreas.some((c) => c.areaType === "reception");
   const showKitchen = activeBuilding.commonAreas.some((c) => c.areaType === "kitchen");
@@ -232,6 +253,14 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
             >
               <Upload className="h-4 w-4" />
               Upload Room CSV
+            </button>
+            <button
+              type="button"
+              onClick={() => setAddDeviceOpen(true)}
+              className="btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs uppercase"
+            >
+              <Plus className="h-4 w-4" />
+              Add Device{customDevices.length > 0 ? ` (${customDevices.length})` : ""}
             </button>
             <div className="card-brutal flex items-center gap-4 px-4 py-2 font-mono text-xs">
               <div>
@@ -454,6 +483,14 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
         targetBillLabel={targetBillLabel}
         actualBilledDailyKwh={actualBilledDailyKwh}
         replacementOptions={baseDataset.replacementOptions}
+      />
+      <AddCustomDeviceModal
+        open={addDeviceOpen}
+        onClose={() => setAddDeviceOpen(false)}
+        rooms={baseRooms}
+        commonAreas={activeBuilding.commonAreas}
+        existingApplianceIds={baseAppliances.map((a) => a.id)}
+        ratePerKwh={ratePerKwh}
       />
       <EvidenceDrawer />
     </div>

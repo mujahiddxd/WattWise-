@@ -72,6 +72,7 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
   const toggleAppliedAction = useInvestigationStore((s) => s.toggleAppliedAction);
   const startNewInvestigation = useInvestigationStore((s) => s.startNewInvestigation);
   const customBuilding = useSimulationStore((s) => s.customBuilding);
+  const customDevices = useSimulationStore((s) => s.customDevices);
   const applyActionOverrides = useSimulationStore((s) => s.applyActionOverrides);
   const clearActionOverrides = useSimulationStore((s) => s.clearActionOverrides);
 
@@ -161,6 +162,7 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
     dataSourceMode,
     hotelDataset: dataset,
     customBuilding,
+    customDevices,
     targetBillLabel: latestBill?.billLabel ?? "August 2026",
     actualBilledDailyKwh: latestBill?.dailyKwh ?? 0,
   });
