@@ -19,6 +19,10 @@ import {
   type SerializableHotelDataset,
 } from "@/lib/calculations/client-engine";
 import { roundTo, validateBillingPeriods } from "@/lib/calculations/normalization";
+import {
+  QuestionnaireAnswersSchema,
+  formatQuestionnaireSummary,
+} from "@/lib/ai/questionnaire-schema";
 
 export type DataSourceMode = "hotel_demo" | "uploaded_csv";
 
@@ -307,6 +311,11 @@ export const useInvestigationStore = create<InvestigationStoreState>((set, get) 
   closeExhibit: () => set({ activeExhibitId: null }),
 
   saveQuestionnaireAnswers: (answers) => {
+    const validated = QuestionnaireAnswersSchema.parse(answers);
+    const submittedAnswers: QuestionnaireAnswers = {
+      ...validated,
+      submittedAt: new Date().toISOString(),
+    };
     const state = get();
     const exhibitsCopy: ExhibitMap = { ...state.exhibits };
     const stableKey = `user_input:questionnaire:${state.investigationId}`;
@@ -314,30 +323,26 @@ export const useInvestigationStore = create<InvestigationStoreState>((set, get) 
       (e) => e.stableKey === stableKey
     );
     const id = existingUserEntry?.id ?? `E${Object.keys(exhibitsCopy).length + 1}`;
-    const valueLabel =
-      answers.didAnythingChange === "skipped"
-        ? "Skipped by user"
-        : answers.didAnythingChange.replace(/_/g, " ");
+    const valueLabel = formatQuestionnaireSummary(submittedAnswers);
 
     exhibitsCopy[id] = Object.freeze({
       id,
       investigationId: state.investigationId,
       stableKey,
-      title: "Contextual Questionnaire Response (User Reported)",
+      title: "Contextual Questionnaire Response (USER REPORTED ≠ METER EVIDENCE)",
       sourceType: "user_input",
       value: valueLabel,
       syntheticData: false,
-      rawReference: {
+      rawReference: Object.freeze({
+        label: "USER REPORTED ≠ METER EVIDENCE",
         disclaimer: "Self-reported context from user — NOT verified meter evidence.",
-        ...answers,
-      },
+        ...submittedAnswers,
+        periodChanges: Object.freeze([...submittedAnswers.periodChanges]),
+      }),
     });
 
     set({
-      questionnaireAnswers: {
-        ...answers,
-        submittedAt: new Date().toISOString(),
-      },
+      questionnaireAnswers: submittedAnswers,
       exhibits: exhibitsCopy,
     });
   },

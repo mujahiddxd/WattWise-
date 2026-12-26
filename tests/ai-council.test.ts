@@ -5,7 +5,13 @@ import {
   buildFallbackAgentFindings,
   buildFallbackVerdictTable,
 } from "@/lib/ai/fallback";
-import { sanitizeAgentFinding } from "@/lib/ai/schemas";
+import {
+  InvestigateRequestSchema,
+  QuestionnaireAnswersSchema,
+  sanitizeAgentFinding,
+} from "@/lib/ai/schemas";
+import { buildSkippedQuestionnaireAnswers } from "@/lib/ai/questionnaire-schema";
+import { useInvestigationStore } from "@/store/investigationStore";
 
 describe("Phase 4–6 AI Council, citation guardrails & conservation actions", () => {
   const result = runHotelInvestigationEngine();
@@ -50,7 +56,15 @@ describe("Phase 4–6 AI Council, citation guardrails & conservation actions", (
       attribution: result.attribution,
       anomalies: result.anomalies,
       exhibits: result.exhibits,
-      questionnaireAnswers: { didAnythingChange: "not_sure" as const },
+      questionnaireAnswers: {
+        propertyType: "hotel" as const,
+        periodChanges: ["not_sure" as const],
+        primaryHeavyAppliance: "ac" as const,
+        previousDailyHours: 4,
+        currentDailyHours: 8,
+        acSetpointRange: "21_22" as const,
+        maintenanceStatus: "unknown" as const,
+      },
       availableActions: actions,
     };
 
@@ -111,5 +125,81 @@ describe("Phase 4–6 AI Council, citation guardrails & conservation actions", (
     });
     expect(verdict.some((v) => v.finding.toLowerCase().includes("unoccupied"))).toBe(false);
     expect(verdict.some((v) => v.finding.toLowerCase().includes("malfunction"))).toBe(true);
+  });
+
+  it("validates structured 6-question QuestionnaireAnswers strictly with Zod and rejects free text", () => {
+    const valid = QuestionnaireAnswersSchema.safeParse({
+      propertyType: "hostel",
+      periodChanges: ["increased_occupancy", "seasonal_heat_ac"],
+      primaryHeavyAppliance: "ac",
+      previousDailyHours: 5,
+      currentDailyHours: 9.5,
+      acSetpointRange: "18_20",
+      maintenanceStatus: "not_serviced_6m_plus",
+    });
+    expect(valid.success).toBe(true);
+
+    const skipped = QuestionnaireAnswersSchema.safeParse(
+      buildSkippedQuestionnaireAnswers("office")
+    );
+    expect(skipped.success).toBe(true);
+
+    // Rejects arbitrary free-text property type or unknown keys
+    const freeText = QuestionnaireAnswersSchema.safeParse({
+      propertyType: "My custom guest house",
+      periodChanges: ["lots of guests"],
+      primaryHeavyAppliance: "ac",
+      acSetpointRange: "23_24",
+      maintenanceStatus: "unknown",
+      freeTextNotes: "random text",
+    });
+    expect(freeText.success).toBe(false);
+
+    // Rejects combining "nothing_changed" with another change option
+    const conflicting = QuestionnaireAnswersSchema.safeParse({
+      propertyType: "hotel",
+      periodChanges: ["nothing_changed", "increased_occupancy"],
+      primaryHeavyAppliance: "ac",
+      acSetpointRange: "23_24",
+      maintenanceStatus: "serviced_recently",
+    });
+    expect(conflicting.success).toBe(false);
+
+    // Rejects invalid hours out of 0..24 bounds
+    const badHours = QuestionnaireAnswersSchema.safeParse({
+      propertyType: "hotel",
+      periodChanges: ["longer_operating_hours"],
+      primaryHeavyAppliance: "ac",
+      previousDailyHours: -1,
+      currentDailyHours: 30,
+      acSetpointRange: "21_22",
+      maintenanceStatus: "unknown",
+    });
+    expect(badHours.success).toBe(false);
+
+    // Verify InvestigateRequestSchema accepts validated questionnaireAnswers
+    const reqCheck = InvestigateRequestSchema.safeParse({
+      investigationId: result.investigationId,
+      dataSourceMode: "hotel_demo",
+      normalizedBills: result.normalizedBills,
+      attribution: result.attribution,
+      anomalies: result.anomalies,
+      exhibits: result.exhibits,
+      questionnaireAnswers: valid.success ? valid.data : null,
+      availableActions: actions,
+    });
+    expect(reqCheck.success).toBe(true);
+
+    // Verify store rejects invalid input via Zod
+    const store = useInvestigationStore.getState();
+    expect(() =>
+      store.saveQuestionnaireAnswers({
+        propertyType: "invalid" as never,
+        periodChanges: ["not_sure"],
+        primaryHeavyAppliance: "none",
+        acSetpointRange: "no_ac",
+        maintenanceStatus: "unknown",
+      })
+    ).toThrow();
   });
 });

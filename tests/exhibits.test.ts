@@ -211,7 +211,15 @@ describe("Permanent [E#] Exhibit ID system & citation guardrails", () => {
     expect(JSON.stringify(useInvestigationStore.getState().exhibits)).toBe(beforeSnapshot);
 
     // Questionnaire answer appends at E{beforeCount + 1} without altering E1..En
-    store.saveQuestionnaireAnswers({ didAnythingChange: "longer_operating_hours" });
+    store.saveQuestionnaireAnswers({
+      propertyType: "hotel",
+      periodChanges: ["increased_occupancy", "longer_operating_hours"],
+      primaryHeavyAppliance: "ac",
+      previousDailyHours: 4,
+      currentDailyHours: 8,
+      acSetpointRange: "21_22",
+      maintenanceStatus: "not_serviced_6m_plus",
+    });
     const afterExhibits = useInvestigationStore.getState().exhibits;
     expect(Object.keys(afterExhibits)).toHaveLength(beforeCount + 1);
     for (let i = 1; i <= beforeCount; i++) {
@@ -220,12 +228,21 @@ describe("Permanent [E#] Exhibit ID system & citation guardrails", () => {
     const userEx = afterExhibits[`E${beforeCount + 1}`];
     expect(userEx.sourceType).toBe("user_input");
     expect(userEx.syntheticData).toBe(false);
+    expect(userEx.title).toContain("USER REPORTED ≠ METER EVIDENCE");
+    expect(Object.isFrozen(userEx)).toBe(true);
+    expect(Object.isFrozen(userEx.rawReference)).toBe(true);
 
     // Updating questionnaire answers updates the same user_input exhibit ID, never shifting E1..En
-    store.saveQuestionnaireAnswers({ didAnythingChange: "nothing_changed" });
+    store.saveQuestionnaireAnswers({
+      propertyType: "hotel",
+      periodChanges: ["nothing_changed"],
+      primaryHeavyAppliance: "none",
+      acSetpointRange: "no_ac",
+      maintenanceStatus: "unknown",
+    });
     const afterSecondSave = useInvestigationStore.getState().exhibits;
     expect(Object.keys(afterSecondSave)).toHaveLength(beforeCount + 1);
-    expect(afterSecondSave[`E${beforeCount + 1}`].value).toBe("nothing changed");
+    expect(afterSecondSave[`E${beforeCount + 1}`].value).toContain("Nothing changed");
 
     store.resetToHotelDemo();
   });

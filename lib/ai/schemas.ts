@@ -1,6 +1,9 @@
 import { z } from "zod";
 import type { AgentFinding, ExhibitMap } from "@/types";
 import { validateExhibitIds } from "@/lib/calculations/exhibits";
+import { QuestionnaireAnswersSchema } from "@/lib/ai/questionnaire-schema";
+
+export { QuestionnaireAnswersSchema };
 
 export const AgentBulletSchema = z.object({
   text: z.string().min(1),
@@ -30,26 +33,7 @@ export const InvestigateRequestSchema = z.object({
   attribution: z.any().nullable(),
   anomalies: z.array(z.any()),
   exhibits: z.record(z.any()),
-  questionnaireAnswers: z
-    .object({
-      didAnythingChange: z.enum([
-        "increased_occupancy",
-        "longer_operating_hours",
-        "increased_appliance_usage",
-        "new_appliances",
-        "nothing_changed",
-        "not_sure",
-        "skipped",
-      ]),
-      selectedApplianceType: z
-        .enum(["ac", "fan", "led", "tv", "water_heater", "refrigerator"])
-        .optional(),
-      previousDailyHours: z.number().min(0).max(24).optional(),
-      currentDailyHours: z.number().min(0).max(24).optional(),
-      submittedAt: z.string().optional(),
-    })
-    .nullable()
-    .optional(),
+  questionnaireAnswers: QuestionnaireAnswersSchema.nullable().optional(),
   availableActions: z.array(z.any()).default([]),
 });
 

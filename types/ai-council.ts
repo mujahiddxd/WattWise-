@@ -10,18 +10,53 @@ export type ClaimType =
 
 export type ExecutionMode = "live_ai" | "demo_fallback" | "calculation_fallback";
 
+export type PropertyType =
+  | "hotel"
+  | "hostel"
+  | "pg"
+  | "office"
+  | "retail"
+  | "restaurant"
+  | "other";
+
+export type PeriodChangeOption =
+  | "increased_occupancy"
+  | "longer_operating_hours"
+  | "seasonal_heat_ac"
+  | "new_appliances_added"
+  | "tariff_rate_revision"
+  | "event_maintenance_activity"
+  | "nothing_changed"
+  | "not_sure";
+
+export type AcSetpointRange =
+  | "18_20"
+  | "21_22"
+  | "23_24"
+  | "25_26"
+  | "no_ac";
+
+export type MaintenanceStatus =
+  | "serviced_recently"
+  | "not_serviced_6m_plus"
+  | "unknown";
+
 export interface QuestionnaireAnswers {
-  didAnythingChange:
-    | "increased_occupancy"
-    | "longer_operating_hours"
-    | "increased_appliance_usage"
-    | "new_appliances"
-    | "nothing_changed"
-    | "not_sure"
-    | "skipped";
-  selectedApplianceType?: "ac" | "fan" | "led" | "tv" | "water_heater" | "refrigerator";
+  skipped?: boolean;
+  propertyType: PropertyType;
+  periodChanges: PeriodChangeOption[];
+  primaryHeavyAppliance:
+    | "ac"
+    | "fan"
+    | "led"
+    | "tv"
+    | "water_heater"
+    | "refrigerator"
+    | "none";
   previousDailyHours?: number;
   currentDailyHours?: number;
+  acSetpointRange: AcSetpointRange;
+  maintenanceStatus: MaintenanceStatus;
   submittedAt?: string;
 }
 

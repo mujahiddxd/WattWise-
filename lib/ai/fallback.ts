@@ -9,6 +9,12 @@ import type {
   VerdictRow,
 } from "@/types";
 import { formatInr, formatSignedPct } from "@/lib/calculations/format";
+import {
+  AC_SETPOINT_OPTIONS,
+  MAINTENANCE_STATUS_OPTIONS,
+  PERIOD_CHANGE_OPTIONS,
+  PROPERTY_TYPE_OPTIONS,
+} from "@/lib/ai/questionnaire-schema";
 
 export interface FallbackCouncilContext {
   dataSourceMode: "hotel_demo" | "uploaded_csv";
@@ -178,9 +184,28 @@ export function buildFallbackAgentFindings(
       claimType: "confirmed_from_data",
     },
   ];
-  if (questionnaireAnswers && questionnaireAnswers.didAnythingChange !== "skipped") {
+  if (questionnaireAnswers && !questionnaireAnswers.skipped) {
+    const propLabel =
+      PROPERTY_TYPE_OPTIONS.find((o) => o.value === questionnaireAnswers.propertyType)
+        ?.label ?? questionnaireAnswers.propertyType;
+    const changeLabels = questionnaireAnswers.periodChanges
+      .map((c) => PERIOD_CHANGE_OPTIONS.find((o) => o.value === c)?.label ?? c)
+      .join(", ");
+    const setpointLabel =
+      AC_SETPOINT_OPTIONS.find((o) => o.value === questionnaireAnswers.acSetpointRange)
+        ?.label ?? questionnaireAnswers.acSetpointRange;
+    const maintLabel =
+      MAINTENANCE_STATUS_OPTIONS.find(
+        (o) => o.value === questionnaireAnswers.maintenanceStatus
+      )?.label ?? questionnaireAnswers.maintenanceStatus;
+    const hoursDetail =
+      questionnaireAnswers.primaryHeavyAppliance !== "none" &&
+      questionnaireAnswers.previousDailyHours !== undefined &&
+      questionnaireAnswers.currentDailyHours !== undefined
+        ? `; primary load ${questionnaireAnswers.primaryHeavyAppliance} reported ${questionnaireAnswers.previousDailyHours}→${questionnaireAnswers.currentDailyHours} hrs/day`
+        : "";
     skepticBullets.push({
-      text: `User reported "${questionnaireAnswers.didAnythingChange.replace(/_/g, " ")}" — treated as contextual self-report, distinct from verified meter evidence.`,
+      text: `USER REPORTED ≠ METER EVIDENCE (${propLabel}): reported "${changeLabels}"${hoursDetail}, typical AC setpoint ${setpointLabel}, maintenance status "${maintLabel}" — treated strictly as self-reported context, distinct from meter evidence.`,
       evidenceIds: firstValid(exhibits, userExId ?? totalId),
       claimType: "user_reported",
     });
