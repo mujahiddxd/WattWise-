@@ -1,0 +1,269 @@
+"use client";
+
+import { create } from "zustand";
+import type {
+  AttributionResult,
+  BillRecord,
+  DetectedAnomaly,
+  ExhibitMap,
+  InvestigationResult,
+  NormalizedBillRecord,
+  QuestionnaireAnswers,
+  ReconciliationSummary,
+  TariffBreakdown,
+  TariffConfig,
+} from "@/types";
+import {
+  DEFAULT_DEMO_TARIFF,
+  runClientInvestigationEngine,
+  type SerializableHotelDataset,
+} from "@/lib/calculations/client-engine";
+
+export type DataSourceMode = "hotel_demo" | "uploaded_csv";
+
+interface InvestigationStoreState {
+  hydrated: boolean;
+  investigationId: string;
+  dataSourceMode: DataSourceMode;
+  uploadedFileName: string | null;
+
+  /** Immutable original Hotel Demo dataset (never mutated by CSV imports or simulations). */
+  originalHotelDataset: SerializableHotelDataset | null;
+
+  /** Active bills currently displayed on the Overview Dashboard. */
+  activeBills: BillRecord[];
+  normalizedBills: NormalizedBillRecord[];
+  attribution: AttributionResult | null;
+  anomalies: DetectedAnomaly[];
+  reconciliation: ReconciliationSummary | null;
+  tariffConfig: TariffConfig;
+  currentTariffBreakdown: TariffBreakdown | null;
+  exhibits: ExhibitMap;
+
+  /** Evidence Drawer UI state. */
+  activeExhibitId: string | null;
+
+  /** Phase 4–6 Investigation state (generated ONCE per investigation; separate from simulation). */
+  questionnaireAnswers: QuestionnaireAnswers | null;
+  investigationResult: InvestigationResult | null;
+  isInvestigating: boolean;
+  appliedActionIds: string[];
+
+  /** Actions */
+  hydrateFromServer: (payload: {
+    investigationId: string;
+    dataset: SerializableHotelDataset;
+    reconciliation: ReconciliationSummary;
+    normalizedBills: NormalizedBillRecord[];
+    attribution: AttributionResult;
+    anomalies: DetectedAnomaly[];
+    currentTariffBreakdown: TariffBreakdown;
+    exhibits: ExhibitMap;
+  }) => void;
+  setTariffConfig: (config: TariffConfig) => void;
+  applyUploadedBills: (bills: BillRecord[], fileName: string) => void;
+  resetToHotelDemo: () => void;
+  openExhibit: (exhibitId: string) => void;
+  closeExhibit: () => void;
+  saveQuestionnaireAnswers: (answers: QuestionnaireAnswers) => void;
+  setIsInvestigating: (val: boolean) => void;
+  saveInvestigationResult: (result: InvestigationResult) => void;
+  toggleAppliedAction: (actionId: string) => void;
+  startNewInvestigation: () => void;
+}
+
+export const useInvestigationStore = create<InvestigationStoreState>((set, get) => ({
+  hydrated: false,
+  investigationId: "inv-hotel-greenstay-2026-08",
+  dataSourceMode: "hotel_demo",
+  uploadedFileName: null,
+
+  originalHotelDataset: null,
+  activeBills: [],
+  normalizedBills: [],
+  attribution: null,
+  anomalies: [],
+  reconciliation: null,
+  tariffConfig: DEFAULT_DEMO_TARIFF,
+  currentTariffBreakdown: null,
+  exhibits: {},
+
+  activeExhibitId: null,
+  questionnaireAnswers: null,
+  investigationResult: null,
+  isInvestigating: false,
+  appliedActionIds: [],
+
+  hydrateFromServer: (payload) => {
+    if (get().hydrated) return;
+    set({
+      hydrated: true,
+      investigationId: payload.investigationId,
+      dataSourceMode: "hotel_demo",
+      uploadedFileName: null,
+      originalHotelDataset: payload.dataset,
+      activeBills: payload.dataset.bills,
+      normalizedBills: payload.normalizedBills,
+      attribution: payload.attribution,
+      anomalies: payload.anomalies,
+      reconciliation: payload.reconciliation,
+      currentTariffBreakdown: payload.currentTariffBreakdown,
+      exhibits: payload.exhibits,
+    });
+  },
+
+  setTariffConfig: (config) => {
+    const state = get();
+    const latest = state.normalizedBills[state.normalizedBills.length - 1];
+    if (!latest) {
+      set({ tariffConfig: config });
+      return;
+    }
+    // Simulation/tariff adjustments NEVER mutate historical [E#] exhibits.
+    const updatedBreakdown = runClientInvestigationEngine({
+      investigationId: state.investigationId,
+      bills: state.activeBills,
+      tariffConfig: config,
+      hotelContext:
+        state.dataSourceMode === "hotel_demo" && state.originalHotelDataset
+          ? {
+              hourlyConsumption: state.originalHotelDataset.hourlyConsumption,
+              occupancy: state.originalHotelDataset.occupancy,
+              appliances: state.originalHotelDataset.appliances,
+              operatingSchedules: state.originalHotelDataset.operatingSchedules,
+            }
+          : undefined,
+    }).currentTariffBreakdown;
+    set({
+      tariffConfig: config,
+      currentTariffBreakdown: updatedBreakdown,
+    });
+  },
+
+  applyUploadedBills: (bills, fileName) => {
+    const { tariffConfig } = get();
+    const uploadInvestigationId = `inv-upload-${Date.now()}`;
+    const recomputed = runClientInvestigationEngine({
+      investigationId: uploadInvestigationId,
+      bills,
+      tariffConfig,
+    });
+    set({
+      investigationId: uploadInvestigationId,
+      dataSourceMode: "uploaded_csv",
+      uploadedFileName: fileName,
+      activeBills: bills,
+      normalizedBills: recomputed.normalizedBills,
+      attribution: recomputed.attribution,
+      anomalies: recomputed.anomalies,
+      reconciliation: null,
+      currentTariffBreakdown: recomputed.currentTariffBreakdown,
+      exhibits: recomputed.exhibits,
+      activeExhibitId: null,
+      questionnaireAnswers: null,
+      investigationResult: null,
+      isInvestigating: false,
+      appliedActionIds: [],
+    });
+  },
+
+  resetToHotelDemo: () => {
+    const orig = get().originalHotelDataset;
+    if (!orig) return;
+    const hotelInvId = "inv-hotel-greenstay-2026-08";
+    const recomputed = runClientInvestigationEngine({
+      investigationId: hotelInvId,
+      bills: orig.bills,
+      tariffConfig: DEFAULT_DEMO_TARIFF,
+      hotelContext: {
+        hourlyConsumption: orig.hourlyConsumption,
+        occupancy: orig.occupancy,
+        appliances: orig.appliances,
+        operatingSchedules: orig.operatingSchedules,
+      },
+    });
+    set({
+      investigationId: hotelInvId,
+      dataSourceMode: "hotel_demo",
+      uploadedFileName: null,
+      tariffConfig: DEFAULT_DEMO_TARIFF,
+      activeBills: orig.bills,
+      normalizedBills: recomputed.normalizedBills,
+      attribution: recomputed.attribution,
+      anomalies: recomputed.anomalies,
+      reconciliation: recomputed.reconciliation,
+      currentTariffBreakdown: recomputed.currentTariffBreakdown,
+      exhibits: recomputed.exhibits,
+      activeExhibitId: null,
+      questionnaireAnswers: null,
+      investigationResult: null,
+      isInvestigating: false,
+      appliedActionIds: [],
+    });
+  },
+
+  openExhibit: (exhibitId) => set({ activeExhibitId: exhibitId }),
+  closeExhibit: () => set({ activeExhibitId: null }),
+
+  saveQuestionnaireAnswers: (answers) => {
+    const state = get();
+    const exhibitsCopy: ExhibitMap = { ...state.exhibits };
+    const stableKey = `user_input:questionnaire:${state.investigationId}`;
+    const existingUserEntry = Object.values(exhibitsCopy).find(
+      (e) => e.stableKey === stableKey
+    );
+    const id = existingUserEntry?.id ?? `E${Object.keys(exhibitsCopy).length + 1}`;
+    const valueLabel =
+      answers.didAnythingChange === "skipped"
+        ? "Skipped by user"
+        : answers.didAnythingChange.replace(/_/g, " ");
+
+    exhibitsCopy[id] = Object.freeze({
+      id,
+      investigationId: state.investigationId,
+      stableKey,
+      title: "Contextual Questionnaire Response (User Reported)",
+      sourceType: "user_input",
+      value: valueLabel,
+      syntheticData: false,
+      rawReference: {
+        disclaimer: "Self-reported context from user — NOT verified meter evidence.",
+        ...answers,
+      },
+    });
+
+    set({
+      questionnaireAnswers: {
+        ...answers,
+        submittedAt: new Date().toISOString(),
+      },
+      exhibits: exhibitsCopy,
+    });
+  },
+
+  setIsInvestigating: (val) => set({ isInvestigating: val }),
+
+  saveInvestigationResult: (result) =>
+    set({
+      investigationResult: result,
+      isInvestigating: false,
+    }),
+
+  toggleAppliedAction: (actionId) => {
+    const current = get().appliedActionIds;
+    if (current.includes(actionId)) {
+      set({ appliedActionIds: current.filter((id) => id !== actionId) });
+    } else {
+      // Never duplicate an already applied recommendation
+      set({ appliedActionIds: [...current, actionId] });
+    }
+  },
+
+  startNewInvestigation: () =>
+    set({
+      questionnaireAnswers: null,
+      investigationResult: null,
+      isInvestigating: false,
+      appliedActionIds: [],
+    }),
+}));
