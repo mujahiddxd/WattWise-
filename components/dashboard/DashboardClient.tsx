@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -18,6 +18,7 @@ import { DashboardCharts } from "./DashboardCharts";
 import { TariffBreakdownPanel } from "./TariffBreakdownPanel";
 import { CsvUploadModal } from "./CsvUploadModal";
 import { QuickBillAnswer } from "./QuickBillAnswer";
+import { SixMonthBillStackLoader } from "./SixMonthBillStackLoader";
 import { useInvestigationStore } from "@/store/investigationStore";
 import { useSimulationStore } from "@/store/simulationStore";
 import { formatInr } from "@/lib/calculations/format";
@@ -30,7 +31,9 @@ interface DashboardClientProps {
 export function DashboardClient({ initialData }: DashboardClientProps) {
   const searchParams = useSearchParams();
   const [uploadOpen, setUploadOpen] = useState(false);
-  const [sampleStep, setSampleStep] = useState<"closed" | "csv" | "passbook">("closed");
+  const [sampleStep, setSampleStep] = useState<
+    "closed" | "loading" | "csv" | "passbook"
+  >("closed");
 
   const hydrateFromServer = useInvestigationStore((s) => s.hydrateFromServer);
   const hydrated = useInvestigationStore((s) => s.hydrated);
@@ -56,9 +59,14 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
     }
     if (searchParams.get("sample") === "1" && !appliedSampleRef.current) {
       appliedSampleRef.current = true;
-      setSampleStep("csv");
+      setSampleStep("loading");
     }
   }, [searchParams]);
+
+  const handleLoadingComplete = useCallback(() => {
+    resetToHotelDemo();
+    setSampleStep("passbook");
+  }, [resetToHotelDemo]);
 
   // Fall back to server props on initial SSR/hydration frame to avoid empty flash
   const bills = hydrated ? normalizedBills : initialData.normalizedBills;
@@ -71,6 +79,15 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
 
   const currentBill = bills[bills.length - 1];
   const previousBill = bills.length >= 2 ? bills[bills.length - 2] : undefined;
+
+  if (sampleStep === "loading") {
+    return (
+      <div className="min-h-screen bg-[#F4F1EA] text-ink-primary">
+        <TopNav />
+        <SixMonthBillStackLoader onComplete={handleLoadingComplete} />
+      </div>
+    );
+  }
 
   if (sampleStep !== "closed") {
     return (
