@@ -88,8 +88,18 @@ export function detectAnomalies(input: AnomalyDetectionInput): DetectedAnomaly[]
       billLabel: targetBill.billLabel,
       formula: `${targetBill.billingDays} > 32 days rule (+${daysDelta} days vs ${previousBill.billingDays}d baseline, +${pctChange}%)`,
       syntheticData: targetBill.syntheticData,
+      ...(targetBill.ingestionSource
+        ? { ingestionSource: targetBill.ingestionSource }
+        : {}),
       rawReference: {
         rule: "billingDays > 32",
+        sourceFile: targetBill.sourceFile,
+        ...(targetBill.sourceRowNumber !== undefined
+          ? { sourceRowNumber: targetBill.sourceRowNumber }
+          : {}),
+        ...(targetBill.ingestionSource
+          ? { ingestionSource: targetBill.ingestionSource }
+          : {}),
         billLabel: targetBill.billLabel,
         startDate: targetBill.startDate,
         endDate: targetBill.endDate,
@@ -141,7 +151,17 @@ export function detectAnomalies(input: AnomalyDetectionInput): DetectedAnomaly[]
       billLabel: targetBill.billLabel,
       formula: `(${roundTo(targetDailyExact, 2)} - ${roundTo(prevDailyExact, 2)}) / ${roundTo(prevDailyExact, 2)} × 100 = +${dailyPctChange}%`,
       syntheticData: targetBill.syntheticData,
+      ...(targetBill.ingestionSource
+        ? { ingestionSource: targetBill.ingestionSource }
+        : {}),
       rawReference: {
+        sourceFile: targetBill.sourceFile,
+        ...(targetBill.sourceRowNumber !== undefined
+          ? { sourceRowNumber: targetBill.sourceRowNumber }
+          : {}),
+        ...(targetBill.ingestionSource
+          ? { ingestionSource: targetBill.ingestionSource }
+          : {}),
         previousBillLabel: previousBill.billLabel,
         previousDailyKwh: roundTo(prevDailyExact, 2),
         currentBillLabel: targetBill.billLabel,
@@ -244,7 +264,7 @@ export function detectAnomalies(input: AnomalyDetectionInput): DetectedAnomaly[]
         isSubFinding: true,
         parentAttribution: "usage_increase",
         investigationNote:
-          "Sub-finding explaining higher daily usage (never summed on top of ₹12,000 total delta). Recommend physical inspection of overnight corridor lights, fans, and unattended cooling.",
+          "Sub-finding explaining higher daily usage (never summed on top of the total bill delta). Recommend physical inspection of overnight corridor lights, fans, and unattended cooling.",
         confidenceLabel: "confirmed_from_data",
       });
     }
@@ -329,7 +349,7 @@ export function detectAnomalies(input: AnomalyDetectionInput): DetectedAnomaly[]
         isSubFinding: true,
         parentAttribution: "usage_increase",
         investigationNote:
-          "Sub-finding explaining higher daily usage (never summed on top of ₹12,000 total delta). Supported by modelled synthetic records; physical inspection recommended.",
+          "Sub-finding explaining higher daily usage (never summed on top of the total bill delta). Supported by modelled synthetic records; physical inspection recommended.",
         confidenceLabel: "supported_by_synthetic_records",
       });
     }

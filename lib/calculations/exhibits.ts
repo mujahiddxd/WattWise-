@@ -1,4 +1,9 @@
-import type { Exhibit, ExhibitMap, ExhibitSourceType } from "@/types";
+import type {
+  BillIngestionSource,
+  Exhibit,
+  ExhibitMap,
+  ExhibitSourceType,
+} from "@/types";
 
 export interface RegisterExhibitInput {
   /** Deterministic key for this evidence item inside its investigationId scope. */
@@ -11,6 +16,7 @@ export interface RegisterExhibitInput {
   rawReference: Record<string, unknown>;
   billLabel?: string;
   syntheticData?: boolean;
+  ingestionSource?: BillIngestionSource;
 }
 
 function slugifyKey(raw: string): string {
@@ -59,6 +65,9 @@ export class ExhibitRegistry {
       rawReference: input.rawReference,
       ...(input.billLabel !== undefined ? { billLabel: input.billLabel } : {}),
       syntheticData: input.syntheticData ?? true,
+      ...(input.ingestionSource !== undefined
+        ? { ingestionSource: input.ingestionSource }
+        : {}),
     };
 
     this.keyToId.set(stableKey, id);
@@ -87,7 +96,10 @@ export class ExhibitRegistry {
   toMap(): ExhibitMap {
     const copy: ExhibitMap = {};
     for (const [k, v] of Object.entries(this.store)) {
-      copy[k] = Object.freeze({ ...v }) as Exhibit;
+      copy[k] = Object.freeze({
+        ...v,
+        rawReference: Object.freeze({ ...v.rawReference }),
+      }) as Exhibit;
     }
     return copy;
   }

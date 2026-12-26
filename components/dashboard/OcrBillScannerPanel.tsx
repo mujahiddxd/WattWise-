@@ -267,7 +267,8 @@ export function OcrBillScannerPanel({
           draft.electricity_duty === "" ? undefined : draft.electricity_duty,
       },
       selectedFile?.name || "manual-bill-entry",
-      activeBills.map((b) => b.id)
+      activeBills.map((b) => b.id),
+      reviewMode === "ocr" ? "ocr_verified" : "manual_entry"
     );
 
     if (!built.ok) {

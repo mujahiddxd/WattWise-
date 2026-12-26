@@ -95,12 +95,33 @@ export function EvidenceDrawer() {
               {String(exhibit.value)}
               {exhibit.unit ? <span className="ml-1.5 text-sm font-medium text-[#404040]">{exhibit.unit}</span> : null}
             </p>
-            <div className="mt-2">
+            <div className="mt-2 flex flex-wrap items-center gap-2">
               {exhibit.syntheticData ? (
                 <span className="synthetic-stamp">SYNTHETIC DEMO DATA</span>
+              ) : exhibit.sourceType === "bee_guideline" ? (
+                <span className="inline-flex border-2 border-[#0A0A0A] bg-[#A855F7] px-2 py-0.5 font-mono text-[11px] font-bold text-white">
+                  PUBLIC REFERENCE
+                </span>
+              ) : exhibit.ingestionSource === "ocr_verified" ||
+                exhibit.rawReference?.ingestionSource === "ocr_verified" ? (
+                <span className="inline-flex border-2 border-[#0A0A0A] bg-[#FACC15] px-2 py-0.5 font-mono text-[11px] font-bold text-[#0A0A0A]">
+                  OCR VERIFIED BY USER
+                </span>
+              ) : exhibit.sourceType === "user_input" ? (
+                <span className="inline-flex border-2 border-[#0A0A0A] bg-[#FACC15] px-2 py-0.5 font-mono text-[11px] font-bold text-[#0A0A0A]">
+                  USER REPORTED
+                </span>
               ) : (
                 <span className="inline-flex border-2 border-[#0A0A0A] bg-[#22C55E] px-2 py-0.5 font-mono text-[11px] font-bold text-[#0A0A0A]">
-                  {exhibit.sourceType === "bee_guideline" ? "PUBLIC REFERENCE" : "USER UPLOADED"}
+                  USER UPLOADED
+                </span>
+              )}
+              {typeof exhibit.rawReference?.sourceFile === "string" && (
+                <span className="border border-[#0A0A0A] bg-[#F4F1EA] px-2 py-0.5 font-mono text-[10px] font-bold text-[#0A0A0A]">
+                  {exhibit.rawReference.sourceFile}
+                  {typeof exhibit.rawReference?.sourceRowNumber === "number"
+                    ? ` · Row ${exhibit.rawReference.sourceRowNumber}`
+                    : ""}
                 </span>
               )}
             </div>

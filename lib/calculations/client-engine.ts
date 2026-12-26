@@ -70,6 +70,9 @@ export function runClientInvestigationEngine(params: {
   };
 }): EngineAnalysisResult {
   const { bills, hotelContext, tariffConfig = DEFAULT_DEMO_TARIFF } = params;
+  if (bills.length === 0) {
+    throw new Error("Cannot run investigation engine with 0 billing records.");
+  }
   const investigationId = params.investigationId ?? "inv-hotel-greenstay-2026-08";
   const registry = new ExhibitRegistry(investigationId);
 
@@ -85,9 +88,15 @@ export function runClientInvestigationEngine(params: {
       billLabel: b.billLabel,
       formula: `${b.totalKwh} kWh / ${b.billingDays} days = ${b.dailyKwh} kWh/day`,
       syntheticData: b.syntheticData,
+      ...(b.ingestionSource ? { ingestionSource: b.ingestionSource } : {}),
       rawReference: {
         billId: b.id,
         sourceFile: b.sourceFile,
+        ...(b.sourceRowNumber !== undefined
+          ? { sourceRowNumber: b.sourceRowNumber }
+          : {}),
+        ...(b.ingestionSource ? { ingestionSource: b.ingestionSource } : {}),
+        tariffCategory: b.tariffCategory,
         startDate: b.startDate,
         endDate: b.endDate,
         billingDays: b.billingDays,

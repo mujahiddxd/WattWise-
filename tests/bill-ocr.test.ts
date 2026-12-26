@@ -174,6 +174,7 @@ describe("ocrDraftToBillingRecord", () => {
       tariffCategory: "Commercial LT",
       syntheticData: false,
       sourceFile: "sept-bill.pdf",
+      ingestionSource: "ocr_verified",
     });
   });
 

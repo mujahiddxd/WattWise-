@@ -231,6 +231,8 @@ export function parseAndValidateBillsCsv(
       tariffCategory: v.tariff_category ?? "Uploaded CSV",
       syntheticData: false,
       sourceFile: fileName,
+      sourceRowNumber: rowNumber,
+      ingestionSource: "csv_upload",
     });
   });
 

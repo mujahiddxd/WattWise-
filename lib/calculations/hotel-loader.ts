@@ -76,6 +76,7 @@ export function loadHotelDataset(
       tariffCategory: v.tariff_category,
       syntheticData: v.synthetic_data === "true",
       sourceFile: "data/hotel/bills.csv",
+      ingestionSource: "hotel_demo",
     };
   });
 

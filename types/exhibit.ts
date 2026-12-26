@@ -1,3 +1,5 @@
+import type { BillIngestionSource } from "./billing";
+
 export type ExhibitSourceType =
   | "csv_row"
   | "calculation"
@@ -19,6 +21,7 @@ export interface Exhibit {
   rawReference: Record<string, unknown>;
   billLabel?: string;
   syntheticData: boolean;
+  ingestionSource?: BillIngestionSource;
 }
 
 export type ExhibitMap = Record<string, Exhibit>;

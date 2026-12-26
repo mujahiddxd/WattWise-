@@ -48,6 +48,9 @@ export function calculateAttribution(
   const dailyKwhPctChange =
     calculatePercentageChange(prevDailyKwhExact, currDailyKwhExact) ?? 0;
 
+  const isSyntheticCalc =
+    previousBill.syntheticData && currentBill.syntheticData;
+
   const prevExhibit = registry.register({
     stableKey: `bill:${previousBill.id}`,
     title: `${previousBill.billLabel} Bill (Baseline)`,
@@ -56,8 +59,19 @@ export function calculateAttribution(
     unit: "INR",
     billLabel: previousBill.billLabel,
     syntheticData: previousBill.syntheticData,
+    ...(previousBill.ingestionSource
+      ? { ingestionSource: previousBill.ingestionSource }
+      : {}),
     rawReference: {
       billId: previousBill.id,
+      sourceFile: previousBill.sourceFile,
+      ...(previousBill.sourceRowNumber !== undefined
+        ? { sourceRowNumber: previousBill.sourceRowNumber }
+        : {}),
+      ...(previousBill.ingestionSource
+        ? { ingestionSource: previousBill.ingestionSource }
+        : {}),
+      tariffCategory: previousBill.tariffCategory,
       startDate: previousBill.startDate,
       endDate: previousBill.endDate,
       billingDays: previousBill.billingDays,
@@ -75,8 +89,19 @@ export function calculateAttribution(
     unit: "INR",
     billLabel: currentBill.billLabel,
     syntheticData: currentBill.syntheticData,
+    ...(currentBill.ingestionSource
+      ? { ingestionSource: currentBill.ingestionSource }
+      : {}),
     rawReference: {
       billId: currentBill.id,
+      sourceFile: currentBill.sourceFile,
+      ...(currentBill.sourceRowNumber !== undefined
+        ? { sourceRowNumber: currentBill.sourceRowNumber }
+        : {}),
+      ...(currentBill.ingestionSource
+        ? { ingestionSource: currentBill.ingestionSource }
+        : {}),
+      tariffCategory: currentBill.tariffCategory,
       startDate: currentBill.startDate,
       endDate: currentBill.endDate,
       billingDays: currentBill.billingDays,
@@ -94,8 +119,15 @@ export function calculateAttribution(
     unit: "INR",
     billLabel: currentBill.billLabel,
     formula: `(${currentBill.billingDays} - ${previousBill.billingDays}) days × ${roundTo(prevDailyKwhExact, 2)} kWh/day × ₹${roundTo(prevRateExact, 2)}/kWh = ₹${roundTo(billingPeriodImpactInr, 2)}`,
-    syntheticData: currentBill.syntheticData,
+    syntheticData: isSyntheticCalc,
+    ...(currentBill.ingestionSource
+      ? { ingestionSource: currentBill.ingestionSource }
+      : {}),
     rawReference: {
+      sourceFile: currentBill.sourceFile,
+      ...(currentBill.sourceRowNumber !== undefined
+        ? { sourceRowNumber: currentBill.sourceRowNumber }
+        : {}),
       previousBillingDays: previousBill.billingDays,
       currentBillingDays: currentBill.billingDays,
       extraBillingDays,
@@ -113,8 +145,15 @@ export function calculateAttribution(
     unit: "INR",
     billLabel: currentBill.billLabel,
     formula: `(${currentBill.totalKwh} - ${roundTo(expectedKwhAtCurrentDays, 2)}) kWh × ₹${roundTo(prevRateExact, 2)}/kWh = ₹${roundTo(usageIncreaseImpactInr, 2)}`,
-    syntheticData: currentBill.syntheticData,
+    syntheticData: isSyntheticCalc,
+    ...(currentBill.ingestionSource
+      ? { ingestionSource: currentBill.ingestionSource }
+      : {}),
     rawReference: {
+      sourceFile: currentBill.sourceFile,
+      ...(currentBill.sourceRowNumber !== undefined
+        ? { sourceRowNumber: currentBill.sourceRowNumber }
+        : {}),
       currentTotalKwh: currentBill.totalKwh,
       expectedKwhAtCurrentDays: roundTo(expectedKwhAtCurrentDays, 2),
       usageIncreaseImpactKwh: roundTo(usageIncreaseImpactKwh, 2),
@@ -133,8 +172,15 @@ export function calculateAttribution(
     unit: "INR",
     billLabel: currentBill.billLabel,
     formula: `(₹${roundTo(currRateExact, 4)} - ₹${roundTo(prevRateExact, 4)})/kWh × ${currentBill.totalKwh} kWh = ₹${roundTo(tariffVarianceImpactInr, 2)}`,
-    syntheticData: currentBill.syntheticData,
+    syntheticData: isSyntheticCalc,
+    ...(currentBill.ingestionSource
+      ? { ingestionSource: currentBill.ingestionSource }
+      : {}),
     rawReference: {
+      sourceFile: currentBill.sourceFile,
+      ...(currentBill.sourceRowNumber !== undefined
+        ? { sourceRowNumber: currentBill.sourceRowNumber }
+        : {}),
       previousEffectiveRate: roundTo(prevRateExact, 4),
       currentEffectiveRate: roundTo(currRateExact, 4),
       currentTotalKwh: currentBill.totalKwh,
@@ -149,8 +195,15 @@ export function calculateAttribution(
     unit: "INR",
     billLabel: currentBill.billLabel,
     formula: `₹${roundTo(billingPeriodImpactInr, 2)} + ₹${roundTo(usageIncreaseImpactInr, 2)} + ₹${roundTo(tariffVarianceImpactInr, 2)} = ₹${roundTo(reconciledSumInr, 2)}`,
-    syntheticData: currentBill.syntheticData,
+    syntheticData: isSyntheticCalc,
+    ...(currentBill.ingestionSource
+      ? { ingestionSource: currentBill.ingestionSource }
+      : {}),
     rawReference: {
+      sourceFile: currentBill.sourceFile,
+      ...(currentBill.sourceRowNumber !== undefined
+        ? { sourceRowNumber: currentBill.sourceRowNumber }
+        : {}),
       previousBillInr: previousBill.totalBillInr,
       currentBillInr: currentBill.totalBillInr,
       totalBillPctChange,

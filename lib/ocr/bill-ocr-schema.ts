@@ -268,7 +268,8 @@ export interface BuildBillingRecordError {
 export function ocrDraftToBillingRecord(
   draftInput: unknown,
   sourceFile: string,
-  existingIds: string[] = []
+  existingIds: string[] = [],
+  ingestionSource: "ocr_verified" | "manual_entry" = "ocr_verified"
 ): BuildBillingRecordResult | BuildBillingRecordError {
   const parsed = OcrBillDraftSchema.safeParse(draftInput);
   if (!parsed.success) {
@@ -337,6 +338,7 @@ export function ocrDraftToBillingRecord(
       tariffCategory: v.tariff_category,
       syntheticData: false,
       sourceFile: sourceFile || "ocr-upload",
+      ingestionSource,
     },
   };
 }

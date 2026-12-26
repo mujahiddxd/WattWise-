@@ -1,3 +1,9 @@
+export type BillIngestionSource =
+  | "hotel_demo"
+  | "csv_upload"
+  | "ocr_verified"
+  | "manual_entry";
+
 export interface BillRecord {
   id: string;
   billLabel: string;
@@ -10,6 +16,8 @@ export interface BillRecord {
   tariffCategory: string;
   syntheticData: boolean;
   sourceFile: string;
+  sourceRowNumber?: number;
+  ingestionSource?: BillIngestionSource;
 }
 
 /** Canonical billing record type shared by demo datasets and uploaded CSVs. */
