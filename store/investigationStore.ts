@@ -18,6 +18,7 @@ import {
   runClientInvestigationEngine,
   type SerializableHotelDataset,
 } from "@/lib/calculations/client-engine";
+import { validateBillingPeriods } from "@/lib/calculations/normalization";
 
 export type DataSourceMode = "hotel_demo" | "uploaded_csv";
 
@@ -62,6 +63,10 @@ interface InvestigationStoreState {
   }) => void;
   setTariffConfig: (config: TariffConfig) => void;
   applyUploadedBills: (bills: BillRecord[], fileName: string) => void;
+  appendBillPeriod: (
+    bill: BillRecord,
+    sourceLabel?: string
+  ) => { ok: true } | { ok: false; error: string };
   resetToHotelDemo: () => void;
   openExhibit: (exhibitId: string) => void;
   closeExhibit: () => void;
@@ -165,6 +170,60 @@ export const useInvestigationStore = create<InvestigationStoreState>((set, get) 
       isInvestigating: false,
       appliedActionIds: [],
     });
+  },
+
+  appendBillPeriod: (bill, sourceLabel) => {
+    const { activeBills, tariffConfig, uploadedFileName } = get();
+    const duplicateLabel = activeBills.find(
+      (b) => b.billLabel.trim().toLowerCase() === bill.billLabel.trim().toLowerCase()
+    );
+    if (duplicateLabel) {
+      return {
+        ok: false,
+        error: `A billing period named "${bill.billLabel}" already exists. Edit the label before confirming.`,
+      };
+    }
+
+    const combined = [...activeBills, bill].sort((a, b) =>
+      a.startDate.localeCompare(b.startDate)
+    );
+    const check = validateBillingPeriods(combined);
+    if (!check.valid) {
+      const reason =
+        check.overlappingPeriods[0] ||
+        check.invalidDateRanges[0] ||
+        "Billing period conflicts with existing records.";
+      return { ok: false, error: reason };
+    }
+
+    const uploadInvestigationId = `inv-upload-${Date.now()}`;
+    const recomputed = runClientInvestigationEngine({
+      investigationId: uploadInvestigationId,
+      bills: combined,
+      tariffConfig,
+    });
+    const nextFileName =
+      sourceLabel || uploadedFileName || bill.sourceFile || "ocr-bill";
+
+    set({
+      investigationId: uploadInvestigationId,
+      dataSourceMode: "uploaded_csv",
+      uploadedFileName: nextFileName,
+      activeBills: combined,
+      normalizedBills: recomputed.normalizedBills,
+      attribution: recomputed.attribution,
+      anomalies: recomputed.anomalies,
+      reconciliation: null,
+      currentTariffBreakdown: recomputed.currentTariffBreakdown,
+      exhibits: recomputed.exhibits,
+      activeExhibitId: null,
+      questionnaireAnswers: null,
+      investigationResult: null,
+      isInvestigating: false,
+      appliedActionIds: [],
+    });
+
+    return { ok: true };
   },
 
   resetToHotelDemo: () => {

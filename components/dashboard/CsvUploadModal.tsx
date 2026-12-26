@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useRef } from "react";
-import { Upload, Download, AlertTriangle, CheckCircle2, X, RotateCcw } from "lucide-react";
+import { useCallback, useState, useRef } from "react";
+import { Upload, Download, AlertTriangle, CheckCircle2, X, RotateCcw, ScanLine } from "lucide-react";
 import {
   SAMPLE_BILLS_CSV_TEMPLATE,
   parseAndValidateBillsCsv,
@@ -9,6 +9,9 @@ import {
 } from "@/lib/csv/bills-csv";
 import { formatInr } from "@/lib/calculations/format";
 import { useInvestigationStore } from "@/store/investigationStore";
+import { OcrBillScannerPanel } from "@/components/dashboard/OcrBillScannerPanel";
+
+type UploadModalTab = "csv" | "ocr";
 
 interface CsvUploadModalProps {
   open: boolean;
@@ -21,8 +24,29 @@ export function CsvUploadModal({ open, onClose }: CsvUploadModalProps) {
   const dataSourceMode = useInvestigationStore((s) => s.dataSourceMode);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [activeTab, setActiveTab] = useState<UploadModalTab>("csv");
   const [fileName, setFileName] = useState<string>("");
   const [parsed, setParsed] = useState<ParsedBillsCsvResult | null>(null);
+  const [ocrConfirmState, setOcrConfirmState] = useState<{
+    canConfirm: boolean;
+    showConfirm: boolean;
+    confirmHandler: () => void;
+  }>({
+    canConfirm: false,
+    showConfirm: false,
+    confirmHandler: () => {},
+  });
+
+  const handleRegisterOcrConfirm = useCallback(
+    (state: {
+      canConfirm: boolean;
+      showConfirm: boolean;
+      confirmHandler: () => void;
+    }) => {
+      setOcrConfirmState(state);
+    },
+    []
+  );
 
   if (!open) return null;
 
@@ -68,14 +92,20 @@ export function CsvUploadModal({ open, onClose }: CsvUploadModalProps) {
       aria-label="Upload Electricity Bill CSV"
     >
       <div
-        className="card-brutal-hero w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden bg-[#F4F1EA]"
+        className="card-brutal-hero w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden bg-[#F4F1EA]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b-[3px] border-[#0A0A0A] bg-[#FACC15] px-5 py-3.5">
           <div className="flex items-center gap-2">
-            <Upload className="h-5 w-5 text-[#0A0A0A]" />
+            {activeTab === "csv" ? (
+              <Upload className="h-5 w-5 text-[#0A0A0A]" />
+            ) : (
+              <ScanLine className="h-5 w-5 text-[#0A0A0A]" />
+            )}
             <h2 className="font-display text-lg font-bold uppercase tracking-tight text-[#0A0A0A]">
-              Upload Electricity Bill CSV
+              {activeTab === "csv"
+                ? "Upload Electricity Bill CSV"
+                : "Scan Electricity Bill (OCR)"}
             </h2>
           </div>
           <button type="button" onClick={onClose} className="btn-secondary p-1" aria-label="Close modal">
@@ -83,7 +113,44 @@ export function CsvUploadModal({ open, onClose }: CsvUploadModalProps) {
           </button>
         </div>
 
+        <div className="flex border-b-[3px] border-[#0A0A0A] bg-white px-5 pt-2.5 gap-2">
+          <button
+            type="button"
+            onClick={() => setActiveTab("csv")}
+            className={`inline-flex items-center gap-1.5 border-2 border-b-0 border-[#0A0A0A] px-4 py-2 font-display text-xs font-bold uppercase tracking-wide transition-colors ${
+              activeTab === "csv"
+                ? "bg-[#FACC15] text-[#0A0A0A]"
+                : "bg-[#F4F1EA] text-[#404040] hover:bg-white"
+            }`}
+            aria-pressed={activeTab === "csv"}
+          >
+            <Upload className="h-3.5 w-3.5" />
+            Upload CSV
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("ocr")}
+            className={`inline-flex items-center gap-1.5 border-2 border-b-0 border-[#0A0A0A] px-4 py-2 font-display text-xs font-bold uppercase tracking-wide transition-colors ${
+              activeTab === "ocr"
+                ? "bg-[#FACC15] text-[#0A0A0A]"
+                : "bg-[#F4F1EA] text-[#404040] hover:bg-white"
+            }`}
+            aria-pressed={activeTab === "ocr"}
+          >
+            <ScanLine className="h-3.5 w-3.5" />
+            Scan Bill (OCR)
+          </button>
+        </div>
+
         <div className="flex-1 overflow-y-auto p-5 space-y-4">
+          {activeTab === "ocr" ? (
+            <OcrBillScannerPanel
+              onSwitchToCsv={() => setActiveTab("csv")}
+              onAdded={() => onClose()}
+              onRegisterConfirmState={handleRegisterOcrConfirm}
+            />
+          ) : (
+            <>
           <div className="card-brutal p-4 flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="font-display text-sm font-bold uppercase">Required Columns (Aliases Supported)</p>
@@ -187,6 +254,8 @@ export function CsvUploadModal({ open, onClose }: CsvUploadModalProps) {
               </div>
             </div>
           )}
+            </>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t-[3px] border-[#0A0A0A] bg-white px-5 py-3">
@@ -206,14 +275,27 @@ export function CsvUploadModal({ open, onClose }: CsvUploadModalProps) {
             <button type="button" onClick={onClose} className="btn-secondary px-4 py-2 text-xs uppercase">
               Cancel
             </button>
-            <button
-              type="button"
-              onClick={handleConfirm}
-              disabled={!parsed || !parsed.valid}
-              className="btn-volt px-4 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              Confirm Import
-            </button>
+            {activeTab === "csv" ? (
+              <button
+                type="button"
+                onClick={handleConfirm}
+                disabled={!parsed || !parsed.valid}
+                className="btn-volt px-4 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Confirm Import
+              </button>
+            ) : (
+              ocrConfirmState.showConfirm && (
+                <button
+                  type="button"
+                  onClick={() => ocrConfirmState.confirmHandler()}
+                  disabled={!ocrConfirmState.canConfirm}
+                  className="btn-volt px-4 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  Confirm &amp; Add Period
+                </button>
+              )
+            )}
           </div>
         </div>
       </div>
