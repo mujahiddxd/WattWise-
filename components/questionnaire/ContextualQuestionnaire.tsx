@@ -157,10 +157,49 @@ export function ContextualQuestionnaire({
     });
   };
 
+  const syncAcEquipmentCount = (count: number) => {
+    setEquipmentItems((prev) => {
+      const hasAcRow = prev.some((e) =>
+        e.name.toLowerCase().includes("ac") ||
+        e.name.toLowerCase().includes("air conditioner")
+      );
+      if (count <= 0) {
+        return prev.filter(
+          (e) =>
+            !e.name.toLowerCase().includes("ac") &&
+            !e.name.toLowerCase().includes("air conditioner")
+        );
+      }
+      if (hasAcRow) {
+        return prev.map((e) =>
+          e.name.toLowerCase().includes("ac") ||
+          e.name.toLowerCase().includes("air conditioner")
+            ? { ...e, count }
+            : e
+        );
+      }
+      return [
+        {
+          name: "Air Conditioners (AC)",
+          count,
+          previousDailyHours: 4,
+          currentDailyHours: 8,
+        },
+        ...prev,
+      ];
+    });
+  };
+
   const handleAcCountChange = (val: string) => {
     setAcCountInput(val);
     if (val.trim() === "0") {
       setAcSetpointRange("no_ac");
+      syncAcEquipmentCount(0);
+      return;
+    }
+    const n = Number(val);
+    if (val.trim() !== "" && Number.isFinite(n) && n > 0) {
+      syncAcEquipmentCount(Math.min(500, Math.round(n)));
     }
   };
 
@@ -192,10 +231,54 @@ export function ContextualQuestionnaire({
   const handleSubmit = () => {
     const parsedRoomCount =
       roomCountInput.trim() === "" ? undefined : Number(roomCountInput);
-    const parsedAcCount =
-      acCountInput.trim() === "" ? undefined : Number(acCountInput);
     const trimmedSituation = situationDescription.trim();
-    const validEquip = equipmentItems.filter((e) => e.name.trim().length > 0);
+
+    // Detect mentions like "15 ACs", "15 more ACs", "10 ac" from free-text if acCount wasn't typed explicitly
+    const acMatch = trimmedSituation.match(
+      /\b(\d{1,3})\s+(?:more\s+|new\s+|extra\s+)?(?:acs?|air\s*conditioners?)\b/i
+    );
+    const inferredAcFromText = acMatch ? Number(acMatch[1]) : undefined;
+
+    const parsedAcCount =
+      acCountInput.trim() !== ""
+        ? Number(acCountInput)
+        : inferredAcFromText !== undefined && !Number.isNaN(inferredAcFromText)
+          ? inferredAcFromText
+          : undefined;
+
+    let validEquip = equipmentItems.filter((e) => e.name.trim().length > 0);
+    if (parsedAcCount !== undefined && !Number.isNaN(parsedAcCount)) {
+      if (parsedAcCount === 0) {
+        validEquip = validEquip.filter(
+          (e) =>
+            !e.name.toLowerCase().includes("ac") &&
+            !e.name.toLowerCase().includes("air conditioner")
+        );
+      } else {
+        const hasAcRow = validEquip.some(
+          (e) =>
+            e.name.toLowerCase().includes("ac") ||
+            e.name.toLowerCase().includes("air conditioner")
+        );
+        validEquip = hasAcRow
+          ? validEquip.map((e) =>
+              e.name.toLowerCase().includes("ac") ||
+              e.name.toLowerCase().includes("air conditioner")
+                ? { ...e, count: parsedAcCount }
+                : e
+            )
+          : [
+              {
+                name: "Air Conditioners (AC)",
+                count: parsedAcCount,
+                previousDailyHours: 4,
+                currentDailyHours: 8,
+              },
+              ...validEquip,
+            ];
+      }
+    }
+
     const firstEquip = validEquip[0];
 
     const candidate: QuestionnaireAnswers = {
@@ -219,7 +302,7 @@ export function ContextualQuestionnaire({
             currentDailyHours: firstEquip.currentDailyHours,
           }
         : {}),
-      acSetpointRange,
+      acSetpointRange: parsedAcCount === 0 ? "no_ac" : acSetpointRange,
       maintenanceStatus,
     };
     const parsed = QuestionnaireAnswersSchema.parse(candidate);

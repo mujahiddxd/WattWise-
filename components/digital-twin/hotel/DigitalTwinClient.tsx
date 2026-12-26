@@ -1,7 +1,6 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
@@ -30,7 +29,23 @@ import { RoomInspectorPanel } from "./RoomInspectorPanel";
 import { CustomBuildingModal } from "./CustomBuildingModal";
 import { RoomCsvUploadModal } from "./RoomCsvUploadModal";
 import { AddCustomDeviceModal } from "@/components/simulator/AddCustomDeviceModal";
+import { PROPERTY_TYPE_OPTIONS } from "@/lib/ai/questionnaire-schema";
 import type { HotelPageInitialData } from "@/lib/hooks/useActiveInvestigationModel";
+
+const BuildingSimulator3D = dynamic(
+  () =>
+    import("@/components/digital-twin/shared/BuildingSimulator3D").then(
+      (m) => m.BuildingSimulator3D
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-[460px] items-center justify-center bg-[#F4F1EA] font-mono text-xs font-bold uppercase">
+        Loading 3D Building Simulator...
+      </div>
+    ),
+  }
+);
 
 const HotelScene = dynamic(
   () => import("./HotelScene").then((m) => m.HotelScene),
@@ -53,12 +68,15 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
   const [builderOpen, setBuilderOpen] = useState(false);
   const [roomCsvOpen, setRoomCsvOpen] = useState(false);
   const [addDeviceOpen, setAddDeviceOpen] = useState(false);
+  const [simCutPct, setSimCutPct] = useState<number>(0);
+  const [selectedEquipIdx, setSelectedEquipIdx] = useState<number[]>([]);
 
   const hydrateFromServer = useInvestigationStore((s) => s.hydrateFromServer);
   const hydrated = useInvestigationStore((s) => s.hydrated);
   const originalHotelDataset = useInvestigationStore((s) => s.originalHotelDataset);
   const normalizedBills = useInvestigationStore((s) => s.normalizedBills);
   const dataSourceMode = useInvestigationStore((s) => s.dataSourceMode);
+  const questionnaireAnswers = useInvestigationStore((s) => s.questionnaireAnswers);
   const tariffConfig = useInvestigationStore((s) => s.tariffConfig);
   const currentTariffBreakdown = useInvestigationStore((s) => s.currentTariffBreakdown);
 
@@ -187,38 +205,158 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
   );
 
   if (dataSourceMode === "uploaded_csv" && !customBuilding) {
+    const propLabel =
+      PROPERTY_TYPE_OPTIONS.find(
+        (p) => p.value === questionnaireAnswers?.propertyType
+      )?.label ?? "Building";
+    const equipList = questionnaireAnswers?.equipmentItems ?? [];
+    const equipBonusPct = selectedEquipIdx.length * 4;
+    const totalReductionPct = Math.min(35, simCutPct + equipBonusPct);
+    const baselineMonthlyInr = latestBill?.totalBillInr ?? Math.round(actualBilledDailyKwh * 30 * ratePerKwh);
+    const afterMonthlyInr = Math.round(baselineMonthlyInr * (1 - totalReductionPct / 100));
+    const savingsInr = Math.max(0, baselineMonthlyInr - afterMonthlyInr);
+    const approxFloors = questionnaireAnswers?.roomCount
+      ? Math.max(1, Math.min(6, Math.ceil(questionnaireAnswers.roomCount / 8)))
+      : 3;
+
+    const toggleEquip = (idx: number) => {
+      setSelectedEquipIdx((prev) =>
+        prev.includes(idx) ? prev.filter((i) => i !== idx) : [...prev, idx]
+      );
+    };
+
     return (
-      <div className="min-h-screen bg-canvas text-ink-primary">
+      <div className="min-h-screen bg-canvas text-ink-primary pb-24">
         <TopNav />
-        <main className="mx-auto max-w-4xl space-y-6 px-4 py-10 md:px-6">
-          <div className="card-brutal-hero border-t-[6px] border-t-[#3B82F6] bg-white p-6 space-y-4">
-            <span className="inline-block border-2 border-[#0A0A0A] bg-[#FACC15] px-2 py-0.5 font-mono text-[11px] font-bold uppercase">
-              Uploaded Bill CSV · Building-Level Only
-            </span>
-            <h1 className="font-display text-3xl font-bold uppercase tracking-tight">
-              No 3D Building Model Needed
-            </h1>
-            <p className="text-sm leading-relaxed text-[#404040]">
-              You uploaded whole-building electricity bills (for example, a restaurant, office,
-              retail shop, or hostel). WattWise does not assume a 3D hotel or predefined ACs for
-              your data.
-            </p>
-            <div className="flex flex-wrap gap-3 pt-2">
-              <Link href="/dashboard" className="btn-volt px-5 py-2.5 text-xs">
-                Back to Overview
-              </Link>
-              <Link href="/investigation" className="btn-secondary px-5 py-2.5 text-xs uppercase">
-                Go to AI Investigation
-              </Link>
+        <main className="mx-auto max-w-7xl space-y-5 px-4 py-6 md:px-6">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <span className="rounded-full border border-[#0A0A0A] bg-[#FACC15] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase">
+                Path A · What-If 3D Action Simulator (No Room Submeters)
+              </span>
+              <h1 className="mt-1 font-display text-3xl font-bold uppercase tracking-tight">
+                Your {propLabel} — Action Simulator
+              </h1>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setRoomCsvOpen(true)}
+                className="btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs uppercase"
+              >
+                <Upload className="h-3.5 w-3.5" />
+                Upload Smart Room CSV (Path B)
+              </button>
               <button
                 type="button"
                 onClick={() => setBuilderOpen(true)}
-                className="btn-secondary inline-flex items-center gap-1.5 px-4 py-2.5 text-xs uppercase"
+                className="btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs uppercase"
               >
-                <Building2 className="h-4 w-4" />
-                Configure Custom Building (Optional)
+                <Building2 className="h-3.5 w-3.5" />
+                Configure Rooms
               </button>
             </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+            {/* 3D Whole-Building Simulator */}
+            <div className="card-brutal-hero overflow-hidden lg:col-span-8">
+              <BuildingSimulator3D reductionPct={totalReductionPct} floors={approxFloors} />
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-[#0A0A0A] bg-white px-4 py-2.5 font-mono text-xs">
+                <div className="flex items-center gap-3">
+                  <span>
+                    Before: <strong>{formatInr(baselineMonthlyInr)}</strong>
+                  </span>
+                  <span>→</span>
+                  <span className="font-bold text-[#22C55E]">
+                    After: {formatInr(afterMonthlyInr)} (-{totalReductionPct}%)
+                  </span>
+                </div>
+                <span className="font-bold text-[#0A0A0A]">
+                  Est. Saved: {formatInr(savingsInr)}/bill
+                </span>
+              </div>
+            </div>
+
+            {/* Action Toggles (Driven by User's Questionnaire & Whole-Building Cuts) */}
+            <aside className="card-brutal flex flex-col justify-between bg-white p-5 lg:col-span-4 space-y-4">
+              <div className="space-y-4">
+                <div>
+                  <h2 className="font-display text-base font-bold uppercase tracking-tight">
+                    Simulate Actions
+                  </h2>
+                  <p className="mt-0.5 text-xs text-[#404040]">
+                    Toggle cuts below to see the whole-building load shift from Peak (Red) to Saved (Green).
+                  </p>
+                  {questionnaireAnswers?.situationDescription && (
+                    <p className="mt-2 rounded-lg border border-[#0A0A0A]/25 bg-[#F4F1EA] p-2 font-mono text-[10px] text-[#0A0A0A]">
+                      <strong>Your Note:</strong> &ldquo;{questionnaireAnswers.situationDescription}&rdquo;
+                    </p>
+                  )}
+                </div>
+
+                {equipList.length > 0 && (
+                  <div className="space-y-2">
+                    <p className="font-mono text-[10px] font-bold uppercase text-[#404040]">
+                      Your Reported Equipment
+                    </p>
+                    {equipList.map((eq, idx) => {
+                      const active = selectedEquipIdx.includes(idx);
+                      return (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => toggleEquip(idx)}
+                          className={`w-full rounded-xl border-2 border-[#0A0A0A] p-3 text-left text-xs transition-all ${
+                            active
+                              ? "bg-[#F0FDF4] shadow-[3px_3px_0px_#0A0A0A]"
+                              : "bg-[#F4F1EA] hover:bg-white"
+                          }`}
+                        >
+                          <div className="flex items-center justify-between font-bold">
+                            <span>Optimize {eq.name}</span>
+                            <span className="font-mono text-[#22C55E]">~4% est.</span>
+                          </div>
+                          <p className="mt-0.5 font-mono text-[10px] text-[#404040]">
+                            {eq.count ?? 1}x · trim from {eq.currentDailyHours}h back toward{" "}
+                            {eq.previousDailyHours}h/day
+                          </p>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                <div className="space-y-2">
+                  <p className="font-mono text-[10px] font-bold uppercase text-[#404040]">
+                    Whole-Building Daily Reduction
+                  </p>
+                  <div className="grid grid-cols-3 gap-2">
+                    {[0, 10, 20].map((pct) => (
+                      <button
+                        key={pct}
+                        type="button"
+                        onClick={() => setSimCutPct(pct)}
+                        className={`rounded-full border-2 border-[#0A0A0A] py-2 font-mono text-xs font-bold ${
+                          simCutPct === pct
+                            ? "bg-[#FACC15] shadow-[2px_2px_0px_#0A0A0A]"
+                            : "bg-white hover:bg-[#F4F1EA]"
+                        }`}
+                      >
+                        {pct === 0 ? "Baseline" : `-${pct}%`}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="border-t border-[#0A0A0A]/15 pt-3 font-mono text-[11px] text-[#404040]">
+                {questionnaireAnswers?.acCount === 0
+                  ? "0 ACs reported — AC controls hidden."
+                  : "Whole-building simulation only — no room-level guesses."}
+              </div>
+            </aside>
           </div>
         </main>
 
@@ -227,6 +365,13 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
           onClose={() => setBuilderOpen(false)}
           actualBilledDailyKwh={actualBilledDailyKwh}
           targetBillLabel={targetBillLabel}
+          replacementOptions={baseDataset.replacementOptions}
+        />
+        <RoomCsvUploadModal
+          open={roomCsvOpen}
+          onClose={() => setRoomCsvOpen(false)}
+          targetBillLabel={targetBillLabel}
+          actualBilledDailyKwh={actualBilledDailyKwh}
           replacementOptions={baseDataset.replacementOptions}
         />
         <EvidenceDrawer />

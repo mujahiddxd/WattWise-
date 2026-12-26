@@ -33,6 +33,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
   const [sampleStep, setSampleStep] = useState<
     "closed" | "csv" | "loading" | "passbook"
   >("closed");
+  const [demoPath, setDemoPath] = useState<"normal" | "smart">("smart");
 
   const hydrateFromServer = useInvestigationStore((s) => s.hydrateFromServer);
   const hydrated = useInvestigationStore((s) => s.hydrated);
@@ -45,6 +46,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
   const exhibits = useInvestigationStore((s) => s.exhibits);
   const reconciliation = useInvestigationStore((s) => s.reconciliation);
   const resetToHotelDemo = useInvestigationStore((s) => s.resetToHotelDemo);
+  const applyUploadedBills = useInvestigationStore((s) => s.applyUploadedBills);
   const customBuilding = useSimulationStore((s) => s.customBuilding);
   const appliedSampleRef = useRef(false);
 
@@ -182,6 +184,48 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
                   </pre>
                 </div>
 
+                {/* Path A vs Path B Selector */}
+                <div className="space-y-2">
+                  <p className="font-mono text-[11px] font-bold uppercase text-[#404040]">
+                    Choose What Data You Have For This Demo:
+                  </p>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <button
+                      type="button"
+                      onClick={() => setDemoPath("normal")}
+                      className={`rounded-xl border-2 border-[#0A0A0A] p-3 text-left transition-all ${
+                        demoPath === "normal"
+                          ? "bg-[#FACC15] shadow-[3px_3px_0px_#0A0A0A]"
+                          : "bg-white hover:bg-[#F4F1EA]"
+                      }`}
+                    >
+                      <p className="font-display text-xs font-bold uppercase">
+                        Path A · Normal Bill Only
+                      </p>
+                      <p className="mt-1 text-xs text-[#404040]">
+                        Monthly utility bills only → unlocks <strong>3D Action Simulator</strong>.
+                      </p>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setDemoPath("smart")}
+                      className={`rounded-xl border-2 border-[#0A0A0A] p-3 text-left transition-all ${
+                        demoPath === "smart"
+                          ? "bg-[#22C55E] shadow-[3px_3px_0px_#0A0A0A]"
+                          : "bg-white hover:bg-[#F4F1EA]"
+                      }`}
+                    >
+                      <p className="font-display text-xs font-bold uppercase">
+                        Path B · Smart Room Data
+                      </p>
+                      <p className="mt-1 text-xs text-[#404040]">
+                        Bills + 40-room smart logs → unlocks <strong>3D Room Heat Map</strong>.
+                      </p>
+                    </button>
+                  </div>
+                </div>
+
                 <div className="flex items-center justify-between gap-3 pt-1">
                   <Link href="/" className="btn-secondary px-4 py-2.5 text-xs uppercase">
                     ← Cancel
@@ -189,7 +233,14 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
                   <button
                     type="button"
                     onClick={() => {
-                      resetToHotelDemo();
+                      if (demoPath === "normal") {
+                        applyUploadedBills(
+                          initialData.dataset.bills,
+                          "sample-hotel-6m-bills.csv"
+                        );
+                      } else {
+                        resetToHotelDemo();
+                      }
                       setSampleStep("loading");
                     }}
                     className="btn-volt px-5 py-2.5 text-sm"

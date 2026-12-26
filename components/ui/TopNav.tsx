@@ -10,10 +10,13 @@ import {
   Building2,
   Lightbulb,
   FileText,
+  ArrowRight,
 } from "lucide-react";
 import { useInvestigationStore } from "@/store/investigationStore";
 import { useSimulationStore } from "@/store/simulationStore";
 import { LANGUAGE_OPTIONS, UI_COPY } from "@/lib/i18n/translations";
+import { formatInr } from "@/lib/calculations/format";
+import { PROPERTY_TYPE_OPTIONS } from "@/lib/ai/questionnaire-schema";
 
 interface StepItem {
   label: string;
@@ -35,21 +38,50 @@ export function TopNav() {
   const uploadedFileName = useInvestigationStore((s) => s.uploadedFileName);
   const language = useInvestigationStore((s) => s.language);
   const setLanguage = useInvestigationStore((s) => s.setLanguage);
+  const normalizedBills = useInvestigationStore((s) => s.normalizedBills);
+  const attribution = useInvestigationStore((s) => s.attribution);
+  const questionnaireAnswers = useInvestigationStore((s) => s.questionnaireAnswers);
+  const appliedActionIds = useInvestigationStore((s) => s.appliedActionIds);
   const customBuilding = useSimulationStore((s) => s.customBuilding);
   const copy = UI_COPY[language];
 
+  const latestBill = normalizedBills[normalizedBills.length - 1];
+  let stageHandoffInfo: string | null = null;
+  if (pathname.startsWith("/investigation") && attribution) {
+    stageHandoffInfo = `Overview → Investigate: ${attribution.previousBillLabel} (${formatInr(attribution.previousBillInr)}) → ${attribution.currentBillLabel} (${formatInr(attribution.currentBillInr)}) · ${attribution.totalBillDifferenceInr >= 0 ? "+" : ""}${formatInr(attribution.totalBillDifferenceInr)}`;
+  } else if (pathname.startsWith("/digital-twin")) {
+    if (questionnaireAnswers && !questionnaireAnswers.skipped) {
+      const prop =
+        PROPERTY_TYPE_OPTIONS.find((p) => p.value === questionnaireAnswers.propertyType)?.label ??
+        "Building";
+      const acPart =
+        questionnaireAnswers.acCount !== undefined ? ` · ${questionnaireAnswers.acCount} ACs` : "";
+      stageHandoffInfo = `Investigate → 3D: ${prop}${acPart}${
+        questionnaireAnswers.situationDescription ? ` · "${questionnaireAnswers.situationDescription}"` : ""
+      }`;
+    } else if (latestBill) {
+      stageHandoffInfo = `Overview → 3D: ${latestBill.billLabel} (${latestBill.dailyKwh} kWh/day)`;
+    }
+  } else if (pathname.startsWith("/savings") && latestBill) {
+    stageHandoffInfo = `Investigate & 3D → Savings: ${latestBill.billLabel} (${formatInr(latestBill.totalBillInr)}) · ${appliedActionIds.length} action(s) selected`;
+  } else if (pathname.startsWith("/report") && normalizedBills.length > 0) {
+    stageHandoffInfo = `All Stages → Report: ${normalizedBills.length} billing period(s) · ${appliedActionIds.length} action(s) included`;
+  }
+
+  const showDigitalTwin = dataSourceMode === "hotel_demo" || customBuilding !== null;
   const ALL_STEPS_LOCALIZED: StepItem[] = [
     { label: copy.navOverview, href: "/dashboard", icon: LayoutDashboard },
     { label: copy.navInvestigate, href: "/investigation", icon: Search },
-    { label: copy.navTwin, href: "/digital-twin", icon: Building2 },
+    {
+      label: showDigitalTwin ? copy.navTwin : "3D Simulator",
+      href: "/digital-twin",
+      icon: Building2,
+    },
     { label: copy.navSavings, href: "/savings", icon: Lightbulb },
     { label: copy.navReport, href: "/report", icon: FileText },
   ];
 
-  const showDigitalTwin = dataSourceMode === "hotel_demo" || customBuilding !== null;
-  const visibleSteps = ALL_STEPS_LOCALIZED.filter(
-    (s) => s.href !== "/digital-twin" || showDigitalTwin
-  );
+  const visibleSteps = ALL_STEPS_LOCALIZED;
 
   const activeIdx = visibleSteps.findIndex((s) => pathname.startsWith(s.href));
 
@@ -111,6 +143,15 @@ export function TopNav() {
             )}
           </div>
         </div>
+
+        {stageHandoffInfo && (
+          <div className="border-t border-[#0A0A0A]/15 bg-[#F4F1EA] px-4 py-1.5 md:px-6">
+            <div className="mx-auto flex max-w-7xl items-center gap-2 font-mono text-[11px] text-[#404040]">
+              <ArrowRight className="h-3 w-3 shrink-0 text-[#0A0A0A]" />
+              <span className="truncate">{stageHandoffInfo}</span>
+            </div>
+          </div>
+        )}
       </header>
 
       {/* Floating Bottom Navigation Dock */}
