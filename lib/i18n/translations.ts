@@ -39,6 +39,18 @@ export const UI_COPY: Record<
     dailyUseLabel: string;
     rateChangeLabel: string;
     askAiCta: string;
+    navOverview: string;
+    navInvestigate: string;
+    navTwin: string;
+    navSavings: string;
+    navReport: string;
+    invTitle: string;
+    invQuickAnswer: string;
+    invWhatHappened: string;
+    invRealityCheck: string;
+    invWhatToDo: string;
+    invBack: string;
+    invNew: string;
   }
 > = {
   en: {
@@ -67,6 +79,18 @@ export const UI_COPY: Record<
     dailyUseLabel: "Daily Electricity Use",
     rateChangeLabel: "Electricity Rate Change",
     askAiCta: "Describe Building & Ask AI",
+    navOverview: "Overview",
+    navInvestigate: "Investigate",
+    navTwin: "3D Twin",
+    navSavings: "Savings",
+    navReport: "Report",
+    invTitle: "Bill Investigation",
+    invQuickAnswer: "Quick Answer",
+    invWhatHappened: "What Happened",
+    invRealityCheck: "Reality Check",
+    invWhatToDo: "What to Do First",
+    invBack: "Back to Overview",
+    invNew: "Start New Investigation",
   },
   hi: {
     badge: "बिजली बिल जांच सहायक",
@@ -94,6 +118,18 @@ export const UI_COPY: Record<
     dailyUseLabel: "दैनिक बिजली खपत",
     rateChangeLabel: "बिजली दर में बदलाव",
     askAiCta: "भवन बताएं और AI से पूछें",
+    navOverview: "सारांश",
+    navInvestigate: "जांच",
+    navTwin: "3D मॉडल",
+    navSavings: "बचत",
+    navReport: "रिपोर्ट",
+    invTitle: "बिजली बिल जांच",
+    invQuickAnswer: "त्वरित उत्तर",
+    invWhatHappened: "क्या हुआ",
+    invRealityCheck: "मुख्य ध्यान देने योग्य बात",
+    invWhatToDo: "सबसे पहले क्या करें",
+    invBack: "सारांश पर वापस",
+    invNew: "नई जांच शुरू करें",
   },
   mr: {
     badge: "वीज बिल तपासणी सहाय्यक",
@@ -121,6 +157,18 @@ export const UI_COPY: Record<
     dailyUseLabel: "दैनिक वीज वापर",
     rateChangeLabel: "वीज दरातील बदल",
     askAiCta: "इमारत सांगा आणि AI ला विचारा",
+    navOverview: "सारांश",
+    navInvestigate: "तपासणी",
+    navTwin: "3D मॉडेल",
+    navSavings: "बचत",
+    navReport: "अहवाल",
+    invTitle: "वीज बिल तपासणी",
+    invQuickAnswer: "त्वरित उत्तर",
+    invWhatHappened: "काय घडले",
+    invRealityCheck: "महत्त्वाची नोंद",
+    invWhatToDo: "प्रथम काय करावे",
+    invBack: "सारांशाकडे परत",
+    invNew: "नवीन तपासणी सुरू करा",
   },
   ta: {
     badge: "மின் கட்டண ஆய்வு உதவியாளர்",
@@ -148,5 +196,17 @@ export const UI_COPY: Record<
     dailyUseLabel: "தினசரி மின் பயன்பாடு",
     rateChangeLabel: "மின் கட்டண விகித மாற்றம்",
     askAiCta: "கட்டிட விபரம் சொல்லி AI கேட்க",
+    navOverview: "சுருக்கம்",
+    navInvestigate: "ஆய்வு",
+    navTwin: "3D மாதிரி",
+    navSavings: "சேமிப்பு",
+    navReport: "அறிக்கை",
+    invTitle: "மின் கட்டண ஆய்வு",
+    invQuickAnswer: "விரைவு பதில்",
+    invWhatHappened: "என்ன நடந்தது",
+    invRealityCheck: "கவனிக்க வேண்டியது",
+    invWhatToDo: "முதலில் என்ன செய்ய வேண்டும்",
+    invBack: "சுருக்கத்திற்கு திரும்பு",
+    invNew: "புதிய ஆய்வை தொடங்கு",
   },
 };

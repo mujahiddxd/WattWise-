@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { useInvestigationStore } from "@/store/investigationStore";
 import { useSimulationStore } from "@/store/simulationStore";
-import { LANGUAGE_OPTIONS } from "@/lib/i18n/translations";
+import { LANGUAGE_OPTIONS, UI_COPY } from "@/lib/i18n/translations";
 
 interface StepItem {
   label: string;
@@ -36,9 +36,18 @@ export function TopNav() {
   const language = useInvestigationStore((s) => s.language);
   const setLanguage = useInvestigationStore((s) => s.setLanguage);
   const customBuilding = useSimulationStore((s) => s.customBuilding);
+  const copy = UI_COPY[language];
+
+  const ALL_STEPS_LOCALIZED: StepItem[] = [
+    { label: copy.navOverview, href: "/dashboard", icon: LayoutDashboard },
+    { label: copy.navInvestigate, href: "/investigation", icon: Search },
+    { label: copy.navTwin, href: "/digital-twin", icon: Building2 },
+    { label: copy.navSavings, href: "/savings", icon: Lightbulb },
+    { label: copy.navReport, href: "/report", icon: FileText },
+  ];
 
   const showDigitalTwin = dataSourceMode === "hotel_demo" || customBuilding !== null;
-  const visibleSteps = ALL_STEPS.filter(
+  const visibleSteps = ALL_STEPS_LOCALIZED.filter(
     (s) => s.href !== "/digital-twin" || showDigitalTwin
   );
 
