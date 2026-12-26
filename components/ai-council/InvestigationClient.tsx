@@ -19,6 +19,7 @@ import { TopNav } from "@/components/ui/TopNav";
 import { EvidenceDrawer } from "@/components/ui/EvidenceDrawer";
 import { ContextualQuestionnaire } from "@/components/questionnaire/ContextualQuestionnaire";
 import { AiCouncilGrid } from "./AiCouncilGrid";
+import { CouncilWorkflowAnimation } from "./CouncilWorkflowAnimation";
 import { VerdictSection } from "./VerdictSection";
 import { CausalEvidenceGraph } from "./CausalEvidenceGraph";
 import { useInvestigationStore } from "@/store/investigationStore";
@@ -105,26 +106,52 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
     setStatuses({
       forensics: "investigating",
       efficiency: "investigating",
-      skeptic: "investigating",
+      skeptic: "waiting",
       auditor: "waiting",
     });
 
+    const t1 = window.setTimeout(() => {
+      setStatuses({
+        forensics: "completed",
+        efficiency: "completed",
+        skeptic: "investigating",
+        auditor: "waiting",
+      });
+    }, 2200);
+
+    const t2 = window.setTimeout(() => {
+      setStatuses({
+        forensics: "completed",
+        efficiency: "completed",
+        skeptic: "completed",
+        auditor: "investigating",
+      });
+    }, 4600);
+
+    const minDelay = new Promise((resolve) => window.setTimeout(resolve, 7200));
+
     try {
       const updatedExhibits = useInvestigationStore.getState().exhibits;
-      const res = await fetch("/api/investigate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          investigationId,
-          dataSourceMode,
-          normalizedBills: activeBills,
-          attribution: activeAttr,
-          anomalies: activeAnoms,
-          exhibits: updatedExhibits,
-          questionnaireAnswers: answers,
-          availableActions,
+      const [res] = await Promise.all([
+        fetch("/api/investigate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            investigationId,
+            dataSourceMode,
+            normalizedBills: activeBills,
+            attribution: activeAttr,
+            anomalies: activeAnoms,
+            exhibits: updatedExhibits,
+            questionnaireAnswers: answers,
+            availableActions,
+          }),
         }),
-      });
+        minDelay,
+      ]);
+
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
 
       if (!res.ok) {
         throw new Error(`Investigation endpoint returned HTTP ${res.status}`);
@@ -134,6 +161,8 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
       saveInvestigationResult(data);
       setStatuses(COMPLETED_STATUSES);
     } catch (err) {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
       setIsInvestigating(false);
       setStatuses({
         forensics: "failed",
@@ -220,9 +249,9 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
           </div>
         )}
 
-        {/* Live progress while AI Reviewers are running */}
+        {/* Animated 4-AI handoff while reviewers are collaborating */}
         {isInvestigating && !investigationResult && (
-          <AiCouncilGrid agents={undefined} statuses={statuses} />
+          <CouncilWorkflowAnimation statuses={statuses} />
         )}
 
         {/* Quick Answer + Top Actions first, Deep Analysis collapsed below */}

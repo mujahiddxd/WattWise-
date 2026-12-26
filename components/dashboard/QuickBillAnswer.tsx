@@ -9,6 +9,7 @@ import {
   Lightbulb,
   IndianRupee,
   AlertTriangle,
+  AlertCircle,
   Target,
 } from "lucide-react";
 import { formatInr, formatSignedPct } from "@/lib/calculations/format";
@@ -67,16 +68,16 @@ export function QuickBillAnswer({
       </div>
 
       <div className="space-y-6 p-5 md:p-6">
-        {/* 1. Before -> After Visual Strip */}
-        <div className="grid grid-cols-1 items-center gap-4 rounded-none bg-[#F4F1EA] p-4 md:grid-cols-[1fr_auto_1fr]">
-          <div className="space-y-1">
+        {/* 1. Before -> Breakpoint -> After Visual Timeline */}
+        <div className="grid grid-cols-1 items-center gap-4 rounded-2xl border-2 border-[#0A0A0A] bg-[#F4F1EA] p-4 md:grid-cols-[1fr_minmax(180px,1.1fr)_1fr] md:p-5">
+          <div className="rounded-xl border-2 border-[#0A0A0A] bg-white p-3.5 shadow-[3px_3px_0px_#0A0A0A]">
             <p className="font-mono text-[11px] font-bold uppercase text-[#404040]">
               Previous · {previousBill.billLabel}
             </p>
-            <p className="font-display text-3xl font-bold text-[#0A0A0A]">
+            <p className="mt-0.5 font-display text-3xl font-bold text-[#0A0A0A]">
               {formatInr(previousBill.totalBillInr)}
             </p>
-            <p className="flex flex-wrap items-center gap-3 font-mono text-xs text-[#404040]">
+            <p className="mt-1 flex flex-wrap items-center gap-3 font-mono text-xs text-[#404040]">
               <span className="inline-flex items-center gap-1">
                 <Calendar className="h-3.5 w-3.5" />
                 {previousBill.billingDays} days
@@ -88,28 +89,36 @@ export function QuickBillAnswer({
             </p>
           </div>
 
-          <div className="flex items-center justify-center">
-            <span
-              className={`inline-flex items-center gap-1.5 border-2 border-[#0A0A0A] px-3 py-1.5 font-mono text-xs font-bold shadow-[2px_2px_0px_#0A0A0A] ${
+          {/* Visual Arrow + Red Breakpoint Node */}
+          <div className="flex items-center justify-center gap-0 py-1">
+            <div className="hidden h-[3px] flex-1 bg-[#0A0A0A] md:block" />
+            <div
+              className={`inline-flex items-center gap-1.5 rounded-full border-2 border-[#0A0A0A] px-3.5 py-1.5 font-mono text-xs font-bold shadow-[3px_3px_0px_#0A0A0A] ${
                 totalDiff > 0
                   ? "bg-[#FF4D4D] text-[#0A0A0A]"
                   : "bg-[#22C55E] text-[#0A0A0A]"
               }`}
             >
-              {totalDiff >= 0 ? "+" : ""}
-              {formatInr(totalDiff)}
-              <ArrowRight className="h-3.5 w-3.5" />
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              <span>
+                {totalDiff >= 0 ? "+" : ""}
+                {formatInr(totalDiff)}
+              </span>
+            </div>
+            <div className="hidden h-[3px] flex-1 bg-[#0A0A0A] md:block" />
+            <span className="ml-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-[#0A0A0A] bg-[#FACC15] shadow-[2px_2px_0px_#0A0A0A]">
+              <ArrowRight className="h-4 w-4 text-[#0A0A0A]" />
             </span>
           </div>
 
-          <div className="space-y-1 md:text-right">
+          <div className="rounded-xl border-2 border-[#0A0A0A] bg-white p-3.5 shadow-[3px_3px_0px_#0A0A0A] md:text-right">
             <p className="font-mono text-[11px] font-bold uppercase text-[#404040]">
               Current · {currentBill.billLabel}
             </p>
-            <p className="font-display text-3xl font-bold text-[#0A0A0A]">
+            <p className="mt-0.5 font-display text-3xl font-bold text-[#0A0A0A]">
               {formatInr(currentBill.totalBillInr)}
             </p>
-            <p className="flex flex-wrap items-center gap-3 font-mono text-xs text-[#404040] md:justify-end">
+            <p className="mt-1 flex flex-wrap items-center gap-3 font-mono text-xs text-[#404040] md:justify-end">
               <span className="inline-flex items-center gap-1">
                 <Calendar className="h-3.5 w-3.5" />
                 {currentBill.billingDays} days
@@ -130,7 +139,7 @@ export function QuickBillAnswer({
               <span>100% Accounted</span>
             </div>
 
-            <div className="flex h-8 w-full overflow-hidden border-2 border-[#0A0A0A] bg-[#F4F1EA]">
+            <div className="flex h-9 w-full overflow-hidden rounded-full border-2 border-[#0A0A0A] bg-[#F4F1EA] shadow-[2px_2px_0px_#0A0A0A]">
               {daysPct > 0 && (
                 <div
                   style={{ width: `${daysPct}%` }}
@@ -162,10 +171,10 @@ export function QuickBillAnswer({
           </div>
         )}
 
-        {/* 3. Visual Clues Row (soft cards with clear symbols) */}
+        {/* 3. Visual Clues Row (rounded Neubrutalist cards with clear symbols) */}
         <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-          <div className="flex items-start gap-3 border border-[#0A0A0A]/20 bg-[#FFFDF7] p-3.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-[#0A0A0A] bg-[#FACC15]">
+          <div className="flex items-start gap-3 rounded-xl border-2 border-[#0A0A0A] bg-[#FFFDF7] p-3.5 shadow-[3px_3px_0px_#0A0A0A]">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-[#0A0A0A] bg-[#FACC15]">
               <Calendar className="h-4 w-4 text-[#0A0A0A]" />
             </span>
             <div>
@@ -183,8 +192,8 @@ export function QuickBillAnswer({
             </div>
           </div>
 
-          <div className="flex items-start gap-3 border border-[#0A0A0A]/20 bg-[#FEF2F2] p-3.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-[#0A0A0A] bg-[#FF4D4D]">
+          <div className="flex items-start gap-3 rounded-xl border-2 border-[#0A0A0A] bg-[#FEF2F2] p-3.5 shadow-[3px_3px_0px_#0A0A0A]">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-[#0A0A0A] bg-[#FF4D4D]">
               <TrendingUp className="h-4 w-4 text-[#0A0A0A]" />
             </span>
             <div>
@@ -202,8 +211,8 @@ export function QuickBillAnswer({
             </div>
           </div>
 
-          <div className="flex items-start gap-3 border border-[#0A0A0A]/20 bg-[#EFF6FF] p-3.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-[#0A0A0A] bg-[#3B82F6]">
+          <div className="flex items-start gap-3 rounded-xl border-2 border-[#0A0A0A] bg-[#EFF6FF] p-3.5 shadow-[3px_3px_0px_#0A0A0A]">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-[#0A0A0A] bg-[#3B82F6]">
               <IndianRupee className="h-4 w-4 text-white" />
             </span>
             <div>

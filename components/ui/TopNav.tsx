@@ -54,10 +54,10 @@ export function TopNav() {
               <Link
                 key={step.href}
                 href={step.href}
-                className={`inline-flex items-center gap-1.5 border-2 border-[#0A0A0A] px-2.5 py-1 font-display text-[11px] font-bold uppercase tracking-tight transition-all ${
+                className={`inline-flex items-center gap-1.5 rounded-full border-2 border-[#0A0A0A] px-3 py-1 font-display text-[11px] font-bold uppercase tracking-tight transition-all ${
                   isActive
-                    ? "bg-[#FACC15] text-[#0A0A0A] shadow-[2px_2px_0px_#0A0A0A]"
-                    : "bg-white text-[#0A0A0A] hover:bg-[#F4F1EA]"
+                    ? "bg-[#FACC15] text-[#0A0A0A] shadow-[2px_3px_0px_#0A0A0A]"
+                    : "bg-white text-[#0A0A0A] hover:-translate-y-0.5 hover:bg-[#F4F1EA] hover:shadow-[2px_3px_0px_#0A0A0A]"
                 }`}
               >
                 {isCompleted && (

@@ -40,14 +40,14 @@ body {
     background-color: var(--bg-surface);
     border: 2px solid var(--ink-primary);
     box-shadow: 4px 4px 0px var(--ink-primary);
-    border-radius: 0px;
+    border-radius: 14px;
   }
 
   .card-brutal-hero {
     background-color: var(--bg-surface);
     border: 3px solid var(--ink-primary);
     box-shadow: 6px 6px 0px var(--ink-primary);
-    border-radius: 0px;
+    border-radius: 18px;
   }
 
   .btn-volt {
@@ -58,17 +58,17 @@ body {
     letter-spacing: 0.025em;
     border: 2px solid var(--ink-primary);
     box-shadow: 4px 4px 0px var(--ink-primary);
-    border-radius: 0px;
-    transition: all 120ms ease;
+    border-radius: 9999px;
+    transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms ease;
   }
 
   .btn-volt:hover {
-    transform: translate(2px, 2px);
-    box-shadow: 2px 2px 0px var(--ink-primary);
+    transform: translate(-1px, -2px);
+    box-shadow: 5px 6px 0px var(--ink-primary);
   }
 
   .btn-volt:active {
-    transform: translate(4px, 4px);
+    transform: translate(3px, 3px);
     box-shadow: none;
   }
 
@@ -78,14 +78,19 @@ body {
     font-weight: 700;
     border: 2px solid var(--ink-primary);
     box-shadow: 3px 3px 0px var(--ink-primary);
-    border-radius: 0px;
-    transition: all 120ms ease;
+    border-radius: 9999px;
+    transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms ease, background-color 140ms ease;
   }
 
   .btn-secondary:hover {
     background-color: var(--bg-canvas);
-    transform: translate(1px, 1px);
-    box-shadow: 2px 2px 0px var(--ink-primary);
+    transform: translate(-1px, -2px);
+    box-shadow: 4px 5px 0px var(--ink-primary);
+  }
+
+  .btn-secondary:active {
+    transform: translate(2px, 2px);
+    box-shadow: none;
   }
 
   .btn-destructive {
@@ -94,7 +99,7 @@ body {
     font-weight: 700;
     border: 2px solid var(--ink-primary);
     box-shadow: 3px 3px 0px var(--ink-primary);
-    border-radius: 0px;
+    border-radius: 9999px;
   }
 
   .exhibit-badge {
@@ -107,8 +112,8 @@ body {
     background-color: var(--accent-volt);
     color: var(--ink-primary);
     border: 2px solid var(--ink-primary);
-    border-radius: 2px;
-    padding: 0.125rem 0.375rem;
+    border-radius: 9999px;
+    padding: 0.125rem 0.5rem;
     cursor: pointer;
     transition: background-color 120ms ease, color 120ms ease;
   }

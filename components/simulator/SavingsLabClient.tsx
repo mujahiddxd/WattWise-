@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Building2, Info, Plus, RotateCcw, Upload } from "lucide-react";
+import { Building2, Check, Info, Lightbulb, Plus, RotateCcw, Undo2, Upload } from "lucide-react";
 import { TopNav } from "@/components/ui/TopNav";
 import { EvidenceDrawer } from "@/components/ui/EvidenceDrawer";
 import { ApplianceComparator } from "@/components/comparator/ApplianceComparator";
@@ -25,6 +25,7 @@ interface SavingsLabClientProps {
 
 export function SavingsLabClient({ initialData }: SavingsLabClientProps) {
   const [addDeviceOpen, setAddDeviceOpen] = useState(false);
+  const [billCutPct, setBillCutPct] = useState<number>(10);
 
   const resetToHotelDemo = useInvestigationStore((s) => s.resetToHotelDemo);
   const {
@@ -196,52 +197,66 @@ export function SavingsLabClient({ initialData }: SavingsLabClientProps) {
         />
 
         {isBuildingLevelCsvOnly ? (
-          <section className="card-brutal border-t-[6px] border-t-[#3B82F6] bg-white p-5 space-y-4">
+          <section className="card-brutal-hero border-t-[6px] border-t-[#FACC15] bg-white p-6 space-y-5">
             <div className="flex items-start gap-3">
-              <Info className="mt-0.5 h-5 w-5 shrink-0 text-[#0A0A0A]" />
-              <div className="space-y-1">
-                <h2 className="font-display text-base font-bold uppercase tracking-tight">
-                  Want Equipment-Level Simulation Too? (Optional)
+              <Lightbulb className="mt-0.5 h-6 w-6 shrink-0 text-[#A855F7]" />
+              <div className="space-y-1.5">
+                <h2 className="font-display text-lg font-bold uppercase tracking-tight">
+                  Quick Monthly Savings Estimator (Based on Your Uploaded Bills)
                 </h2>
-                <p className="font-mono text-xs leading-relaxed text-[#404040]">
-                  Your uploaded bills ({uploadedFileName ?? "uploaded CSV/OCR"}, latest{" "}
-                  <strong>{targetLabel}</strong>: <strong>{actualBilledDailyKwh} kWh/day</strong> at{" "}
-                  <strong>₹{ratePerKwh}/kWh</strong>) are already reflected in your Draft Savings Plan above.
-                  Add specific appliances or a room CSV below if you want per-device wattage modeling.
+                <p className="text-sm leading-relaxed text-[#404040]">
+                  Your latest bill (<strong>{targetLabel}</strong>) averages{" "}
+                  <strong>{actualBilledDailyKwh} kWh/day</strong> at{" "}
+                  <strong>₹{ratePerKwh}/kWh</strong>. Test how much a realistic daily usage cut
+                  saves you per month, or add specific equipment below:
                 </p>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {[5, 10, 15, 20].map((pct) => {
+                const monthlyKwh = Math.round(actualBilledDailyKwh * 30 * (pct / 100));
+                const monthlyInr = Math.round(monthlyKwh * ratePerKwh);
+                const selected = billCutPct === pct;
+                return (
+                  <button
+                    key={pct}
+                    type="button"
+                    onClick={() => setBillCutPct(pct)}
+                    className={`rounded-xl border-2 border-[#0A0A0A] p-3 text-left transition-all ${
+                      selected
+                        ? "bg-[#FACC15] shadow-[4px_4px_0px_#0A0A0A]"
+                        : "bg-[#F4F1EA] hover:bg-white"
+                    }`}
+                  >
+                    <p className="font-mono text-xs font-bold uppercase">-{pct}% Daily Use</p>
+                    <p className="mt-1 font-display text-xl font-bold text-[#0A0A0A]">
+                      {formatInr(monthlyInr)}/mo
+                    </p>
+                    <p className="font-mono text-[11px] text-[#404040]">
+                      Saves {monthlyKwh.toLocaleString("en-IN")} kWh/mo
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 border-t border-[#0A0A0A]/15 pt-4">
               <button
                 type="button"
                 onClick={() => setAddDeviceOpen(true)}
                 className="btn-volt inline-flex items-center gap-2 px-4 py-2.5 text-xs"
               >
                 <Plus className="h-4 w-4" />
-                Add Custom Device
+                Add Your Equipment (Optional)
               </button>
-              <Link
-                href="/digital-twin?builder=1"
-                className="btn-secondary inline-flex items-center gap-2 px-4 py-2.5 text-xs uppercase"
-              >
-                <Building2 className="h-4 w-4" />
-                Configure Custom Building
-              </Link>
-              <Link
-                href="/digital-twin?roomCsv=1"
-                className="btn-secondary inline-flex items-center gap-2 px-4 py-2.5 text-xs uppercase"
-              >
-                <Upload className="h-4 w-4" />
-                Upload Room Submeter CSV
-              </Link>
               <button
                 type="button"
                 onClick={resetToHotelDemo}
                 className="btn-secondary inline-flex items-center gap-1.5 px-4 py-2.5 text-xs uppercase"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                Reset to Hotel Demo
+                Switch to Hotel Demo
               </button>
             </div>
           </section>
@@ -249,55 +264,116 @@ export function SavingsLabClient({ initialData }: SavingsLabClientProps) {
           activeModel &&
           simResult && (
             <>
-              {activeModel.gapAnalysis && (
-                <div className="flex flex-wrap items-center justify-between gap-2 border-2 border-[#0A0A0A] bg-[#FFF3C4] px-4 py-2.5 font-mono text-xs shadow-[3px_3px_0px_#0A0A0A]">
-                  <div>
-                    <strong>
-                      {activeModel.building.name} ({targetLabel}):
-                    </strong>{" "}
-                    Modelled{" "}
-                    <strong>
-                      {activeModel.gapAnalysis.expectedModelledDailyKwh} kWh/d
-                    </strong>{" "}
-                    vs Billed{" "}
-                    <strong>
-                      {activeModel.gapAnalysis.actualBilledDailyKwh} kWh/d
-                    </strong>{" "}
-                    (
-                    {activeModel.gapAnalysis.unexplainedGapDailyKwh >= 0 ? "+" : ""}
-                    {activeModel.gapAnalysis.unexplainedGapDailyKwh} kWh/d gap)
-                    <p className="mt-0.5 text-[11px] text-[#404040]">
-                      {activeModel.gapAnalysis.summaryNote}
-                    </p>
+              {/* Clean, Realistic Actionable Savings List first */}
+              <section className="card-brutal-hero overflow-hidden bg-white">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-[#0A0A0A] bg-[#22C55E] px-5 py-3">
+                  <div className="flex items-center gap-2">
+                    <Lightbulb className="h-5 w-5 text-[#0A0A0A]" />
+                    <h2 className="font-display text-base font-bold uppercase tracking-tight text-[#0A0A0A]">
+                      Practical Ways to Save Money
+                    </h2>
                   </div>
-                  <Link
-                    href="/digital-twin"
-                    className="btn-secondary px-3 py-1 text-[10px] uppercase"
-                  >
-                    Edit in Digital Twin →
-                  </Link>
+                  <span className="rounded-full border-2 border-[#0A0A0A] bg-white px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase">
+                    Based on Your {targetLabel} Data
+                  </span>
                 </div>
-              )}
 
-              <ApplianceComparator
-                appliances={activeModel.appliances}
-                replacementOptions={dataset.replacementOptions}
-                ratePerKwh={ratePerKwh}
-              />
+                <div className="divide-y-2 divide-[#0A0A0A]/15">
+                  {availableActions.map((action) => {
+                    const isApplied = appliedActionIds.includes(action.id);
+                    return (
+                      <div
+                        key={action.id}
+                        className={`flex flex-col gap-3 p-5 md:flex-row md:items-center md:justify-between ${
+                          isApplied ? "bg-[#F0FDF4]" : "bg-white"
+                        }`}
+                      >
+                        <div className="max-w-2xl space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="rounded-full border border-[#0A0A0A] bg-[#F4F1EA] px-2 py-0.5 font-mono text-[10px] font-bold uppercase">
+                              {action.investmentInr === 0
+                                ? "₹0 Cost"
+                                : `Cost ${formatInr(action.investmentInr)}`}
+                            </span>
+                            <span className="rounded-full border border-[#0A0A0A] bg-[#FACC15] px-2 py-0.5 font-mono text-[10px] font-bold uppercase">
+                              {action.paybackMonths === 0
+                                ? "Instant Payback"
+                                : action.paybackMonths !== null
+                                  ? `${action.paybackMonths} mo payback`
+                                  : "Long-term"}
+                            </span>
+                          </div>
+                          <h3 className="font-display text-base font-bold text-[#0A0A0A]">
+                            {action.title}
+                          </h3>
+                          <p className="text-sm text-[#404040]">{action.explanation}</p>
+                        </div>
 
-              <ConservationSimulator
-                simResult={simResult}
-                appliances={activeModel.appliances}
-                replacementOptions={dataset.replacementOptions}
-                availableActions={availableActions}
-                appliedActionIds={appliedActionIds}
-                onToggleAction={handleToggleAction}
-              />
+                        <div className="flex shrink-0 items-center gap-4">
+                          <div className="text-right">
+                            <p className="font-mono text-[10px] font-bold uppercase text-[#404040]">
+                              Est. Savings
+                            </p>
+                            <p className="font-display text-xl font-bold text-[#22C55E]">
+                              {formatInr(action.projectedMonthlySavingsInr)}/mo
+                            </p>
+                            <p className="font-mono text-[11px] text-[#404040]">
+                              {action.estimatedMonthlyKwhReduction} kWh/mo
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleToggleAction(action)}
+                            className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs ${
+                              isApplied ? "btn-secondary" : "btn-volt"
+                            }`}
+                          >
+                            {isApplied ? (
+                              <>
+                                <Undo2 className="h-3.5 w-3.5" />
+                                Undo
+                              </>
+                            ) : (
+                              <>
+                                <Check className="h-3.5 w-3.5" />
+                                Apply
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
 
-              <BudgetPlanner
-                availableActions={availableActions}
-                onApplyPlan={handleApplyPlan}
-              />
+              {/* Collapsed Advanced Simulator, Budget & Appliance Upgrade Table */}
+              <details className="card-brutal bg-white">
+                <summary className="cursor-pointer select-none px-5 py-3.5 font-display text-sm font-bold uppercase tracking-tight hover:bg-[#F4F1EA]">
+                  Advanced What-If Sliders, Budget Tiers &amp; Appliance Upgrade Table
+                </summary>
+                <div className="space-y-6 border-t-2 border-[#0A0A0A] bg-[#F4F1EA]/50 p-5">
+                  <ConservationSimulator
+                    simResult={simResult}
+                    appliances={activeModel.appliances}
+                    replacementOptions={dataset.replacementOptions}
+                    availableActions={availableActions}
+                    appliedActionIds={appliedActionIds}
+                    onToggleAction={handleToggleAction}
+                  />
+
+                  <BudgetPlanner
+                    availableActions={availableActions}
+                    onApplyPlan={handleApplyPlan}
+                  />
+
+                  <ApplianceComparator
+                    appliances={activeModel.appliances}
+                    replacementOptions={dataset.replacementOptions}
+                    ratePerKwh={ratePerKwh}
+                  />
+                </div>
+              </details>
             </>
           )
         )}
