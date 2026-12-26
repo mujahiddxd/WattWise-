@@ -204,8 +204,20 @@ export function buildFallbackAgentFindings(
       questionnaireAnswers.currentDailyHours !== undefined
         ? `; primary load ${questionnaireAnswers.primaryHeavyAppliance} reported ${questionnaireAnswers.previousDailyHours}→${questionnaireAnswers.currentDailyHours} hrs/day`
         : "";
+    const buildingScaleParts: string[] = [];
+    if (questionnaireAnswers.roomCount !== undefined) {
+      buildingScaleParts.push(`${questionnaireAnswers.roomCount} rooms`);
+    }
+    if (questionnaireAnswers.acCount !== undefined) {
+      buildingScaleParts.push(`${questionnaireAnswers.acCount} ACs`);
+    }
+    const buildingScaleText =
+      buildingScaleParts.length > 0 ? ` [${buildingScaleParts.join(", ")}]` : "";
+    const situationText = questionnaireAnswers.situationDescription?.trim()
+      ? `; user note: "${questionnaireAnswers.situationDescription.trim()}"`
+      : "";
     skepticBullets.push({
-      text: `USER REPORTED ≠ METER EVIDENCE (${propLabel}): reported "${changeLabels}"${hoursDetail}, typical AC setpoint ${setpointLabel}, maintenance status "${maintLabel}" — treated strictly as self-reported context, distinct from meter evidence.`,
+      text: `USER REPORTED ≠ METER EVIDENCE (${propLabel}${buildingScaleText}): reported "${changeLabels}"${hoursDetail}, typical AC setpoint ${setpointLabel}, maintenance status "${maintLabel}"${situationText} — treated strictly as self-reported context, distinct from meter evidence.`,
       evidenceIds: firstValid(exhibits, userExId ?? totalId),
       claimType: "user_reported",
     });

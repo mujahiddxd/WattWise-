@@ -90,7 +90,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
           <div>
             <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#404040]">
               {isHotelDemo
-                ? `${dataset.building.name} · ${dataset.building.location.city}, ${dataset.building.location.state}`
+                ? `Sample 6-Month Hotel Bills · ${dataset.building.name}`
                 : uploadedFileName
                   ? `Uploaded Electricity Bills · ${uploadedFileName}`
                   : "Uploaded Electricity Bills"}

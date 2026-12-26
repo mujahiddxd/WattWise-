@@ -103,6 +103,8 @@ export const QuestionnaireAnswersSchema = z
   .object({
     skipped: z.boolean().optional(),
     propertyType: PropertyTypeSchema,
+    roomCount: z.number().int().min(0).max(500).optional(),
+    acCount: z.number().int().min(0).max(500).optional(),
     periodChanges: z
       .array(PeriodChangeOptionSchema)
       .min(1, "Select at least one change option")
@@ -119,6 +121,7 @@ export const QuestionnaireAnswersSchema = z
           ),
         '"Nothing changed" or "Not sure" cannot be combined with other change options'
       ),
+    situationDescription: z.string().trim().max(500).optional(),
     primaryHeavyAppliance: PrimaryHeavyApplianceSchema,
     previousDailyHours: z.number().min(0).max(24).optional(),
     currentDailyHours: z.number().min(0).max(24).optional(),
@@ -148,6 +151,10 @@ export function formatQuestionnaireSummary(answers: QuestionnaireAnswers): strin
   const propLabel =
     PROPERTY_TYPE_OPTIONS.find((o) => o.value === answers.propertyType)?.label ??
     answers.propertyType;
+  const scaleParts: string[] = [];
+  if (answers.roomCount !== undefined) scaleParts.push(`${answers.roomCount} rooms`);
+  if (answers.acCount !== undefined) scaleParts.push(`${answers.acCount} ACs`);
+  const scaleLabel = scaleParts.length > 0 ? ` (${scaleParts.join(", ")})` : "";
   const changesLabel = answers.periodChanges
     .map(
       (c) => PERIOD_CHANGE_OPTIONS.find((o) => o.value === c)?.label ?? c
@@ -156,5 +163,8 @@ export function formatQuestionnaireSummary(answers: QuestionnaireAnswers): strin
   const setpointLabel =
     AC_SETPOINT_OPTIONS.find((o) => o.value === answers.acSetpointRange)?.label ??
     answers.acSetpointRange;
-  return `${propLabel} · ${changesLabel} · AC ${setpointLabel}`;
+  const notes = answers.situationDescription?.trim()
+    ? ` · "${answers.situationDescription.trim()}"`
+    : "";
+  return `${propLabel}${scaleLabel} · ${changesLabel} · AC ${setpointLabel}${notes}`;
 }

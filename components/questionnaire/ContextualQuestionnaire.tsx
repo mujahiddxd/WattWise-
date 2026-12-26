@@ -77,10 +77,19 @@ export function ContextualQuestionnaire({
   const [propertyType, setPropertyType] = useState<PropertyType>(
     initialAnswers?.propertyType ?? (appliances.length > 0 ? "hotel" : "other")
   );
+  const [roomCountInput, setRoomCountInput] = useState<string>(
+    initialAnswers?.roomCount !== undefined ? String(initialAnswers.roomCount) : ""
+  );
+  const [acCountInput, setAcCountInput] = useState<string>(
+    initialAnswers?.acCount !== undefined ? String(initialAnswers.acCount) : ""
+  );
   const [periodChanges, setPeriodChanges] = useState<PeriodChangeOption[]>(
     initialAnswers?.periodChanges && !initialAnswers.skipped
       ? initialAnswers.periodChanges
       : ["not_sure"]
+  );
+  const [situationDescription, setSituationDescription] = useState<string>(
+    initialAnswers?.situationDescription ?? ""
   );
   const [primaryHeavyAppliance, setPrimaryHeavyAppliance] = useState<
     QuestionnaireAnswers["primaryHeavyAppliance"]
@@ -121,11 +130,36 @@ export function ContextualQuestionnaire({
   const showHoursSlider =
     primaryHeavyAppliance !== "none" && !isNothingChanged;
 
+  const handleAcCountChange = (val: string) => {
+    setAcCountInput(val);
+    if (val.trim() === "0") {
+      setAcSetpointRange("no_ac");
+      if (primaryHeavyAppliance === "ac") {
+        setPrimaryHeavyAppliance("none");
+      }
+    }
+  };
+
   const handleSubmit = () => {
+    const parsedRoomCount =
+      roomCountInput.trim() === "" ? undefined : Number(roomCountInput);
+    const parsedAcCount =
+      acCountInput.trim() === "" ? undefined : Number(acCountInput);
+    const trimmedSituation = situationDescription.trim();
+
     const candidate: QuestionnaireAnswers = {
       skipped: false,
       propertyType,
+      ...(parsedRoomCount !== undefined && !Number.isNaN(parsedRoomCount)
+        ? { roomCount: parsedRoomCount }
+        : {}),
+      ...(parsedAcCount !== undefined && !Number.isNaN(parsedAcCount)
+        ? { acCount: parsedAcCount }
+        : {}),
       periodChanges,
+      ...(trimmedSituation.length > 0
+        ? { situationDescription: trimmedSituation }
+        : {}),
       primaryHeavyAppliance,
       ...(showHoursSlider
         ? { previousDailyHours: prevHours, currentDailyHours: currHours }
@@ -150,7 +184,7 @@ export function ContextualQuestionnaire({
         <div className="flex items-center gap-2">
           <UserCheck className="h-5 w-5 text-[#0A0A0A]" />
           <h2 className="font-display text-base font-bold uppercase tracking-tight text-[#0A0A0A]">
-            Contextual Questionnaire (6 Structured Questions)
+            Describe Your Building &amp; Situation
           </h2>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -174,7 +208,7 @@ export function ContextualQuestionnaire({
               : "text-[#404040] hover:bg-white/60"
           }`}
         >
-          1. Property &amp; Period Changes (Q1–Q2)
+          1. Describe Building &amp; Situation
         </button>
         <button
           type="button"
@@ -185,33 +219,73 @@ export function ContextualQuestionnaire({
               : "text-[#404040] hover:bg-white/60"
           }`}
         >
-          2. Equipment &amp; Operations (Q3–Q6)
+          2. Equipment &amp; Operations
         </button>
       </div>
 
       <div className="space-y-6 p-5">
         {step === 1 ? (
           <>
-            {/* Q1: Property Type Dropdown */}
-            <div className="space-y-2">
-              <label
-                htmlFor="q-property-type"
-                className="block font-display text-sm font-bold uppercase tracking-tight"
-              >
-                Q1. Property Type
-              </label>
-              <select
-                id="q-property-type"
-                value={propertyType}
-                onChange={(e) => setPropertyType(e.target.value as PropertyType)}
-                className="w-full max-w-sm border-2 border-[#0A0A0A] bg-white px-3 py-2.5 font-mono text-xs font-bold text-[#0A0A0A] shadow-[3px_3px_0px_#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[#FACC15]"
-              >
-                {PROPERTY_TYPE_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+            {/* Q1: Property Type & Building Scale (Rooms + ACs) */}
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+              <div className="space-y-2">
+                <label
+                  htmlFor="q-property-type"
+                  className="block font-display text-sm font-bold uppercase tracking-tight"
+                >
+                  Q1. Property Type
+                </label>
+                <select
+                  id="q-property-type"
+                  value={propertyType}
+                  onChange={(e) => setPropertyType(e.target.value as PropertyType)}
+                  className="w-full border-2 border-[#0A0A0A] bg-white px-3 py-2.5 font-mono text-xs font-bold text-[#0A0A0A] shadow-[3px_3px_0px_#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[#FACC15]"
+                >
+                  {PROPERTY_TYPE_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="space-y-2">
+                <label
+                  htmlFor="q-room-count"
+                  className="block font-display text-sm font-bold uppercase tracking-tight"
+                >
+                  Rooms / Zones (Optional)
+                </label>
+                <input
+                  id="q-room-count"
+                  type="number"
+                  min={0}
+                  max={500}
+                  placeholder="e.g. 40"
+                  value={roomCountInput}
+                  onChange={(e) => setRoomCountInput(e.target.value)}
+                  className="w-full border-2 border-[#0A0A0A] bg-white px-3 py-2.5 font-mono text-xs font-bold text-[#0A0A0A] shadow-[3px_3px_0px_#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[#FACC15]"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label
+                  htmlFor="q-ac-count"
+                  className="block font-display text-sm font-bold uppercase tracking-tight"
+                >
+                  Number of ACs (0 if none)
+                </label>
+                <input
+                  id="q-ac-count"
+                  type="number"
+                  min={0}
+                  max={500}
+                  placeholder="e.g. 30 or 0"
+                  value={acCountInput}
+                  onChange={(e) => handleAcCountChange(e.target.value)}
+                  className="w-full border-2 border-[#0A0A0A] bg-white px-3 py-2.5 font-mono text-xs font-bold text-[#0A0A0A] shadow-[3px_3px_0px_#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[#FACC15]"
+                />
+              </div>
             </div>
 
             {/* Q2: What changed this billing period? (Multi-select chips) */}
@@ -245,6 +319,30 @@ export function ContextualQuestionnaire({
                   );
                 })}
               </div>
+            </div>
+
+            {/* Describe Your Situation (Free-text user context) */}
+            <div className="space-y-2 border-t-2 border-dashed border-[#0A0A0A]/40 pt-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label
+                  htmlFor="q-situation-description"
+                  className="font-display text-sm font-bold uppercase tracking-tight"
+                >
+                  Describe Your Situation (In Your Own Words · Optional)
+                </label>
+                <span className="font-mono text-[11px] text-[#404040]">
+                  {situationDescription.length}/500 · Treated as user-reported context
+                </span>
+              </div>
+              <textarea
+                id="q-situation-description"
+                rows={3}
+                maxLength={500}
+                value={situationDescription}
+                onChange={(e) => setSituationDescription(e.target.value)}
+                placeholder="e.g. We run a 25-room hotel with 15 ACs (no AC on the 3rd floor). Last month we hosted a 4-day wedding group and kitchen chillers ran overnight..."
+                className="w-full border-2 border-[#0A0A0A] bg-white px-3 py-2.5 font-mono text-xs text-[#0A0A0A] shadow-[3px_3px_0px_#0A0A0A] placeholder:text-[#404040]/60 focus:outline-none focus:ring-2 focus:ring-[#FACC15]"
+              />
             </div>
           </>
         ) : (
