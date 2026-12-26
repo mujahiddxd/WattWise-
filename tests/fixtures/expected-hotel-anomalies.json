@@ -1,0 +1,37 @@
+{
+  "fixtureDescription": "Independent expected seeded anomaly assertions for GreenStay Hotel (March–August 2026). Stored separately from the calculation engine so detection logic is genuinely exercised.",
+  "targetCurrentMonth": "August 2026",
+  "targetPreviousMonth": "July 2026",
+  "expectedAttribution": {
+    "previousBillInr": 30000,
+    "currentBillInr": 42000,
+    "totalBillDifferenceInr": 12000,
+    "billingPeriodImpactInr": 6000,
+    "usageIncreaseImpactInr": 6000,
+    "tariffVarianceImpactInr": 0,
+    "dailyKwhPctChange": 16.67,
+    "totalBillPctChange": 40
+  },
+  "expectedAnomalies": [
+    {
+      "type": "extended_billing_period",
+      "billLabel": "August 2026",
+      "expectedDays": 36,
+      "baselineDays": 30,
+      "expectedImpactInr": 6000
+    },
+    {
+      "type": "overnight_baseload_jump",
+      "billLabel": "August 2026",
+      "overnightHours": "00:00–05:59",
+      "minPctJump": 50
+    },
+    {
+      "type": "unoccupied_ac_operation",
+      "billLabel": "August 2026",
+      "expectedRoomNumbers": ["204", "207", "302", "305"],
+      "expectedDailyWasteKwh": 12.6,
+      "expectedPeriodWasteInr": 4536
+    }
+  ]
+}
