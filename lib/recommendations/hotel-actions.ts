@@ -1,0 +1,198 @@
+import type {
+  ApplianceRecord,
+  ConservationAction,
+  DetectedAnomaly,
+  NormalizedBillRecord,
+  OccupancyRecord,
+  OperatingSchedulesFile,
+  ReplacementOption,
+} from "@/types";
+import { calculateApplianceEnergy } from "@/lib/calculations/appliance-energy";
+import { roundTo } from "@/lib/calculations/normalization";
+import { calculatePayback } from "@/lib/calculations/savings";
+
+/**
+ * Deterministic conservation action generator calculated strictly from the dataset.
+ * Never hardcodes magic rupee savings — every projection derives from actual
+ * appliance wattages, operating schedules, occupancy, and editable tariff rate.
+ */
+export function buildHotelConservationActions(params: {
+  appliances: ApplianceRecord[];
+  operatingSchedules: OperatingSchedulesFile;
+  occupancy: OccupancyRecord[];
+  replacementOptions: ReplacementOption[];
+  normalizedBills: NormalizedBillRecord[];
+  anomalies: DetectedAnomaly[];
+  ratePerKwh?: number;
+  daysPerMonth?: number;
+}): ConservationAction[] {
+  const {
+    appliances,
+    operatingSchedules,
+    occupancy,
+    replacementOptions,
+    normalizedBills,
+    anomalies,
+    ratePerKwh = 10,
+    daysPerMonth = 30,
+  } = params;
+
+  if (normalizedBills.length < 2) return [];
+
+  const prevBill = normalizedBills[normalizedBills.length - 2];
+  const currBill = normalizedBills[normalizedBills.length - 1];
+  const prevMonth = operatingSchedules.months[prevBill.billLabel];
+  const currMonth = operatingSchedules.months[currBill.billLabel];
+  const currOcc = occupancy.find((o) => o.billLabel === currBill.billLabel);
+
+  if (!prevMonth || !currMonth || !currOcc) return [];
+
+  const appMap = new Map(appliances.map((a) => [a.id, a]));
+  const prevSchedMap = new Map(prevMonth.schedules.map((s) => [s.applianceId, s]));
+  const actions: ConservationAction[] = [];
+
+  // -------------------------------------------------------------------------
+  // Action 1: Eliminate unnecessary AC operation in unoccupied rooms
+  // -------------------------------------------------------------------------
+  const unoccAnomaly = anomalies.find((a) => a.type === "unoccupied_ac_operation");
+  const unoccRooms: string[] = [];
+  const unoccAppIds: string[] = [];
+  let unoccDailyKwh = 0;
+
+  for (const sched of currMonth.schedules) {
+    const app = appMap.get(sched.applianceId);
+    if (!app || app.type !== "ac" || !app.roomNumber) continue;
+    const occ = currOcc.roomOccupancy[app.roomNumber];
+    if (occ && occ.occupied === false && sched.dailyOperatingHours > 1) {
+      unoccDailyKwh += calculateApplianceEnergy(
+        app.avgOperatingPowerWatts,
+        sched.dailyOperatingHours,
+        1
+      );
+      unoccRooms.push(app.roomNumber);
+      unoccAppIds.push(app.id);
+    }
+  }
+
+  if (unoccAppIds.length > 0 && unoccDailyKwh > 0) {
+    const monthlyKwh = roundTo(unoccDailyKwh * daysPerMonth, 2);
+    const monthlyInr = roundTo(monthlyKwh * ratePerKwh, 2);
+    actions.push({
+      id: "act-shutdown-unoccupied-acs",
+      title: "Reduce Unnecessary AC Operation in Unoccupied Rooms",
+      category: "schedule_shutdown",
+      affectedApplianceIds: unoccAppIds,
+      affectedRooms: Array.from(new Set(unoccRooms)).sort(),
+      explanation: `Switch off ACs left running (>1 hr/day) in ${unoccRooms.length} unoccupied rooms (${Array.from(new Set(unoccRooms)).sort().join(", ")}). Enforce housekeeping checkout shutdown checklist.`,
+      estimatedDailyKwhReduction: roundTo(unoccDailyKwh, 2),
+      estimatedMonthlyKwhReduction: monthlyKwh,
+      investmentInr: 0,
+      projectedMonthlySavingsInr: monthlyInr,
+      projectedAnnualSavingsInr: roundTo(monthlyInr * 12, 2),
+      paybackMonths: 0,
+      recoversInvestment: true,
+      evidenceIds: unoccAnomaly?.evidenceIds ?? [],
+      assumptionNote: `Projected over ${daysPerMonth} days/month at ₹${ratePerKwh}/kWh using modelled synthetic schedules. Not a measured reduction.`,
+    });
+  }
+
+  // -------------------------------------------------------------------------
+  // Action 2: Optimize extended overnight common-area lighting & fan schedules
+  // -------------------------------------------------------------------------
+  const overnightAnomaly = anomalies.find((a) => a.type === "overnight_baseload_jump");
+  const optAppIds: string[] = [];
+  let excessDailyKwh = 0;
+
+  for (const sched of currMonth.schedules) {
+    const app = appMap.get(sched.applianceId);
+    const prevSched = prevSchedMap.get(sched.applianceId);
+    if (!app || !prevSched) continue;
+    if (app.type !== "led" && app.type !== "fan") continue;
+    const deltaHrs = sched.dailyOperatingHours - prevSched.dailyOperatingHours;
+    if (deltaHrs > 0.05) {
+      excessDailyKwh += calculateApplianceEnergy(app.avgOperatingPowerWatts, deltaHrs, 1);
+      optAppIds.push(app.id);
+    }
+  }
+
+  if (optAppIds.length > 0 && excessDailyKwh > 0) {
+    const monthlyKwh = roundTo(excessDailyKwh * daysPerMonth, 2);
+    const monthlyInr = roundTo(monthlyKwh * ratePerKwh, 2);
+    actions.push({
+      id: "act-optimize-overnight-schedules",
+      title: "Optimize Overnight Lighting & Corridor Fan Schedules",
+      category: "schedule_optimization",
+      affectedApplianceIds: optAppIds,
+      affectedRooms: ["Corridors", "Reception", "Kitchen"],
+      explanation: `Restore ${optAppIds.length} common-area LEDs and ceiling fans from extended August overnight hours back to ${prevBill.billLabel} baseline schedules using timers or SOP checks.`,
+      estimatedDailyKwhReduction: roundTo(excessDailyKwh, 2),
+      estimatedMonthlyKwhReduction: monthlyKwh,
+      investmentInr: 0,
+      projectedMonthlySavingsInr: monthlyInr,
+      projectedAnnualSavingsInr: roundTo(monthlyInr * 12, 2),
+      paybackMonths: 0,
+      recoversInvestment: true,
+      evidenceIds: overnightAnomaly?.evidenceIds ?? [],
+      assumptionNote: `Projected over ${daysPerMonth} days/month at ₹${ratePerKwh}/kWh by reverting excess LED & fan hours to ${prevBill.billLabel}. Not a measured reduction.`,
+    });
+  }
+
+  // -------------------------------------------------------------------------
+  // Action 3: Replace selected legacy 75W ceiling fans with 28W BLDC fans
+  // -------------------------------------------------------------------------
+  const bldcOption = replacementOptions.find((o) => o.id === "opt-fan-bldc-atomberg");
+  if (bldcOption) {
+    // Select first 10 highest-runtime fans (deterministic)
+    const fanEntries = currMonth.schedules
+      .map((s) => ({ sched: s, app: appMap.get(s.applianceId) }))
+      .filter((x): x is { sched: typeof currMonth.schedules[number]; app: ApplianceRecord } =>
+        Boolean(x.app && x.app.type === "fan")
+      )
+      .sort((a, b) => b.sched.dailyOperatingHours - a.sched.dailyOperatingHours)
+      .slice(0, 10);
+
+    if (fanEntries.length > 0) {
+      let fanDailySavingsKwh = 0;
+      for (const { app, sched } of fanEntries) {
+        const currentKwh = calculateApplianceEnergy(
+          app.avgOperatingPowerWatts,
+          sched.dailyOperatingHours,
+          1
+        );
+        const proposedKwh = calculateApplianceEnergy(
+          bldcOption.avgOperatingPowerWatts,
+          sched.dailyOperatingHours,
+          1
+        );
+        fanDailySavingsKwh += Math.max(0, currentKwh - proposedKwh);
+      }
+
+      const monthlyKwh = roundTo(fanDailySavingsKwh * daysPerMonth, 2);
+      const monthlyInr = roundTo(monthlyKwh * ratePerKwh, 2);
+      const investmentInr = bldcOption.estimatedInvestmentInr * fanEntries.length;
+      const payback = calculatePayback(investmentInr, monthlyInr);
+
+      actions.push({
+        id: "act-replace-10-fans-bldc",
+        title: `Replace ${fanEntries.length} Conventional Fans (75W) with BLDC (${bldcOption.avgOperatingPowerWatts}W)`,
+        category: "appliance_replacement",
+        affectedApplianceIds: fanEntries.map((f) => f.app.id),
+        affectedRooms: Array.from(
+          new Set(fanEntries.map((f) => f.app.roomNumber ?? f.app.zoneId))
+        ).sort(),
+        explanation: `Upgrade ${fanEntries.length} conventional 75W ceiling fans to ${bldcOption.brand} ${bldcOption.avgOperatingPowerWatts}W BLDC fans (${bldcOption.energyRating}) based on current operating hours.`,
+        estimatedDailyKwhReduction: roundTo(fanDailySavingsKwh, 2),
+        estimatedMonthlyKwhReduction: monthlyKwh,
+        investmentInr,
+        projectedMonthlySavingsInr: monthlyInr,
+        projectedAnnualSavingsInr: roundTo(monthlyInr * 12, 2),
+        paybackMonths: payback.paybackMonths,
+        recoversInvestment: payback.recoversInvestment,
+        evidenceIds: overnightAnomaly?.evidenceIds ?? [],
+        assumptionNote: `Synthetic power specs (75W vs ${bldcOption.avgOperatingPowerWatts}W) at ₹${ratePerKwh}/kWh over ${daysPerMonth} days/month. Investment assumes ₹${bldcOption.estimatedInvestmentInr.toLocaleString("en-IN")}/unit.`,
+      });
+    }
+  }
+
+  return actions;
+}
