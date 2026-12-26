@@ -13,10 +13,11 @@ import { Sliders, Check, Undo2, RotateCcw } from "lucide-react";
 import { formatInr } from "@/lib/calculations/format";
 import { useSimulationStore } from "@/store/simulationStore";
 import type { WholeBuildingSimResult } from "@/lib/simulation/hotel-savings-lab";
-import type { ConservationAction, ReplacementOption } from "@/types";
+import type { ApplianceRecord, ConservationAction, ReplacementOption } from "@/types";
 
 interface ConservationSimulatorProps {
   simResult: WholeBuildingSimResult;
+  appliances?: ApplianceRecord[];
   replacementOptions: ReplacementOption[];
   availableActions: ConservationAction[];
   appliedActionIds: string[];
@@ -25,6 +26,7 @@ interface ConservationSimulatorProps {
 
 export function ConservationSimulator({
   simResult,
+  appliances = [],
   replacementOptions,
   availableActions,
   appliedActionIds,
@@ -38,6 +40,10 @@ export function ConservationSimulator({
 
   const fanOptions = replacementOptions.filter((o) => o.applianceType === "fan");
   const acOptions = replacementOptions.filter((o) => o.applianceType === "ac");
+  const activeFans = appliances.filter((a) => a.type === "fan");
+  const activeAcs = appliances.filter((a) => a.type === "ac");
+  const sampleFan = activeFans[0];
+  const sampleAc = activeAcs[0];
 
   return (
     <section className="card-brutal overflow-hidden bg-white">
@@ -116,46 +122,54 @@ export function ConservationSimulator({
             </div>
 
             {/* Fan Power Dropdown */}
-            <div className="border-2 border-[#0A0A0A] bg-[#F4F1EA] p-3">
-              <label className="block font-mono text-[11px] font-bold">
-                Fan Power (All 40 Units)
-              </label>
-              <select
-                value={globalControls.fanOptionId ?? ""}
-                onChange={(e) =>
-                  setGlobalControl("fanOptionId", e.target.value || undefined)
-                }
-                className="mt-1.5 w-full border-2 border-[#0A0A0A] bg-white px-2 py-1 font-mono text-xs font-bold"
-              >
-                <option value="">Existing Crompton (75W)</option>
-                {fanOptions.map((opt) => (
-                  <option key={opt.id} value={opt.id}>
-                    {opt.brand} {opt.energyRating} ({opt.avgOperatingPowerWatts}W)
+            {activeFans.length > 0 && (
+              <div className="border-2 border-[#0A0A0A] bg-[#F4F1EA] p-3">
+                <label className="block font-mono text-[11px] font-bold">
+                  Fan Power ({activeFans.length} Units)
+                </label>
+                <select
+                  value={globalControls.fanOptionId ?? ""}
+                  onChange={(e) =>
+                    setGlobalControl("fanOptionId", e.target.value || undefined)
+                  }
+                  className="mt-1.5 w-full border-2 border-[#0A0A0A] bg-white px-2 py-1 font-mono text-xs font-bold"
+                >
+                  <option value="">
+                    Existing {sampleFan?.brand ?? "Standard"} ({sampleFan?.avgOperatingPowerWatts ?? 75}W)
                   </option>
-                ))}
-              </select>
-            </div>
+                  {fanOptions.map((opt) => (
+                    <option key={opt.id} value={opt.id}>
+                      {opt.brand} {opt.energyRating} ({opt.avgOperatingPowerWatts}W)
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             {/* AC Fleet Replacement Dropdown */}
-            <div className="border-2 border-[#0A0A0A] bg-[#F4F1EA] p-3">
-              <label className="block font-mono text-[11px] font-bold">
-                AC Efficiency (All 30 Units)
-              </label>
-              <select
-                value={globalControls.acOptionId ?? ""}
-                onChange={(e) =>
-                  setGlobalControl("acOptionId", e.target.value || undefined)
-                }
-                className="mt-1.5 w-full border-2 border-[#0A0A0A] bg-white px-2 py-1 font-mono text-xs font-bold"
-              >
-                <option value="">Existing Voltas 3★ (1,200W)</option>
-                {acOptions.map((opt) => (
-                  <option key={opt.id} value={opt.id}>
-                    {opt.brand} {opt.energyRating} ({opt.avgOperatingPowerWatts}W)
+            {activeAcs.length > 0 && (
+              <div className="border-2 border-[#0A0A0A] bg-[#F4F1EA] p-3">
+                <label className="block font-mono text-[11px] font-bold">
+                  AC Efficiency ({activeAcs.length} Units)
+                </label>
+                <select
+                  value={globalControls.acOptionId ?? ""}
+                  onChange={(e) =>
+                    setGlobalControl("acOptionId", e.target.value || undefined)
+                  }
+                  className="mt-1.5 w-full border-2 border-[#0A0A0A] bg-white px-2 py-1 font-mono text-xs font-bold"
+                >
+                  <option value="">
+                    Existing {sampleAc?.brand ?? "Standard"} {sampleAc?.energyRating ?? ""} ({(sampleAc?.avgOperatingPowerWatts ?? 1200).toLocaleString("en-IN")}W)
                   </option>
-                ))}
-              </select>
-            </div>
+                  {acOptions.map((opt) => (
+                    <option key={opt.id} value={opt.id}>
+                      {opt.brand} {opt.energyRating} ({opt.avgOperatingPowerWatts}W)
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             {/* Lighting Duration */}
             <div className="border-2 border-[#0A0A0A] bg-[#F4F1EA] p-3">

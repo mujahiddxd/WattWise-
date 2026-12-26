@@ -11,12 +11,16 @@ import { useSimulationStore } from "@/store/simulationStore";
 import { buildHotelConservationActions } from "@/lib/recommendations/hotel-actions";
 import { computeWholeBuildingSimulation } from "@/lib/simulation/hotel-savings-lab";
 import { compareApplianceAlternative } from "@/lib/calculations/appliance-energy";
+import { resolveActiveBuildingModel } from "@/lib/calculations/active-model";
+import {
+  resolveActiveRatePerKwh,
+  type SerializableHotelDataset,
+} from "@/lib/calculations/client-engine";
 import {
   MANDATORY_REPORT_DISCLAIMER,
   buildAuditReportMarkdown,
 } from "@/lib/report/build-report-markdown";
 import { formatInr, formatSignedPct } from "@/lib/calculations/format";
-import type { SerializableHotelDataset } from "@/lib/calculations/client-engine";
 import type {
   AttributionResult,
   DetectedAnomaly,
@@ -44,18 +48,21 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
   const hydrated = useInvestigationStore((s) => s.hydrated);
   const investigationId = useInvestigationStore((s) => s.investigationId);
   const dataSourceMode = useInvestigationStore((s) => s.dataSourceMode);
+  const uploadedFileName = useInvestigationStore((s) => s.uploadedFileName);
   const originalHotelDataset = useInvestigationStore((s) => s.originalHotelDataset);
   const normalizedBills = useInvestigationStore((s) => s.normalizedBills);
   const attribution = useInvestigationStore((s) => s.attribution);
   const anomalies = useInvestigationStore((s) => s.anomalies);
   const exhibits = useInvestigationStore((s) => s.exhibits);
   const tariffConfig = useInvestigationStore((s) => s.tariffConfig);
+  const currentTariffBreakdown = useInvestigationStore((s) => s.currentTariffBreakdown);
   const investigationResult = useInvestigationStore((s) => s.investigationResult);
   const appliedActionIds = useInvestigationStore((s) => s.appliedActionIds);
 
   const roomOverrides = useSimulationStore((s) => s.roomOverrides);
   const globalControls = useSimulationStore((s) => s.globalControls);
   const beeSetpointPctPerDegree = useSimulationStore((s) => s.beeSetpointPctPerDegree);
+  const customBuilding = useSimulationStore((s) => s.customBuilding);
 
   useEffect(() => {
     hydrateFromServer(initialData);
@@ -66,23 +73,47 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
   const attr = hydrated ? attribution : initialData.attribution;
   const activeAnoms = hydrated ? anomalies : initialData.anomalies;
   const activeExhibits = hydrated ? exhibits : initialData.exhibits;
-  const ratePerKwh = tariffConfig.mode === "flat_demo" ? tariffConfig.flatRatePerKwh : 10;
-  const prevLabel = bills[bills.length - 2]?.billLabel ?? "July 2026";
-  const targetLabel = bills[bills.length - 1]?.billLabel ?? "August 2026";
-  const buildingName =
-    dataSourceMode === "hotel_demo" ? dataset.building.name : "Uploaded Building CSV";
-  const locationLabel =
-    dataSourceMode === "hotel_demo"
-      ? `${dataset.building.location.city}, ${dataset.building.location.state}`
-      : "Whole-building export";
+  const activeTariffBreakdown = hydrated
+    ? currentTariffBreakdown
+    : initialData.currentTariffBreakdown;
+  const latestBill = bills[bills.length - 1];
+  const ratePerKwh = resolveActiveRatePerKwh({
+    tariffConfig,
+    currentTariffBreakdown: activeTariffBreakdown,
+    latestBill,
+  });
+  const prevLabel = bills[bills.length - 2]?.billLabel ?? bills[0]?.billLabel ?? "July 2026";
+  const targetLabel = latestBill?.billLabel ?? "August 2026";
+  const actualBilledDailyKwh = latestBill?.dailyKwh ?? 0;
+
+  const activeModel = useMemo(
+    () =>
+      resolveActiveBuildingModel({
+        dataSourceMode,
+        hotelDataset: dataset,
+        customBuilding,
+        targetBillLabel: targetLabel,
+        actualBilledDailyKwh,
+      }),
+    [dataSourceMode, dataset, customBuilding, targetLabel, actualBilledDailyKwh]
+  );
+
+  const buildingName = activeModel
+    ? activeModel.building.name
+    : uploadedFileName
+      ? `Uploaded Bills (${uploadedFileName})`
+      : "Uploaded Building Bills";
+  const locationLabel = activeModel
+    ? `${activeModel.building.location.city}, ${activeModel.building.location.state}`
+    : "Whole-building export";
 
   const availableActions = useMemo(
     () =>
-      dataSourceMode === "hotel_demo"
+      activeModel
         ? buildHotelConservationActions({
-            appliances: dataset.appliances,
-            operatingSchedules: dataset.operatingSchedules,
-            occupancy: dataset.occupancy,
+            appliances: activeModel.appliances,
+            operatingSchedules: activeModel.operatingSchedules,
+            occupancy: activeModel.occupancy,
             replacementOptions: dataset.replacementOptions,
             normalizedBills: bills,
             anomalies: activeAnoms,
@@ -90,16 +121,16 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
             daysPerMonth: 30,
           })
         : [],
-    [dataSourceMode, dataset, bills, activeAnoms, ratePerKwh]
+    [activeModel, dataset.replacementOptions, bills, activeAnoms, ratePerKwh]
   );
 
   const simResult = useMemo(
     () =>
-      dataSourceMode === "hotel_demo"
+      activeModel
         ? computeWholeBuildingSimulation({
-            appliances: dataset.appliances,
-            operatingSchedules: dataset.operatingSchedules,
-            occupancy: dataset.occupancy,
+            appliances: activeModel.appliances,
+            operatingSchedules: activeModel.operatingSchedules,
+            occupancy: activeModel.occupancy,
             replacementOptions: dataset.replacementOptions,
             previousBillLabel: prevLabel,
             targetBillLabel: targetLabel,
@@ -111,8 +142,8 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
           })
         : null,
     [
-      dataSourceMode,
-      dataset,
+      activeModel,
+      dataset.replacementOptions,
       prevLabel,
       targetLabel,
       roomOverrides,
@@ -137,6 +168,8 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
       buildingName,
       locationLabel,
       dataSourceMode,
+      originKind: activeModel?.origin ?? "uploaded_csv",
+      gapAnalysis: activeModel?.gapAnalysis ?? null,
       investigationId,
       normalizedBills: bills,
       attribution: attr,
@@ -145,7 +178,7 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
       availableActions,
       appliedActionIds,
       simResult,
-      appliances: dataset.appliances,
+      appliances: activeModel?.appliances ?? [],
       replacementOptions: dataset.replacementOptions,
       ratePerKwh,
       beeSetpointPctPerDegree,
@@ -159,6 +192,8 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
       investigationId,
       buildingName,
       dataSourceMode,
+      originKind: activeModel?.origin ?? "uploaded_csv",
+      gapAnalysis: activeModel?.gapAnalysis ?? null,
       disclaimer: MANDATORY_REPORT_DISCLAIMER,
       attribution: attr,
       anomalies: activeAnoms,
@@ -175,7 +210,8 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
     );
   };
 
-  const sampleAc = dataset.appliances.find((a) => a.type === "ac");
+  const activeAppliances = activeModel?.appliances ?? [];
+  const sampleAc = activeAppliances.find((a) => a.type === "ac");
   const acOpts = dataset.replacementOptions.filter((o) => o.applianceType === "ac");
   const appliedActs = availableActions.filter((a) => appliedActionIds.includes(a.id));
   const totalInv = appliedActs.reduce((s, a) => s + a.investmentInr, 0);
@@ -232,7 +268,13 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
           <header className="flex flex-wrap items-start justify-between gap-4 border-b-[3px] border-[#0A0A0A] pb-5">
             <div>
               <span className="synthetic-stamp">
-                {dataSourceMode === "hotel_demo" ? "SYNTHETIC DEMO DATA" : "UPLOADED CSV"}
+                {activeModel?.origin === "uploaded_room_csv"
+                  ? "UPLOADED ROOM CSV"
+                  : activeModel?.origin === "custom_builder"
+                    ? "CUSTOM BUILDING MODEL"
+                    : dataSourceMode === "hotel_demo"
+                      ? "SYNTHETIC DEMO DATA"
+                      : "UPLOADED BILLS"}
               </span>
               <h2 className="mt-3 font-display text-3xl font-bold uppercase tracking-tight">
                 WattWise Electricity Audit Report
@@ -389,73 +431,88 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
           </section>
 
           {/* Sections 8–12: Actions, Simulation, Comparisons & Recovery */}
-          <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="border-2 border-[#0A0A0A] bg-white p-4 space-y-2">
-              <h3 className="font-display text-sm font-bold uppercase tracking-wider">
-                8–9 & 12. Actions & Recovery Summary
-              </h3>
-              <ul className="space-y-1.5 text-xs">
-                {availableActions.map((act) => {
-                  const applied = appliedActionIds.includes(act.id);
-                  return (
-                    <li key={act.id} className="flex items-start gap-1.5">
-                      <CheckCircle2
-                        className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
-                          applied ? "text-[#22C55E]" : "text-[#404040]/40"
-                        }`}
-                      />
-                      <span>
-                        <strong>{act.title}</strong> — Est.{" "}
-                        {formatInr(act.projectedMonthlySavingsInr)}/mo (
-                        {applied ? "APPLIED" : "available"})
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-              <div className="border-t border-[#0A0A0A]/30 pt-2 font-mono text-xs">
-                Applied Investment: <strong>{formatInr(totalInv)}</strong> · Est. Monthly:{" "}
-                <strong>{formatInr(totalMonthlySav)}/mo</strong> · Payback:{" "}
-                <strong>
-                  {totalInv === 0
-                    ? "Immediate"
-                    : totalMonthlySav > 0
-                      ? `${(totalInv / totalMonthlySav).toFixed(1)} mo`
-                      : "Does not recover"}
-                </strong>
-              </div>
-            </div>
-
-            {simResult && (
-              <div className="border-2 border-[#0A0A0A] bg-[#22C55E]/15 p-4 space-y-2">
+          {activeModel ? (
+            <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div className="border-2 border-[#0A0A0A] bg-white p-4 space-y-2">
                 <h3 className="font-display text-sm font-bold uppercase tracking-wider">
-                  11. Live Projected Savings (30d Equiv.)
+                  8–9 & 12. Actions & Recovery Summary
                 </h3>
-                <div className="space-y-1 font-mono text-xs">
-                  <div className="flex justify-between">
-                    <span>Original Consumption</span>
-                    <span>
-                      {simResult.baselineMonthlyKwh} kWh ({formatInr(simResult.baselineMonthlyCostInr)})
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Simulated Consumption</span>
-                    <span className="font-bold text-[#3B82F6]">
-                      {simResult.simulatedMonthlyKwh} kWh ({formatInr(simResult.simulatedMonthlyCostInr)})
-                    </span>
-                  </div>
-                  <div className="border-t border-[#0A0A0A]/30 pt-1 flex justify-between text-sm font-bold">
-                    <span>Est. Monthly Savings</span>
-                    <span>{formatInr(simResult.projectedMonthlySavingsInr)}/mo</span>
-                  </div>
-                  <div className="flex justify-between font-bold">
-                    <span>Est. Annual Savings</span>
-                    <span>{formatInr(simResult.projectedAnnualSavingsInr)}/yr</span>
-                  </div>
+                {availableActions.length > 0 ? (
+                  <ul className="space-y-1.5 text-xs">
+                    {availableActions.map((act) => {
+                      const applied = appliedActionIds.includes(act.id);
+                      return (
+                        <li key={act.id} className="flex items-start gap-1.5">
+                          <CheckCircle2
+                            className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
+                              applied ? "text-[#22C55E]" : "text-[#404040]/40"
+                            }`}
+                          />
+                          <span>
+                            <strong>{act.title}</strong> — Est.{" "}
+                            {formatInr(act.projectedMonthlySavingsInr)}/mo (
+                            {applied ? "APPLIED" : "available"})
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : (
+                  <p className="font-mono text-xs text-[#404040]">
+                    No automated appliance shutdown or BLDC fan actions triggered for this building model.
+                  </p>
+                )}
+                <div className="border-t border-[#0A0A0A]/30 pt-2 font-mono text-xs">
+                  Applied Investment: <strong>{formatInr(totalInv)}</strong> · Est. Monthly:{" "}
+                  <strong>{formatInr(totalMonthlySav)}/mo</strong> · Payback:{" "}
+                  <strong>
+                    {totalInv === 0
+                      ? "Immediate"
+                      : totalMonthlySav > 0
+                        ? `${(totalInv / totalMonthlySav).toFixed(1)} mo`
+                        : "Does not recover"}
+                  </strong>
                 </div>
               </div>
-            )}
-          </section>
+
+              {simResult && (
+                <div className="border-2 border-[#0A0A0A] bg-[#22C55E]/15 p-4 space-y-2">
+                  <h3 className="font-display text-sm font-bold uppercase tracking-wider">
+                    11. Live Projected Savings (30d Equiv.)
+                  </h3>
+                  <div className="space-y-1 font-mono text-xs">
+                    <div className="flex justify-between">
+                      <span>Original Consumption</span>
+                      <span>
+                        {simResult.baselineMonthlyKwh} kWh ({formatInr(simResult.baselineMonthlyCostInr)})
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Simulated Consumption</span>
+                      <span className="font-bold text-[#3B82F6]">
+                        {simResult.simulatedMonthlyKwh} kWh ({formatInr(simResult.simulatedMonthlyCostInr)})
+                      </span>
+                    </div>
+                    <div className="border-t border-[#0A0A0A]/30 pt-1 flex justify-between text-sm font-bold">
+                      <span>Est. Monthly Savings</span>
+                      <span>{formatInr(simResult.projectedMonthlySavingsInr)}/mo</span>
+                    </div>
+                    <div className="flex justify-between font-bold">
+                      <span>Est. Annual Savings</span>
+                      <span>{formatInr(simResult.projectedAnnualSavingsInr)}/yr</span>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </section>
+          ) : (
+            <section className="border-2 border-dashed border-[#0A0A0A]/60 bg-[#F4F1EA] p-4 font-mono text-xs">
+              <strong>8–12. Building-Level Bills Mode:</strong> No custom building or room submeter CSV is configured yet, so room/appliance savings projections are omitted rather than showing demo hotel appliances.{" "}
+              <Link href="/digital-twin" className="no-print font-bold underline">
+                Configure Building / Upload Room CSV →
+              </Link>
+            </section>
+          )}
 
           {/* Section 10: AC Comparison snapshot */}
           {sampleAc && acOpts.length > 0 && (

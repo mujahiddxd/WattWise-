@@ -191,7 +191,7 @@ export const useSimulationStore = create<SimulationStoreState>((set, get) => ({
       nextGlobal.optimizeOvernightSchedules = true;
     } else if (action.id === "act-replace-10-fans-bldc") {
       for (const rn of action.affectedRooms) {
-        if (/^\d{3}$/.test(rn)) {
+        if (!["Corridors", "Reception", "Kitchen"].includes(rn)) {
           next[rn] = { ...next[rn], fanOptionId: "opt-fan-bldc-atomberg" };
         }
       }

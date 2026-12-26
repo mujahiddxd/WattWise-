@@ -1,4 +1,4 @@
-import type { TariffBreakdown, TariffConfig } from "@/types";
+import type { NormalizedBillRecord, TariffBreakdown, TariffConfig } from "@/types";
 import { roundTo } from "./normalization";
 
 /**
@@ -103,4 +103,30 @@ export function calculateBill(
     assumptionsNote:
       "Itemized tariff breakdown using editable illustrative rates. Fixed charge is prorated across billingDays / 30. Actual utility bills vary by DISCOM, consumer category, slab, and tariff order.",
   };
+}
+
+/**
+ * Resolves the single active INR/kWh rate shared across Overview, Investigation,
+ * Digital Twin, Savings Lab, and Audit Report.
+ */
+export function resolveActiveRatePerKwh(params: {
+  tariffConfig: TariffConfig;
+  currentTariffBreakdown?: TariffBreakdown | null;
+  latestBill?: NormalizedBillRecord | null;
+}): number {
+  const { tariffConfig, currentTariffBreakdown, latestBill } = params;
+  if (
+    tariffConfig.mode === "itemized" &&
+    currentTariffBreakdown &&
+    currentTariffBreakdown.effectiveRatePerKwh > 0
+  ) {
+    return currentTariffBreakdown.effectiveRatePerKwh;
+  }
+  if (tariffConfig.flatRatePerKwh > 0) {
+    return tariffConfig.flatRatePerKwh;
+  }
+  if (latestBill && latestBill.effectiveRatePerKwh > 0) {
+    return latestBill.effectiveRatePerKwh;
+  }
+  return DEFAULT_DEMO_TARIFF.flatRatePerKwh;
 }

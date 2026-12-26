@@ -18,6 +18,7 @@ import { DashboardCharts } from "./DashboardCharts";
 import { TariffBreakdownPanel } from "./TariffBreakdownPanel";
 import { CsvUploadModal } from "./CsvUploadModal";
 import { useInvestigationStore } from "@/store/investigationStore";
+import { useSimulationStore } from "@/store/simulationStore";
 import { formatInr } from "@/lib/calculations/format";
 import type { SerializableHotelDataset } from "@/lib/calculations/client-engine";
 import type {
@@ -49,12 +50,14 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
   const hydrateFromServer = useInvestigationStore((s) => s.hydrateFromServer);
   const hydrated = useInvestigationStore((s) => s.hydrated);
   const dataSourceMode = useInvestigationStore((s) => s.dataSourceMode);
+  const uploadedFileName = useInvestigationStore((s) => s.uploadedFileName);
   const originalHotelDataset = useInvestigationStore((s) => s.originalHotelDataset);
   const normalizedBills = useInvestigationStore((s) => s.normalizedBills);
   const attribution = useInvestigationStore((s) => s.attribution);
   const anomalies = useInvestigationStore((s) => s.anomalies);
   const reconciliation = useInvestigationStore((s) => s.reconciliation);
   const resetToHotelDemo = useInvestigationStore((s) => s.resetToHotelDemo);
+  const customBuilding = useSimulationStore((s) => s.customBuilding);
 
   useEffect(() => {
     hydrateFromServer(initialData);
@@ -88,7 +91,9 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
             <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#404040]">
               {isHotelDemo
                 ? `${dataset.building.name} · ${dataset.building.location.city}, ${dataset.building.location.state}`
-                : "Uploaded Electricity Bill CSV"}
+                : uploadedFileName
+                  ? `Uploaded Electricity Bills · ${uploadedFileName}`
+                  : "Uploaded Electricity Bills"}
             </p>
             <h1 className="mt-0.5 font-display text-3xl font-bold uppercase tracking-tight">
               Overview Dashboard
@@ -112,7 +117,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
               className="btn-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs uppercase"
             >
               <Upload className="h-3.5 w-3.5" />
-              Upload CSV
+              Upload CSV / Scan Bill
             </button>
           </div>
         </div>
@@ -140,9 +145,37 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-2 border-2 border-[#0A0A0A] bg-[#FFF3C4] px-4 py-2 font-mono text-xs shadow-[3px_3px_0px_#0A0A0A]">
             <span className="font-bold uppercase">
-              Building-Level View Only — Uploaded CSV has no room-level or submeter data
+              {customBuilding
+                ? `Building-Level Bills + ${customBuilding.originKind === "uploaded_room_csv" ? "Uploaded Room CSV" : "Custom Building"} (${customBuilding.building.name})`
+                : "Building-Level View Only — Uploaded bills have no room-level or submeter data"}
             </span>
-            <span className="text-[#404040]">Room-level heatmap & 3D breakdown disabled</span>
+            <Link
+              href="/digital-twin"
+              className="font-bold uppercase underline decoration-2 hover:text-[#3B82F6]"
+            >
+              {customBuilding ? "Open 3D Twin →" : "Configure Building / Room CSV →"}
+            </Link>
+          </div>
+        )}
+
+        {!isHotelDemo && bills.length === 1 && (
+          <div className="card-brutal flex flex-wrap items-center justify-between gap-3 border-t-[6px] border-t-[#3B82F6] bg-white p-4">
+            <div className="font-mono text-xs">
+              <p className="font-display text-sm font-bold uppercase">
+                Single Billing Period Loaded ({currentBill?.billLabel})
+              </p>
+              <p className="mt-1 text-[#404040]">
+                Scan or upload a second billing period to unlock period-over-period Rupee Attribution and anomaly detection.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setUploadOpen(true)}
+              className="btn-volt inline-flex items-center gap-1.5 px-4 py-2 text-xs"
+            >
+              <Upload className="h-3.5 w-3.5" />
+              Add Another Period
+            </button>
           </div>
         )}
 

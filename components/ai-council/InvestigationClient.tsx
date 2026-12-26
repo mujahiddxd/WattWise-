@@ -12,7 +12,11 @@ import { CausalEvidenceGraph } from "./CausalEvidenceGraph";
 import { useInvestigationStore } from "@/store/investigationStore";
 import { useSimulationStore } from "@/store/simulationStore";
 import { buildHotelConservationActions } from "@/lib/recommendations/hotel-actions";
-import type { SerializableHotelDataset } from "@/lib/calculations/client-engine";
+import { resolveActiveBuildingModel } from "@/lib/calculations/active-model";
+import {
+  resolveActiveRatePerKwh,
+  type SerializableHotelDataset,
+} from "@/lib/calculations/client-engine";
 import type {
   AgentExecutionStatus,
   AgentId,
@@ -57,6 +61,7 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
   const anomalies = useInvestigationStore((s) => s.anomalies);
   const exhibits = useInvestigationStore((s) => s.exhibits);
   const tariffConfig = useInvestigationStore((s) => s.tariffConfig);
+  const currentTariffBreakdown = useInvestigationStore((s) => s.currentTariffBreakdown);
   const questionnaireAnswers = useInvestigationStore((s) => s.questionnaireAnswers);
   const investigationResult = useInvestigationStore((s) => s.investigationResult);
   const isInvestigating = useInvestigationStore((s) => s.isInvestigating);
@@ -66,6 +71,7 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
   const saveInvestigationResult = useInvestigationStore((s) => s.saveInvestigationResult);
   const toggleAppliedAction = useInvestigationStore((s) => s.toggleAppliedAction);
   const startNewInvestigation = useInvestigationStore((s) => s.startNewInvestigation);
+  const customBuilding = useSimulationStore((s) => s.customBuilding);
   const applyActionOverrides = useSimulationStore((s) => s.applyActionOverrides);
   const clearActionOverrides = useSimulationStore((s) => s.clearActionOverrides);
 
@@ -140,16 +146,30 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
   const activeAttr = hydrated ? attribution : initialData.attribution;
   const activeAnoms = hydrated ? anomalies : initialData.anomalies;
   const activeExhibits = hydrated ? exhibits : initialData.exhibits;
-  const isHotelDemo = dataSourceMode === "hotel_demo";
+  const activeTariffBreakdown = hydrated
+    ? currentTariffBreakdown
+    : initialData.currentTariffBreakdown;
+  const latestBill = activeBills[activeBills.length - 1];
 
-  const ratePerKwh =
-    tariffConfig.mode === "flat_demo" ? tariffConfig.flatRatePerKwh : 10;
+  const ratePerKwh = resolveActiveRatePerKwh({
+    tariffConfig,
+    currentTariffBreakdown: activeTariffBreakdown,
+    latestBill,
+  });
 
-  const availableActions = isHotelDemo
+  const activeModel = resolveActiveBuildingModel({
+    dataSourceMode,
+    hotelDataset: dataset,
+    customBuilding,
+    targetBillLabel: latestBill?.billLabel ?? "August 2026",
+    actualBilledDailyKwh: latestBill?.dailyKwh ?? 0,
+  });
+
+  const availableActions = activeModel
     ? buildHotelConservationActions({
-        appliances: dataset.appliances,
-        operatingSchedules: dataset.operatingSchedules,
-        occupancy: dataset.occupancy,
+        appliances: activeModel.appliances,
+        operatingSchedules: activeModel.operatingSchedules,
+        occupancy: activeModel.occupancy,
         replacementOptions: dataset.replacementOptions,
         normalizedBills: activeBills,
         anomalies: activeAnoms,
@@ -294,7 +314,7 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
         {/* Phase 4: Questionnaire (shown until Council completes) */}
         {!investigationResult && !isInvestigating && (
           <ContextualQuestionnaire
-            appliances={isHotelDemo ? dataset.appliances : []}
+            appliances={activeModel ? activeModel.appliances : []}
             initialAnswers={questionnaireAnswers}
             isInvestigating={isInvestigating}
             onStartInvestigation={handleStartInvestigation}
@@ -330,8 +350,16 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
         {/* Phase 6: Verdict Table, Causal Evidence Graph, Recommended Actions */}
         {investigationResult && (
           <>
-            {activeAttr && (
+            {activeAttr ? (
               <CausalEvidenceGraph attribution={activeAttr} anomalies={activeAnoms} />
+            ) : (
+              <div className="card-brutal border-t-[6px] border-t-[#3B82F6] bg-white p-4 font-mono text-xs">
+                <strong>Single-Period Upload:</strong> Add at least 2 billing periods on the{" "}
+                <Link href="/dashboard?upload=1" className="font-bold underline">
+                  Overview Dashboard
+                </Link>{" "}
+                to render period-over-period Rupee Attribution and the Causal Evidence Graph.
+              </div>
             )}
 
             <VerdictSection

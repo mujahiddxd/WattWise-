@@ -18,7 +18,7 @@ import {
   runClientInvestigationEngine,
   type SerializableHotelDataset,
 } from "@/lib/calculations/client-engine";
-import { validateBillingPeriods } from "@/lib/calculations/normalization";
+import { roundTo, validateBillingPeriods } from "@/lib/calculations/normalization";
 
 export type DataSourceMode = "hotel_demo" | "uploaded_csv";
 
@@ -38,6 +38,7 @@ interface InvestigationStoreState {
   anomalies: DetectedAnomaly[];
   reconciliation: ReconciliationSummary | null;
   tariffConfig: TariffConfig;
+  userModifiedTariff: boolean;
   currentTariffBreakdown: TariffBreakdown | null;
   exhibits: ExhibitMap;
 
@@ -90,6 +91,7 @@ export const useInvestigationStore = create<InvestigationStoreState>((set, get) 
   anomalies: [],
   reconciliation: null,
   tariffConfig: DEFAULT_DEMO_TARIFF,
+  userModifiedTariff: false,
   currentTariffBreakdown: null,
   exhibits: {},
 
@@ -141,22 +143,42 @@ export const useInvestigationStore = create<InvestigationStoreState>((set, get) 
     }).currentTariffBreakdown;
     set({
       tariffConfig: config,
+      userModifiedTariff: true,
       currentTariffBreakdown: updatedBreakdown,
     });
   },
 
   applyUploadedBills: (bills, fileName) => {
-    const { tariffConfig } = get();
+    const { tariffConfig, userModifiedTariff } = get();
     const uploadInvestigationId = `inv-upload-${Date.now()}`;
-    const recomputed = runClientInvestigationEngine({
+    const provisional = runClientInvestigationEngine({
       investigationId: uploadInvestigationId,
       bills,
       tariffConfig,
     });
+    const latest = provisional.normalizedBills[provisional.normalizedBills.length - 1];
+    const nextTariffConfig: TariffConfig =
+      !userModifiedTariff && latest && latest.effectiveRatePerKwh > 0
+        ? {
+            ...tariffConfig,
+            mode: "flat_demo",
+            flatRatePerKwh: roundTo(latest.effectiveRatePerKwh, 2),
+            tariffLabel: `Derived from Uploaded Bill (₹${roundTo(latest.effectiveRatePerKwh, 2)}/kWh, editable)`,
+          }
+        : tariffConfig;
+    const recomputed =
+      nextTariffConfig === tariffConfig
+        ? provisional
+        : runClientInvestigationEngine({
+            investigationId: uploadInvestigationId,
+            bills,
+            tariffConfig: nextTariffConfig,
+          });
     set({
       investigationId: uploadInvestigationId,
       dataSourceMode: "uploaded_csv",
       uploadedFileName: fileName,
+      tariffConfig: nextTariffConfig,
       activeBills: bills,
       normalizedBills: recomputed.normalizedBills,
       attribution: recomputed.attribution,
@@ -173,7 +195,7 @@ export const useInvestigationStore = create<InvestigationStoreState>((set, get) 
   },
 
   appendBillPeriod: (bill, sourceLabel) => {
-    const { activeBills, tariffConfig, uploadedFileName } = get();
+    const { activeBills, tariffConfig, userModifiedTariff, uploadedFileName } = get();
     const duplicateLabel = activeBills.find(
       (b) => b.billLabel.trim().toLowerCase() === bill.billLabel.trim().toLowerCase()
     );
@@ -197,11 +219,29 @@ export const useInvestigationStore = create<InvestigationStoreState>((set, get) 
     }
 
     const uploadInvestigationId = `inv-upload-${Date.now()}`;
-    const recomputed = runClientInvestigationEngine({
+    const provisional = runClientInvestigationEngine({
       investigationId: uploadInvestigationId,
       bills: combined,
       tariffConfig,
     });
+    const latest = provisional.normalizedBills[provisional.normalizedBills.length - 1];
+    const nextTariffConfig: TariffConfig =
+      !userModifiedTariff && latest && latest.effectiveRatePerKwh > 0
+        ? {
+            ...tariffConfig,
+            mode: "flat_demo",
+            flatRatePerKwh: roundTo(latest.effectiveRatePerKwh, 2),
+            tariffLabel: `Derived from Uploaded Bill (₹${roundTo(latest.effectiveRatePerKwh, 2)}/kWh, editable)`,
+          }
+        : tariffConfig;
+    const recomputed =
+      nextTariffConfig === tariffConfig
+        ? provisional
+        : runClientInvestigationEngine({
+            investigationId: uploadInvestigationId,
+            bills: combined,
+            tariffConfig: nextTariffConfig,
+          });
     const nextFileName =
       sourceLabel || uploadedFileName || bill.sourceFile || "ocr-bill";
 
@@ -209,6 +249,7 @@ export const useInvestigationStore = create<InvestigationStoreState>((set, get) 
       investigationId: uploadInvestigationId,
       dataSourceMode: "uploaded_csv",
       uploadedFileName: nextFileName,
+      tariffConfig: nextTariffConfig,
       activeBills: combined,
       normalizedBills: recomputed.normalizedBills,
       attribution: recomputed.attribution,
@@ -246,6 +287,7 @@ export const useInvestigationStore = create<InvestigationStoreState>((set, get) 
       dataSourceMode: "hotel_demo",
       uploadedFileName: null,
       tariffConfig: DEFAULT_DEMO_TARIFF,
+      userModifiedTariff: false,
       activeBills: orig.bills,
       normalizedBills: recomputed.normalizedBills,
       attribution: recomputed.attribution,

@@ -9,6 +9,8 @@ import type {
   ReplacementOption,
 } from "@/types";
 import type { WholeBuildingSimResult } from "@/lib/simulation/hotel-savings-lab";
+import type { GeneratedCustomBuilding } from "@/lib/simulation/custom-building";
+import type { ActiveBuildingOrigin } from "@/lib/calculations/active-model";
 import { compareApplianceAlternative } from "@/lib/calculations/appliance-energy";
 import { formatInr } from "@/lib/calculations/format";
 
@@ -16,6 +18,8 @@ export interface AuditReportPayload {
   buildingName: string;
   locationLabel: string;
   dataSourceMode: "hotel_demo" | "uploaded_csv";
+  originKind?: ActiveBuildingOrigin | "uploaded_csv";
+  gapAnalysis?: GeneratedCustomBuilding["gapAnalysis"] | null;
   investigationId: string;
   normalizedBills: NormalizedBillRecord[];
   attribution: AttributionResult | null;
@@ -47,7 +51,15 @@ export function buildAuditReportMarkdown(p: AuditReportPayload): string {
   lines.push(`- **Investigation ID:** \`${p.investigationId}\``);
   lines.push(`- **Location:** ${p.locationLabel}`);
   lines.push(
-    `- **Data Source:** ${p.dataSourceMode === "hotel_demo" ? "SYNTHETIC DEMO DATA (Modelled Room-Level Estimates)" : "Uploaded Whole-Building Bill CSV"}`
+    `- **Data Source:** ${
+      p.originKind === "uploaded_room_csv"
+        ? "Uploaded Bills + Room Submeter CSV"
+        : p.originKind === "custom_builder"
+          ? "User-Configured Custom Building Model"
+          : p.dataSourceMode === "hotel_demo"
+            ? "SYNTHETIC DEMO DATA (Modelled Room-Level Estimates)"
+            : "Uploaded Whole-Building Bills (CSV/OCR)"
+    }`
   );
   lines.push(`- **Editable Tariff Assumption:** ₹${p.ratePerKwh}/kWh`);
   lines.push(`- **Permanent Exhibits Tracked:** ${Object.keys(p.exhibits).length}`);
@@ -56,7 +68,18 @@ export function buildAuditReportMarkdown(p: AuditReportPayload): string {
   lines.push("## 1. Building Profile");
   lines.push(`- Name: **${p.buildingName}**`);
   lines.push(`- Location: ${p.locationLabel}`);
-  lines.push(`- Tracked Appliances: ${p.appliances.length}`);
+  lines.push(
+    `- Tracked Appliances: ${
+      p.appliances.length > 0
+        ? p.appliances.length
+        : "None (whole-building bill upload — no room/appliance inventory)"
+    }`
+  );
+  if (p.gapAnalysis) {
+    lines.push(
+      `- Expected vs Actual Bill Gap: Modelled ${p.gapAnalysis.expectedModelledDailyKwh} kWh/day vs Billed ${p.gapAnalysis.actualBilledDailyKwh} kWh/day (${p.gapAnalysis.unexplainedGapDailyKwh >= 0 ? "+" : ""}${p.gapAnalysis.unexplainedGapDailyKwh} kWh/day)`
+    );
+  }
   lines.push("");
 
   lines.push("## 2. Electricity Bill History & 3. Normalized Consumption");
@@ -162,6 +185,8 @@ export function buildAuditReportMarkdown(p: AuditReportPayload): string {
         `| ${opt.brand} ${opt.energyRating} | ${opt.avgOperatingPowerWatts}W | ${cmp.alternative.monthlyKwh} | ${formatInr(cmp.projectedMonthlyCostSavingsInr)} | ${formatInr(opt.estimatedInvestmentInr)} | ${cmp.paybackMonths !== null ? `${cmp.paybackMonths} mo` : "—"} |`
       );
     }
+  } else {
+    lines.push("No AC appliance inventory active for comparison.");
   }
   lines.push("");
 
@@ -180,7 +205,7 @@ export function buildAuditReportMarkdown(p: AuditReportPayload): string {
   lines.push("## 13. Assumptions, BEE Context & Limitations");
   lines.push("- **BEE Research Anchor:** Bureau of Energy Efficiency, Ministry of Power, Government of India — https://beeindia.gov.in/show_content.php?level=1&lid=5&ls_id=111");
   lines.push(`- **AC Setpoint Assumption:** ~${p.beeSetpointPctPerDegree}% cooling reduction per +1°C toward 24°C (editable modeling assumption, not a guarantee).`);
-  lines.push("- **Tariff Assumption:** Flat ₹10/kWh demo rate (editable; actual Mumbai DISCOM tariffs vary by slab, fixed charge, FAC, and duty).");
+  lines.push(`- **Tariff Assumption:** ₹${p.ratePerKwh}/kWh (editable; actual DISCOM tariffs vary by slab, fixed charge, FAC, and duty).`);
   lines.push("- **Fault Boundary:** Monthly bills alone cannot prove specific appliance defects; physical inspection is required.");
   lines.push(`- **Final Disclaimer:** ${MANDATORY_REPORT_DISCLAIMER}`);
 

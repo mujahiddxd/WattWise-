@@ -362,6 +362,85 @@ export function generateCustomHotelDataset(
         },
       },
     },
+    originKind: "custom_builder",
+    originLabel: `User-Configured Modelled Estimate (${cleanName})`,
+    gapAnalysis: {
+      expectedModelledDailyKwh: expectedRounded,
+      actualBilledDailyKwh: actualRounded,
+      unexplainedGapDailyKwh: gapKwh,
+      unexplainedGapPct: gapPct,
+      gapStatus,
+      summaryNote,
+    },
+  };
+}
+
+/**
+ * Re-aligns an existing custom building or uploaded room CSV dataset with the
+ * latest active utility bill's `actualBilledDailyKwh` and `targetBillLabel`
+ * so gap analysis and schedule lookups remain synchronized after CSV/OCR uploads.
+ */
+export function syncCustomBuildingWithBill(
+  custom: GeneratedCustomBuilding,
+  actualBilledDailyKwh: number,
+  targetBillLabel: string
+): GeneratedCustomBuilding {
+  const expectedRounded = roundTo(custom.gapAnalysis.expectedModelledDailyKwh, 2);
+  const actualRounded = roundTo(Math.max(0, actualBilledDailyKwh), 2);
+  const gapKwh = roundTo(actualRounded - expectedRounded, 2);
+  const gapPct =
+    expectedRounded > 0 ? roundTo((gapKwh / expectedRounded) * 100, 1) : null;
+
+  const isRoomCsv = custom.originKind === "uploaded_room_csv";
+  const absThreshold = isRoomCsv ? 3 : 5;
+  let gapStatus: GeneratedCustomBuilding["gapAnalysis"]["gapStatus"] = "aligned";
+  let summaryNote = isRoomCsv
+    ? "Sum of uploaded room submeters closely matches the main utility bill daily average."
+    : "Actual billed daily usage closely matches your modelled building assumptions.";
+
+  if (gapKwh > Math.max(absThreshold, expectedRounded * 0.1)) {
+    gapStatus = "higher_than_expected";
+    summaryNote = isRoomCsv
+      ? `Main bill is +${gapKwh} kWh/day higher than summed rooms — likely common areas (corridors, kitchen, lifts, water pumps) not included in room CSV.`
+      : `Your actual bill is +${gapKwh} kWh/day HIGHER than expected for this configuration — check unattended ACs, overnight lights/heaters, or longer runtime.`;
+  } else if (gapKwh < -Math.max(absThreshold, expectedRounded * 0.1)) {
+    gapStatus = "lower_than_expected";
+    summaryNote = isRoomCsv
+      ? `Summed room CSV exceeds main bill by ${Math.abs(gapKwh)} kWh/day — verify units (kWh/day vs monthly kWh) and billing period.`
+      : `Your actual bill is ${gapKwh} kWh/day LOWER than expected — reduce assumed AC hours or occupancy to match typical usage.`;
+  }
+
+  const firstMonthEntry = Object.values(custom.operatingSchedules.months)[0];
+  const nextMonths =
+    firstMonthEntry && !custom.operatingSchedules.months[targetBillLabel]
+      ? {
+          ...custom.operatingSchedules.months,
+          [targetBillLabel]: {
+            ...firstMonthEntry,
+            billLabel: targetBillLabel,
+          },
+        }
+      : custom.operatingSchedules.months;
+
+  const baseOcc = custom.occupancy[0];
+  const nextOccupancy =
+    baseOcc && !custom.occupancy.some((o) => o.billLabel === targetBillLabel)
+      ? [
+          ...custom.occupancy,
+          {
+            ...baseOcc,
+            billLabel: targetBillLabel,
+          },
+        ]
+      : custom.occupancy;
+
+  return {
+    ...custom,
+    occupancy: nextOccupancy,
+    operatingSchedules: {
+      ...custom.operatingSchedules,
+      months: nextMonths,
+    },
     gapAnalysis: {
       expectedModelledDailyKwh: expectedRounded,
       actualBilledDailyKwh: actualRounded,

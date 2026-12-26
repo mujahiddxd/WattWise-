@@ -17,9 +17,19 @@ import { calculateAttribution } from "./attribution";
 import { ExhibitRegistry } from "./exhibits";
 import { normalizeAllBills } from "./normalization";
 import { reconcileHotelDataset } from "./reconcile";
-import { DEFAULT_DEMO_TARIFF, EDITABLE_ITEMIZED_TARIFF_TEMPLATE, calculateBill } from "./tariff";
+import {
+  DEFAULT_DEMO_TARIFF,
+  EDITABLE_ITEMIZED_TARIFF_TEMPLATE,
+  calculateBill,
+  resolveActiveRatePerKwh,
+} from "./tariff";
 
-export { DEFAULT_DEMO_TARIFF, EDITABLE_ITEMIZED_TARIFF_TEMPLATE, calculateBill };
+export {
+  DEFAULT_DEMO_TARIFF,
+  EDITABLE_ITEMIZED_TARIFF_TEMPLATE,
+  calculateBill,
+  resolveActiveRatePerKwh,
+};
 
 export interface SerializableHotelDataset {
   building: import("@/types").BuildingConfig;

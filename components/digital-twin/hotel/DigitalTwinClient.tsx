@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   Layers,
   Grid,
@@ -18,6 +19,8 @@ import { EvidenceDrawer } from "@/components/ui/EvidenceDrawer";
 import { useInvestigationStore } from "@/store/investigationStore";
 import { useSimulationStore } from "@/store/simulationStore";
 import { computeHotelSimulation, ROOM_STATUS_COLORS } from "@/lib/simulation/hotel-sim";
+import { syncCustomBuildingWithBill } from "@/lib/simulation/custom-building";
+import { resolveActiveRatePerKwh } from "@/lib/calculations/client-engine";
 import { formatInr } from "@/lib/calculations/format";
 import { HotelGrid2D } from "@/components/digital-twin/shared/HotelGrid2D";
 import { RoomInspectorPanel } from "./RoomInspectorPanel";
@@ -59,14 +62,17 @@ interface DigitalTwinClientProps {
 }
 
 export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
+  const searchParams = useSearchParams();
   const [builderOpen, setBuilderOpen] = useState(false);
   const [roomCsvOpen, setRoomCsvOpen] = useState(false);
 
   const hydrateFromServer = useInvestigationStore((s) => s.hydrateFromServer);
+  const hydrated = useInvestigationStore((s) => s.hydrated);
   const originalHotelDataset = useInvestigationStore((s) => s.originalHotelDataset);
   const normalizedBills = useInvestigationStore((s) => s.normalizedBills);
   const dataSourceMode = useInvestigationStore((s) => s.dataSourceMode);
   const tariffConfig = useInvestigationStore((s) => s.tariffConfig);
+  const currentTariffBreakdown = useInvestigationStore((s) => s.currentTariffBreakdown);
 
   const selectedFloor = useSimulationStore((s) => s.selectedFloor);
   const explodeFloors = useSimulationStore((s) => s.explodeFloors);
@@ -91,19 +97,47 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
     hydrateFromServer(initialData);
   }, [hydrateFromServer, initialData]);
 
+  useEffect(() => {
+    if (searchParams.get("builder") === "1") {
+      setBuilderOpen(true);
+    }
+    if (searchParams.get("roomCsv") === "1") {
+      setRoomCsvOpen(true);
+    }
+  }, [searchParams]);
+
   const baseDataset = originalHotelDataset ?? initialData.dataset;
-  const activeBills = normalizedBills.length > 0 ? normalizedBills : initialData.normalizedBills;
+  const activeBills = hydrated ? normalizedBills : initialData.normalizedBills;
+  const activeTariffBreakdown = hydrated
+    ? currentTariffBreakdown
+    : initialData.currentTariffBreakdown;
   const latestBill = activeBills[activeBills.length - 1];
   const targetBillLabel = latestBill?.billLabel ?? "August 2026";
   const actualBilledDailyKwh = latestBill?.dailyKwh ?? 116.67;
-  const ratePerKwh =
-    tariffConfig.mode === "flat_demo" ? tariffConfig.flatRatePerKwh : 10;
+  const ratePerKwh = resolveActiveRatePerKwh({
+    tariffConfig,
+    currentTariffBreakdown: activeTariffBreakdown,
+    latestBill,
+  });
 
-  const activeBuilding = customBuilding?.building ?? baseDataset.building;
-  const activeRooms = customBuilding?.rooms ?? baseDataset.rooms;
-  const activeAppliances = customBuilding?.appliances ?? baseDataset.appliances;
-  const activeOccupancy = customBuilding?.occupancy ?? baseDataset.occupancy;
-  const activeSchedules = customBuilding?.operatingSchedules ?? baseDataset.operatingSchedules;
+  const syncedCustomBuilding = useMemo(
+    () =>
+      customBuilding
+        ? syncCustomBuildingWithBill(
+            customBuilding,
+            actualBilledDailyKwh,
+            targetBillLabel
+          )
+        : null,
+    [customBuilding, actualBilledDailyKwh, targetBillLabel]
+  );
+
+  const activeBuilding = syncedCustomBuilding?.building ?? baseDataset.building;
+  const activeRooms = syncedCustomBuilding?.rooms ?? baseDataset.rooms;
+  const activeAppliances = syncedCustomBuilding?.appliances ?? baseDataset.appliances;
+  const activeOccupancy = syncedCustomBuilding?.occupancy ?? baseDataset.occupancy;
+  const activeSchedules =
+    syncedCustomBuilding?.operatingSchedules ?? baseDataset.operatingSchedules;
   const floorList = Array.from({ length: activeBuilding.floors }, (_, i) => i + 1);
   const showReception = activeBuilding.commonAreas.some((c) => c.areaType === "reception");
   const showKitchen = activeBuilding.commonAreas.some((c) => c.areaType === "kitchen");
@@ -223,18 +257,18 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
         </div>
 
         {/* Unexplained Load Gap Banner when using Custom Building */}
-        {customBuilding && (
+        {syncedCustomBuilding && (
           <div className="flex flex-wrap items-center justify-between gap-2 border-2 border-[#0A0A0A] bg-[#FFF3C4] px-4 py-2.5 font-mono text-xs shadow-[3px_3px_0px_#0A0A0A]">
             <div>
-              <strong>Expected vs Actual Gap:</strong> Modelled{" "}
-              <strong>{customBuilding.gapAnalysis.expectedModelledDailyKwh} kWh/d</strong> vs Actual
-              Bill <strong>{customBuilding.gapAnalysis.actualBilledDailyKwh} kWh/d</strong>{" "}
+              <strong>Expected vs Actual Gap ({targetBillLabel}):</strong> Modelled{" "}
+              <strong>{syncedCustomBuilding.gapAnalysis.expectedModelledDailyKwh} kWh/d</strong> vs Actual
+              Bill <strong>{syncedCustomBuilding.gapAnalysis.actualBilledDailyKwh} kWh/d</strong>{" "}
               <span className="font-bold">
-                ({customBuilding.gapAnalysis.unexplainedGapDailyKwh >= 0 ? "+" : ""}
-                {customBuilding.gapAnalysis.unexplainedGapDailyKwh} kWh/d unexplained)
+                ({syncedCustomBuilding.gapAnalysis.unexplainedGapDailyKwh >= 0 ? "+" : ""}
+                {syncedCustomBuilding.gapAnalysis.unexplainedGapDailyKwh} kWh/d unexplained)
               </span>
               <p className="mt-0.5 text-[11px] text-[#404040]">
-                {customBuilding.gapAnalysis.summaryNote}
+                {syncedCustomBuilding.gapAnalysis.summaryNote}
               </p>
             </div>
             <button

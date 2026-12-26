@@ -37,18 +37,26 @@ export function buildHotelConservationActions(params: {
     daysPerMonth = 30,
   } = params;
 
-  if (normalizedBills.length < 2) return [];
+  if (normalizedBills.length === 0) return [];
 
-  const prevBill = normalizedBills[normalizedBills.length - 2];
+  const prevBill =
+    normalizedBills.length >= 2
+      ? normalizedBills[normalizedBills.length - 2]
+      : undefined;
   const currBill = normalizedBills[normalizedBills.length - 1];
-  const prevMonth = operatingSchedules.months[prevBill.billLabel];
-  const currMonth = operatingSchedules.months[currBill.billLabel];
-  const currOcc = occupancy.find((o) => o.billLabel === currBill.billLabel);
+  const prevMonth = prevBill
+    ? operatingSchedules.months[prevBill.billLabel]
+    : undefined;
+  const currMonth =
+    operatingSchedules.months[currBill.billLabel] ??
+    Object.values(operatingSchedules.months)[0];
+  const currOcc =
+    occupancy.find((o) => o.billLabel === currBill.billLabel) ?? occupancy[0];
 
-  if (!prevMonth || !currMonth || !currOcc) return [];
+  if (!currMonth || !currOcc) return [];
 
   const appMap = new Map(appliances.map((a) => [a.id, a]));
-  const prevSchedMap = new Map(prevMonth.schedules.map((s) => [s.applianceId, s]));
+  const prevSchedMap = new Map((prevMonth?.schedules ?? []).map((s) => [s.applianceId, s]));
   const actions: ConservationAction[] = [];
 
   // -------------------------------------------------------------------------
@@ -103,19 +111,21 @@ export function buildHotelConservationActions(params: {
   const optAppIds: string[] = [];
   let excessDailyKwh = 0;
 
-  for (const sched of currMonth.schedules) {
-    const app = appMap.get(sched.applianceId);
-    const prevSched = prevSchedMap.get(sched.applianceId);
-    if (!app || !prevSched) continue;
-    if (app.type !== "led" && app.type !== "fan") continue;
-    const deltaHrs = sched.dailyOperatingHours - prevSched.dailyOperatingHours;
-    if (deltaHrs > 0.05) {
-      excessDailyKwh += calculateApplianceEnergy(app.avgOperatingPowerWatts, deltaHrs, 1);
-      optAppIds.push(app.id);
+  if (prevMonth && prevBill) {
+    for (const sched of currMonth.schedules) {
+      const app = appMap.get(sched.applianceId);
+      const prevSched = prevSchedMap.get(sched.applianceId);
+      if (!app || !prevSched) continue;
+      if (app.type !== "led" && app.type !== "fan") continue;
+      const deltaHrs = sched.dailyOperatingHours - prevSched.dailyOperatingHours;
+      if (deltaHrs > 0.05) {
+        excessDailyKwh += calculateApplianceEnergy(app.avgOperatingPowerWatts, deltaHrs, 1);
+        optAppIds.push(app.id);
+      }
     }
   }
 
-  if (optAppIds.length > 0 && excessDailyKwh > 0) {
+  if (optAppIds.length > 0 && excessDailyKwh > 0 && prevBill) {
     const monthlyKwh = roundTo(excessDailyKwh * daysPerMonth, 2);
     const monthlyInr = roundTo(monthlyKwh * ratePerKwh, 2);
     actions.push({
@@ -145,8 +155,13 @@ export function buildHotelConservationActions(params: {
     // Select first 10 highest-runtime fans (deterministic)
     const fanEntries = currMonth.schedules
       .map((s) => ({ sched: s, app: appMap.get(s.applianceId) }))
-      .filter((x): x is { sched: typeof currMonth.schedules[number]; app: ApplianceRecord } =>
-        Boolean(x.app && x.app.type === "fan")
+      .filter(
+        (x): x is { sched: typeof currMonth.schedules[number]; app: ApplianceRecord } =>
+          Boolean(
+            x.app &&
+              x.app.type === "fan" &&
+              x.app.avgOperatingPowerWatts > bldcOption.avgOperatingPowerWatts
+          )
       )
       .sort((a, b) => b.sched.dailyOperatingHours - a.sched.dailyOperatingHours)
       .slice(0, 10);

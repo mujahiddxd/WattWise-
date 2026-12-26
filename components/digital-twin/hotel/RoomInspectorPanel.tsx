@@ -188,7 +188,7 @@ export function RoomInspectorPanel({
                 }
                 className="mt-1 w-full border-2 border-[#0A0A0A] bg-white px-2 py-1.5 font-mono text-xs font-bold"
               >
-                <option value="">Existing {summary.acAppliance.brand} {summary.acAppliance.energyRating} (1200W)</option>
+                <option value="">Existing {summary.acAppliance.brand} {summary.acAppliance.energyRating} ({summary.acAppliance.avgOperatingPowerWatts}W)</option>
                 {acOptions.map((opt) => (
                   <option key={opt.id} value={opt.id}>
                     {opt.brand} {opt.energyRating} ({opt.avgOperatingPowerWatts}W)
@@ -217,7 +217,7 @@ export function RoomInspectorPanel({
               }
               className="mt-1 w-full border-2 border-[#0A0A0A] bg-white px-2 py-1.5 font-mono text-xs font-bold"
             >
-              <option value="">Existing {summary.fanAppliance.brand} (75W)</option>
+              <option value="">Existing {summary.fanAppliance.brand} ({summary.fanAppliance.avgOperatingPowerWatts}W)</option>
               {fanOptions.map((opt) => (
                 <option key={opt.id} value={opt.id}>
                   {opt.brand} {opt.energyRating} ({opt.avgOperatingPowerWatts}W)

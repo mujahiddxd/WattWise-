@@ -72,7 +72,9 @@ export function computeWholeBuildingSimulation(params: {
   } = params;
 
   const optMap = new Map(replacementOptions.map((o) => [o.id, o]));
-  const currMonth = operatingSchedules.months[targetBillLabel];
+  const currMonth =
+    operatingSchedules.months[targetBillLabel] ??
+    Object.values(operatingSchedules.months)[0];
   const prevMonth = operatingSchedules.months[previousBillLabel];
   const currSchedMap = new Map((currMonth?.schedules ?? []).map((s) => [s.applianceId, s]));
   const prevSchedMap = new Map((prevMonth?.schedules ?? []).map((s) => [s.applianceId, s]));

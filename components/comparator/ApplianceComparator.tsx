@@ -33,10 +33,17 @@ export function ApplianceComparator({
   const globalControls = useSimulationStore((s) => s.globalControls);
   const setGlobalControl = useSimulationStore((s) => s.setGlobalControl);
 
-  const existingSample = appliances.find((a) => a.type === selectedType);
-  const alternatives = replacementOptions.filter((o) => o.applianceType === selectedType);
+  const availableTypeOptions = TYPE_OPTIONS.filter((t) =>
+    appliances.some((a) => a.type === t.type)
+  );
+  const activeType = availableTypeOptions.some((t) => t.type === selectedType)
+    ? selectedType
+    : availableTypeOptions[0]?.type ?? selectedType;
 
-  if (!existingSample) return null;
+  const existingSample = appliances.find((a) => a.type === activeType);
+  const alternatives = replacementOptions.filter((o) => o.applianceType === activeType);
+
+  if (!existingSample || alternatives.length === 0) return null;
 
   const comparisons = alternatives.map((opt) => ({
     opt,
@@ -79,7 +86,7 @@ export function ApplianceComparator({
               Select Appliance Type
             </label>
             <select
-              value={selectedType}
+              value={activeType}
               onChange={(e) => {
                 const t = e.target.value as ApplianceType;
                 setSelectedType(t);
@@ -88,7 +95,7 @@ export function ApplianceComparator({
               }}
               className="mt-1 w-full border-2 border-[#0A0A0A] bg-white px-3 py-2 font-mono text-xs font-bold"
             >
-              {TYPE_OPTIONS.map((t) => (
+              {availableTypeOptions.map((t) => (
                 <option key={t.type} value={t.type}>
                   {t.label}
                 </option>
@@ -203,14 +210,14 @@ export function ApplianceComparator({
                   </td>
                 ))}
               </tr>
-              {(selectedType === "ac" || selectedType === "fan") && (
+              {(activeType === "ac" || activeType === "fan") && (
                 <tr>
                   <td className="px-4 py-2.5 font-bold">Simulate Fleet Swap</td>
                   <td className="px-4 py-2.5 text-[#404040]">Baseline</td>
                   {comparisons.map(({ opt }) => {
                     const isApplied =
-                      (selectedType === "ac" && globalControls.acOptionId === opt.id) ||
-                      (selectedType === "fan" && globalControls.fanOptionId === opt.id);
+                      (activeType === "ac" && globalControls.acOptionId === opt.id) ||
+                      (activeType === "fan" && globalControls.fanOptionId === opt.id);
                     return (
                       <td key={opt.id} className="px-4 py-2.5">
                         <button
