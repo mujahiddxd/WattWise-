@@ -1,193 +1,162 @@
 import Link from "next/link";
-import { Zap, ArrowRight, Upload, Building2, Lock, CheckCircle2, AlertTriangle } from "lucide-react";
+import { Zap, Upload } from "lucide-react";
+import MeterHero from "@/components/landing/MeterHero";
 import { runHotelInvestigationEngine } from "@/lib/calculations";
-import { formatInr, formatSignedPct } from "@/lib/calculations/format";
+import { formatInr } from "@/lib/calculations/format";
 
 export const dynamic = "force-dynamic";
 
 export default function LandingPage() {
-  const { dataset, attribution, anomalies, reconciliation } = runHotelInvestigationEngine();
+  const { dataset, attribution, anomalies } = runHotelInvestigationEngine();
+  const { building, appliances } = dataset;
+  const current = attribution.currentBillInr;
+  const previous = current - attribution.totalBillDifferenceInr;
+  const perFloor = Math.round(building.totalRooms / building.floors);
+
+  const bars = [
+    { label: "Previous bill", value: previous, from: 0, color: "#C9CDD2" },
+    { label: "Longer billing period", value: attribution.billingPeriodImpactInr, from: previous, color: "#FACC15" },
+    { label: "Higher daily usage", value: attribution.usageIncreaseImpactInr, from: previous + attribution.billingPeriodImpactInr, color: "#FF4D4D" },
+    { label: "Current bill", value: current, from: 0, color: "#0A0A0A" },
+  ];
+  const stats = [
+    [formatInr(current), `${attribution.currentBillLabel} bill`],
+    [String(attribution.currentBillDays), "billing days"],
+    [String(attribution.currentDailyKwh), "kWh per day"],
+    [String(appliances.length), "appliances tracked"],
+  ];
+  const steps = [
+    ["Check the days", "Compare usage per day, so a longer bill is not mistaken for waste."],
+    ["Find unusual use", "Look through hourly records and room activity."],
+    ["Answer a few questions", "Tell WattWise what changed this month."],
+    ["Test a fix", "See projected savings before spending money."],
+  ];
+  const council = [
+    ["Forensics", "What changed in days and usage?"],
+    ["Efficiency", "Which appliances and charges matter?"],
+    ["Skeptic", "What else could explain it?"],
+    ["Chief Auditor", "What should you do first?"],
+  ];
 
   return (
     <div className="min-h-screen bg-canvas text-ink-primary">
-      {/* Top Bar */}
       <header className="border-b-[3px] border-[#0A0A0A] bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 md:px-6">
           <div className="flex items-center gap-2.5">
             <span className="flex h-9 w-9 items-center justify-center border-2 border-[#0A0A0A] bg-[#FACC15] shadow-[2px_2px_0px_#0A0A0A]">
               <Zap className="h-5 w-5 fill-[#0A0A0A] text-[#0A0A0A]" />
             </span>
-            <span className="font-display text-xl font-bold uppercase tracking-tight">
-              WATTWISE
-            </span>
+            <span className="font-display text-xl font-bold uppercase tracking-tight">WATTWISE</span>
           </div>
           <span className="synthetic-stamp">SYNTHETIC DEMO DATA</span>
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl space-y-10 px-4 py-12 md:px-6">
-        {/* Hero */}
-        <section className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
-          <div className="space-y-5 lg:col-span-7">
-            <div className="inline-flex items-center gap-2 border-2 border-[#0A0A0A] bg-white px-3 py-1 font-mono text-xs font-bold uppercase shadow-[3px_3px_0px_#0A0A0A]">
-              HLT-CA-04 · Forensic Utility Ledger
-            </div>
-            <h1 className="font-display text-5xl font-bold uppercase leading-[1.02] tracking-tight md:text-6xl">
-              WattWise
-            </h1>
-            <p className="font-display text-2xl font-bold tracking-tight text-[#0A0A0A]">
-              Know where your electricity went.
-            </p>
-            <p className="max-w-xl text-base leading-relaxed text-[#404040]">
-              Separate longer billing periods from genuine consumption increases. Inspect
-              reconciled 6-month meter data, trace every rupee to a permanent{" "}
-              <span className="font-mono font-bold text-[#0A0A0A]">[E#]</span> exhibit, and test
-              conservation scenarios with transparent assumptions.
-            </p>
-
-            <div className="flex flex-wrap gap-3 pt-2">
-              <Link
-                href="/dashboard"
-                className="btn-volt inline-flex items-center gap-2 px-6 py-3.5 text-sm"
-              >
-                Try Interactive Demo
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/dashboard?upload=1"
-                className="btn-secondary inline-flex items-center gap-2 px-6 py-3.5 text-sm uppercase"
-              >
-                <Upload className="h-4 w-4" />
-                Upload Electricity Data
-              </Link>
-            </div>
-          </div>
-
-          {/* Hotel Dossier Preview (driven by live engine, zero hardcoded fake values) */}
-          <div className="lg:col-span-5">
-            <div className="card-brutal-hero overflow-hidden bg-white">
-              <div className="flex items-center justify-between border-b-2 border-[#0A0A0A] bg-[#FF4D4D] px-4 py-2.5">
-                <span className="inline-flex items-center gap-1.5 font-display text-xs font-bold uppercase tracking-wider text-[#0A0A0A]">
-                  <AlertTriangle className="h-4 w-4" />
-                  Primary Demo · Live Snapshot
-                </span>
-                <span className="border-2 border-[#0A0A0A] bg-white px-2 py-0.5 font-mono text-[10px] font-bold">
-                  {dataset.building.historicalMonths} MONTHS
-                </span>
-              </div>
-
-              <div className="space-y-4 p-5">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h2 className="font-display text-xl font-bold uppercase tracking-tight">
-                      {dataset.building.name}
-                    </h2>
-                    <p className="font-mono text-xs text-[#404040]">
-                      {dataset.building.location.city}, {dataset.building.location.state} ·{" "}
-                      {dataset.building.floors} floors · {dataset.building.totalRooms} rooms
-                    </p>
-                  </div>
-                  <span className="flex h-10 w-10 items-center justify-center border-2 border-[#0A0A0A] bg-[#FACC15]">
-                    <Building2 className="h-5 w-5" />
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="border-2 border-[#0A0A0A] bg-[#F4F1EA] p-3">
-                    <p className="font-mono text-[10px] font-bold uppercase text-[#404040]">
-                      {attribution.currentBillLabel} Bill
-                    </p>
-                    <p className="mt-1 tabular-nums-mono text-2xl font-bold">
-                      {formatInr(attribution.currentBillInr)}
-                    </p>
-                    <p className="font-mono text-[11px] font-bold text-[#FF4D4D]">
-                      +{formatInr(attribution.totalBillDifferenceInr)} (
-                      {formatSignedPct(attribution.totalBillPctChange)})
-                    </p>
-                  </div>
-                  <div className="border-2 border-[#0A0A0A] bg-[#F4F1EA] p-3">
-                    <p className="font-mono text-[10px] font-bold uppercase text-[#404040]">
-                      Normalized Daily
-                    </p>
-                    <p className="mt-1 tabular-nums-mono text-2xl font-bold">
-                      {attribution.currentDailyKwh}
-                    </p>
-                    <p className="font-mono text-[11px] font-bold text-[#A855F7]">
-                      kWh/day ({formatSignedPct(attribution.dailyKwhPctChange)})
-                    </p>
-                  </div>
-                </div>
-
-                <div className="space-y-1.5 border-t-2 border-[#0A0A0A] pt-3 font-mono text-xs">
-                  <div className="flex items-center justify-between">
-                    <span>Extended billing period ({attribution.currentBillDays}d)</span>
-                    <span className="font-bold">+{formatInr(attribution.billingPeriodImpactInr)}</span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span>Higher daily usage</span>
-                    <span className="font-bold text-[#FF4D4D]">
-                      +{formatInr(attribution.usageIncreaseImpactInr)}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between pt-1 text-[#404040]">
-                    <span className="inline-flex items-center gap-1">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-[#22C55E]" />
-                      {reconciliation.allMonthsReconciled ? "All months reconciled" : "Check data"}
-                    </span>
-                    <span>{anomalies.length} flags detected</span>
-                  </div>
-                </div>
-              </div>
-            </div>
+      <main>
+        <div className="mx-auto grid min-h-[80vh] max-w-6xl grid-cols-1 items-center gap-10 px-4 py-10 md:px-6 lg:grid-cols-2">
+        <section className="space-y-6">
+          <h1 className="font-display text-5xl font-bold uppercase leading-[1.02] tracking-tight md:text-6xl">
+            Know where your electricity went.
+          </h1>
+          <p className="max-w-lg text-lg leading-relaxed text-[#404040]">
+            {dataset.building.name}&rsquo;s {attribution.currentBillLabel} bill rose by{" "}
+            <strong>{formatInr(attribution.totalBillDifferenceInr)}</strong>. Open the meter to see why.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/dashboard" className="btn-volt inline-flex items-center px-6 py-3.5 text-sm">
+              Try the hotel demo
+            </Link>
+            <Link href="/dashboard?upload=1" className="btn-secondary inline-flex items-center gap-2 px-6 py-3.5 text-sm uppercase">
+              <Upload className="h-4 w-4" />
+              Upload electricity data
+            </Link>
           </div>
         </section>
 
-        {/* Demo Environment Selector */}
-        <section className="space-y-4">
-          <h2 className="font-display text-sm font-bold uppercase tracking-wider text-[#404040]">
-            Select Investigation Scenario
-          </h2>
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            <Link
-              href="/dashboard"
-              className="card-brutal group flex flex-col justify-between border-t-[6px] border-t-[#22C55E] p-5 transition-all hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_#0A0A0A]"
-            >
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex border-2 border-[#0A0A0A] bg-[#22C55E] px-2 py-0.5 font-mono text-[11px] font-bold uppercase">
-                    Active · Stage 1
-                  </span>
-                  <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
-                </div>
-                <h3 className="font-display text-xl font-bold uppercase tracking-tight">
-                  {dataset.building.name}
-                </h3>
-                <p className="text-sm text-[#404040]">
-                  {dataset.building.totalRooms} rooms, {dataset.appliances.length} tracked
-                  appliances, 6 reconciled billing periods with seeded overnight & unoccupied AC
-                  anomalies.
-                </p>
-              </div>
-            </Link>
+        <MeterHero
+          readingKwh={Math.round(attribution.currentDailyKwh * attribution.currentBillDays)}
+          billDays={attribution.currentBillDays}
+          periodCost={attribution.billingPeriodImpactInr}
+          usageCost={attribution.usageIncreaseImpactInr}
+        />
+        </div>
 
-            <div className="flex flex-col justify-between border-2 border-dashed border-[#0A0A0A]/50 bg-[#F4F1EA] p-5 opacity-75">
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1 border-2 border-[#0A0A0A]/60 bg-white px-2 py-0.5 font-mono text-[11px] font-bold uppercase">
-                    <Lock className="h-3 w-3" />
-                    Locked · Stage 2
-                  </span>
-                </div>
-                <h3 className="font-display text-xl font-bold uppercase tracking-tight text-[#404040]">
-                  Small Business Demo (Gaming Café)
-                </h3>
-                <p className="text-sm text-[#404040]">
-                  Unlocks only after the Hotel demonstration passes its complete verification
-                  checkpoint.
-                </p>
+        <dl className="grid grid-cols-2 border-y-[3px] border-[#0A0A0A] bg-[#FACC15] md:grid-cols-4">
+          {stats.map(([value, label]) => (
+            <div key={label} className="p-6 text-center">
+              <dt className="text-sm font-bold">{label}</dt>
+              <dd className="font-display text-4xl font-bold">{value}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <section className="mx-auto max-w-6xl space-y-6 px-4 py-20 md:px-6">
+          <h2 className="font-display text-4xl font-bold">Where the extra money came from</h2>
+          {bars.map((bar) => (
+            <div key={bar.label} className="grid items-center gap-2 md:grid-cols-[14rem_1fr_7rem]">
+              <span className="font-bold">{bar.label}</span>
+              <div className="relative h-12 border-2 border-[#0A0A0A] bg-white">
+                <div
+                  className="absolute inset-y-0"
+                  style={{ left: `${(bar.from / current) * 100}%`, width: `${(bar.value / current) * 100}%`, background: bar.color }}
+                />
               </div>
+              <span className="font-mono font-bold">{formatInr(bar.value)}</span>
+            </div>
+          ))}
+        </section>
+
+        <section className="border-y-[3px] border-[#0A0A0A] bg-white">
+          <div className="mx-auto max-w-6xl space-y-8 px-4 py-20 md:px-6">
+            <h2 className="font-display text-4xl font-bold">How the investigation works</h2>
+            <ol className="grid gap-5 md:grid-cols-4">
+              {steps.map(([title, body], i) => (
+                <li key={title} className="border-t-[6px] border-[#0A0A0A] pt-4">
+                  <span className="font-display text-5xl font-bold">{i + 1}</span>
+                  <h3 className="mt-2 text-xl font-bold">{title}</h3>
+                  <p className="mt-1 text-[#404040]">{body}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section className="mx-auto grid max-w-6xl gap-12 px-4 py-20 md:px-6 lg:grid-cols-2">
+          <div className="space-y-4">
+            <h2 className="font-display text-4xl font-bold">Inside {building.name}</h2>
+            <p className="text-lg text-[#404040]">
+              {building.floors} floors, {building.totalRooms} rooms and {anomalies.length} flags waiting to be checked.
+            </p>
+            <div className="space-y-2 border-[3px] border-[#0A0A0A] bg-white p-4 shadow-[8px_8px_0px_#0A0A0A]">
+              {Array.from({ length: building.floors }, (_, f) => building.floors - f).map((floor) => (
+                <div key={floor} className="flex gap-2">
+                  {Array.from({ length: perFloor }, (_, r) => (
+                    <span key={r} className="flex-1 border-2 border-[#0A0A0A] bg-[#F4F1EA] py-3 text-center font-mono text-xs">
+                      {floor * 100 + r + 1}
+                    </span>
+                  ))}
+                </div>
+              ))}
             </div>
           </div>
+          <div className="space-y-4">
+            <h2 className="font-display text-4xl font-bold">Four AI reviewers</h2>
+            {council.map(([name, question]) => (
+              <div key={name} className="border-2 border-[#0A0A0A] bg-white p-4 shadow-[4px_4px_0px_#0A0A0A]">
+                <h3 className="text-lg font-bold">{name}</h3>
+                <p className="text-[#404040]">{question}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="space-y-6 bg-[#0A0A0A] px-4 py-20 text-center">
+          <h2 className="font-display text-4xl font-bold text-white">
+            {formatInr(attribution.usageIncreaseImpactInr)} still needs an explanation.
+          </h2>
+          <Link href="/dashboard" className="btn-volt inline-flex px-8 py-4">
+            Investigate the hotel
+          </Link>
         </section>
       </main>
     </div>
