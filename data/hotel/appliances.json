@@ -1,0 +1,4583 @@
+[
+  {
+    "id": "app-ac-101",
+    "brand": "Voltas",
+    "type": "ac",
+    "energyRating": "3★",
+    "capacity": "1.5 Ton",
+    "avgOperatingPowerWatts": 1200,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Assumed average compressor-on power 1,200W (synthetic). Effective daily energy uses active compressor hours.",
+    "zoneId": "room-101",
+    "zoneType": "room",
+    "roomNumber": "101",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-ac-4star-lg",
+      "opt-ac-5star-daikin"
+    ]
+  },
+  {
+    "id": "app-fan-101",
+    "brand": "Crompton",
+    "type": "fan",
+    "energyRating": "2★",
+    "capacity": "1200 mm",
+    "avgOperatingPowerWatts": 75,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Conventional induction ceiling fan assumed at 75W (synthetic).",
+    "zoneId": "room-101",
+    "zoneType": "room",
+    "roomNumber": "101",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-fan-bldc-atomberg",
+      "opt-fan-efficient-50w"
+    ]
+  },
+  {
+    "id": "app-led-101-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-101",
+    "zoneType": "room",
+    "roomNumber": "101",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-101-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-101",
+    "zoneType": "room",
+    "roomNumber": "101",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-tv-101",
+    "brand": "Samsung",
+    "type": "tv",
+    "energyRating": "3★",
+    "capacity": "32 inch",
+    "avgOperatingPowerWatts": 100,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "32-inch LED TV modeled at 100W average active power (synthetic).",
+    "zoneId": "room-101",
+    "zoneType": "room",
+    "roomNumber": "101",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-tv-5star-65w"
+    ]
+  },
+  {
+    "id": "app-wh-101",
+    "brand": "Racold",
+    "type": "water_heater",
+    "energyRating": "3★",
+    "capacity": "15 L",
+    "avgOperatingPowerWatts": 2000,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "15L storage geyser modeled at 2,000W heating element draw (synthetic).",
+    "zoneId": "room-101",
+    "zoneType": "room",
+    "roomNumber": "101",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-heater-5star-1600w"
+    ]
+  },
+  {
+    "id": "app-ac-102",
+    "brand": "Voltas",
+    "type": "ac",
+    "energyRating": "3★",
+    "capacity": "1.5 Ton",
+    "avgOperatingPowerWatts": 1200,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Assumed average compressor-on power 1,200W (synthetic). Effective daily energy uses active compressor hours.",
+    "zoneId": "room-102",
+    "zoneType": "room",
+    "roomNumber": "102",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-ac-4star-lg",
+      "opt-ac-5star-daikin"
+    ]
+  },
+  {
+    "id": "app-fan-102",
+    "brand": "Crompton",
+    "type": "fan",
+    "energyRating": "2★",
+    "capacity": "1200 mm",
+    "avgOperatingPowerWatts": 75,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Conventional induction ceiling fan assumed at 75W (synthetic).",
+    "zoneId": "room-102",
+    "zoneType": "room",
+    "roomNumber": "102",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-fan-bldc-atomberg",
+      "opt-fan-efficient-50w"
+    ]
+  },
+  {
+    "id": "app-led-102-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-102",
+    "zoneType": "room",
+    "roomNumber": "102",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-102-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-102",
+    "zoneType": "room",
+    "roomNumber": "102",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-tv-102",
+    "brand": "Samsung",
+    "type": "tv",
+    "energyRating": "3★",
+    "capacity": "32 inch",
+    "avgOperatingPowerWatts": 100,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "32-inch LED TV modeled at 100W average active power (synthetic).",
+    "zoneId": "room-102",
+    "zoneType": "room",
+    "roomNumber": "102",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-tv-5star-65w"
+    ]
+  },
+  {
+    "id": "app-wh-102",
+    "brand": "Racold",
+    "type": "water_heater",
+    "energyRating": "3★",
+    "capacity": "15 L",
+    "avgOperatingPowerWatts": 2000,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "15L storage geyser modeled at 2,000W heating element draw (synthetic).",
+    "zoneId": "room-102",
+    "zoneType": "room",
+    "roomNumber": "102",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-heater-5star-1600w"
+    ]
+  },
+  {
+    "id": "app-ac-103",
+    "brand": "Voltas",
+    "type": "ac",
+    "energyRating": "3★",
+    "capacity": "1.5 Ton",
+    "avgOperatingPowerWatts": 1200,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Assumed average compressor-on power 1,200W (synthetic). Effective daily energy uses active compressor hours.",
+    "zoneId": "room-103",
+    "zoneType": "room",
+    "roomNumber": "103",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-ac-4star-lg",
+      "opt-ac-5star-daikin"
+    ]
+  },
+  {
+    "id": "app-fan-103",
+    "brand": "Crompton",
+    "type": "fan",
+    "energyRating": "2★",
+    "capacity": "1200 mm",
+    "avgOperatingPowerWatts": 75,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Conventional induction ceiling fan assumed at 75W (synthetic).",
+    "zoneId": "room-103",
+    "zoneType": "room",
+    "roomNumber": "103",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-fan-bldc-atomberg",
+      "opt-fan-efficient-50w"
+    ]
+  },
+  {
+    "id": "app-led-103-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-103",
+    "zoneType": "room",
+    "roomNumber": "103",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-103-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-103",
+    "zoneType": "room",
+    "roomNumber": "103",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-tv-103",
+    "brand": "Samsung",
+    "type": "tv",
+    "energyRating": "3★",
+    "capacity": "32 inch",
+    "avgOperatingPowerWatts": 100,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "32-inch LED TV modeled at 100W average active power (synthetic).",
+    "zoneId": "room-103",
+    "zoneType": "room",
+    "roomNumber": "103",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-tv-5star-65w"
+    ]
+  },
+  {
+    "id": "app-wh-103",
+    "brand": "Racold",
+    "type": "water_heater",
+    "energyRating": "3★",
+    "capacity": "15 L",
+    "avgOperatingPowerWatts": 2000,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "15L storage geyser modeled at 2,000W heating element draw (synthetic).",
+    "zoneId": "room-103",
+    "zoneType": "room",
+    "roomNumber": "103",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-heater-5star-1600w"
+    ]
+  },
+  {
+    "id": "app-ac-104",
+    "brand": "Voltas",
+    "type": "ac",
+    "energyRating": "3★",
+    "capacity": "1.5 Ton",
+    "avgOperatingPowerWatts": 1200,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Assumed average compressor-on power 1,200W (synthetic). Effective daily energy uses active compressor hours.",
+    "zoneId": "room-104",
+    "zoneType": "room",
+    "roomNumber": "104",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-ac-4star-lg",
+      "opt-ac-5star-daikin"
+    ]
+  },
+  {
+    "id": "app-fan-104",
+    "brand": "Crompton",
+    "type": "fan",
+    "energyRating": "2★",
+    "capacity": "1200 mm",
+    "avgOperatingPowerWatts": 75,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Conventional induction ceiling fan assumed at 75W (synthetic).",
+    "zoneId": "room-104",
+    "zoneType": "room",
+    "roomNumber": "104",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-fan-bldc-atomberg",
+      "opt-fan-efficient-50w"
+    ]
+  },
+  {
+    "id": "app-led-104-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-104",
+    "zoneType": "room",
+    "roomNumber": "104",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-104-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-104",
+    "zoneType": "room",
+    "roomNumber": "104",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-tv-104",
+    "brand": "Samsung",
+    "type": "tv",
+    "energyRating": "3★",
+    "capacity": "32 inch",
+    "avgOperatingPowerWatts": 100,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "32-inch LED TV modeled at 100W average active power (synthetic).",
+    "zoneId": "room-104",
+    "zoneType": "room",
+    "roomNumber": "104",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-tv-5star-65w"
+    ]
+  },
+  {
+    "id": "app-wh-104",
+    "brand": "Racold",
+    "type": "water_heater",
+    "energyRating": "3★",
+    "capacity": "15 L",
+    "avgOperatingPowerWatts": 2000,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "15L storage geyser modeled at 2,000W heating element draw (synthetic).",
+    "zoneId": "room-104",
+    "zoneType": "room",
+    "roomNumber": "104",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-heater-5star-1600w"
+    ]
+  },
+  {
+    "id": "app-ac-105",
+    "brand": "Voltas",
+    "type": "ac",
+    "energyRating": "3★",
+    "capacity": "1.5 Ton",
+    "avgOperatingPowerWatts": 1200,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Assumed average compressor-on power 1,200W (synthetic). Effective daily energy uses active compressor hours.",
+    "zoneId": "room-105",
+    "zoneType": "room",
+    "roomNumber": "105",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-ac-4star-lg",
+      "opt-ac-5star-daikin"
+    ]
+  },
+  {
+    "id": "app-fan-105",
+    "brand": "Crompton",
+    "type": "fan",
+    "energyRating": "2★",
+    "capacity": "1200 mm",
+    "avgOperatingPowerWatts": 75,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Conventional induction ceiling fan assumed at 75W (synthetic).",
+    "zoneId": "room-105",
+    "zoneType": "room",
+    "roomNumber": "105",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-fan-bldc-atomberg",
+      "opt-fan-efficient-50w"
+    ]
+  },
+  {
+    "id": "app-led-105-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-105",
+    "zoneType": "room",
+    "roomNumber": "105",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-105-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-105",
+    "zoneType": "room",
+    "roomNumber": "105",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-tv-105",
+    "brand": "Samsung",
+    "type": "tv",
+    "energyRating": "3★",
+    "capacity": "32 inch",
+    "avgOperatingPowerWatts": 100,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "32-inch LED TV modeled at 100W average active power (synthetic).",
+    "zoneId": "room-105",
+    "zoneType": "room",
+    "roomNumber": "105",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-tv-5star-65w"
+    ]
+  },
+  {
+    "id": "app-wh-105",
+    "brand": "Racold",
+    "type": "water_heater",
+    "energyRating": "3★",
+    "capacity": "15 L",
+    "avgOperatingPowerWatts": 2000,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "15L storage geyser modeled at 2,000W heating element draw (synthetic).",
+    "zoneId": "room-105",
+    "zoneType": "room",
+    "roomNumber": "105",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-heater-5star-1600w"
+    ]
+  },
+  {
+    "id": "app-ac-106",
+    "brand": "Voltas",
+    "type": "ac",
+    "energyRating": "3★",
+    "capacity": "1.5 Ton",
+    "avgOperatingPowerWatts": 1200,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Assumed average compressor-on power 1,200W (synthetic). Effective daily energy uses active compressor hours.",
+    "zoneId": "room-106",
+    "zoneType": "room",
+    "roomNumber": "106",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-ac-4star-lg",
+      "opt-ac-5star-daikin"
+    ]
+  },
+  {
+    "id": "app-fan-106",
+    "brand": "Crompton",
+    "type": "fan",
+    "energyRating": "2★",
+    "capacity": "1200 mm",
+    "avgOperatingPowerWatts": 75,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Conventional induction ceiling fan assumed at 75W (synthetic).",
+    "zoneId": "room-106",
+    "zoneType": "room",
+    "roomNumber": "106",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-fan-bldc-atomberg",
+      "opt-fan-efficient-50w"
+    ]
+  },
+  {
+    "id": "app-led-106-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-106",
+    "zoneType": "room",
+    "roomNumber": "106",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-106-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-106",
+    "zoneType": "room",
+    "roomNumber": "106",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-tv-106",
+    "brand": "Samsung",
+    "type": "tv",
+    "energyRating": "3★",
+    "capacity": "32 inch",
+    "avgOperatingPowerWatts": 100,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "32-inch LED TV modeled at 100W average active power (synthetic).",
+    "zoneId": "room-106",
+    "zoneType": "room",
+    "roomNumber": "106",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-tv-5star-65w"
+    ]
+  },
+  {
+    "id": "app-wh-106",
+    "brand": "Racold",
+    "type": "water_heater",
+    "energyRating": "3★",
+    "capacity": "15 L",
+    "avgOperatingPowerWatts": 2000,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "15L storage geyser modeled at 2,000W heating element draw (synthetic).",
+    "zoneId": "room-106",
+    "zoneType": "room",
+    "roomNumber": "106",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-heater-5star-1600w"
+    ]
+  },
+  {
+    "id": "app-ac-107",
+    "brand": "Voltas",
+    "type": "ac",
+    "energyRating": "3★",
+    "capacity": "1.5 Ton",
+    "avgOperatingPowerWatts": 1200,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Assumed average compressor-on power 1,200W (synthetic). Effective daily energy uses active compressor hours.",
+    "zoneId": "room-107",
+    "zoneType": "room",
+    "roomNumber": "107",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-ac-4star-lg",
+      "opt-ac-5star-daikin"
+    ]
+  },
+  {
+    "id": "app-fan-107",
+    "brand": "Crompton",
+    "type": "fan",
+    "energyRating": "2★",
+    "capacity": "1200 mm",
+    "avgOperatingPowerWatts": 75,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Conventional induction ceiling fan assumed at 75W (synthetic).",
+    "zoneId": "room-107",
+    "zoneType": "room",
+    "roomNumber": "107",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-fan-bldc-atomberg",
+      "opt-fan-efficient-50w"
+    ]
+  },
+  {
+    "id": "app-led-107-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-107",
+    "zoneType": "room",
+    "roomNumber": "107",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-107-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-107",
+    "zoneType": "room",
+    "roomNumber": "107",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-tv-107",
+    "brand": "Samsung",
+    "type": "tv",
+    "energyRating": "3★",
+    "capacity": "32 inch",
+    "avgOperatingPowerWatts": 100,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "32-inch LED TV modeled at 100W average active power (synthetic).",
+    "zoneId": "room-107",
+    "zoneType": "room",
+    "roomNumber": "107",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-tv-5star-65w"
+    ]
+  },
+  {
+    "id": "app-wh-107",
+    "brand": "Racold",
+    "type": "water_heater",
+    "energyRating": "3★",
+    "capacity": "15 L",
+    "avgOperatingPowerWatts": 2000,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "15L storage geyser modeled at 2,000W heating element draw (synthetic).",
+    "zoneId": "room-107",
+    "zoneType": "room",
+    "roomNumber": "107",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-heater-5star-1600w"
+    ]
+  },
+  {
+    "id": "app-ac-108",
+    "brand": "Voltas",
+    "type": "ac",
+    "energyRating": "3★",
+    "capacity": "1.5 Ton",
+    "avgOperatingPowerWatts": 1200,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Assumed average compressor-on power 1,200W (synthetic). Effective daily energy uses active compressor hours.",
+    "zoneId": "room-108",
+    "zoneType": "room",
+    "roomNumber": "108",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-ac-4star-lg",
+      "opt-ac-5star-daikin"
+    ]
+  },
+  {
+    "id": "app-fan-108",
+    "brand": "Crompton",
+    "type": "fan",
+    "energyRating": "2★",
+    "capacity": "1200 mm",
+    "avgOperatingPowerWatts": 75,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Conventional induction ceiling fan assumed at 75W (synthetic).",
+    "zoneId": "room-108",
+    "zoneType": "room",
+    "roomNumber": "108",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-fan-bldc-atomberg",
+      "opt-fan-efficient-50w"
+    ]
+  },
+  {
+    "id": "app-led-108-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-108",
+    "zoneType": "room",
+    "roomNumber": "108",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-108-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-108",
+    "zoneType": "room",
+    "roomNumber": "108",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-tv-108",
+    "brand": "Samsung",
+    "type": "tv",
+    "energyRating": "3★",
+    "capacity": "32 inch",
+    "avgOperatingPowerWatts": 100,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "32-inch LED TV modeled at 100W average active power (synthetic).",
+    "zoneId": "room-108",
+    "zoneType": "room",
+    "roomNumber": "108",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-tv-5star-65w"
+    ]
+  },
+  {
+    "id": "app-wh-108",
+    "brand": "Racold",
+    "type": "water_heater",
+    "energyRating": "3★",
+    "capacity": "15 L",
+    "avgOperatingPowerWatts": 2000,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "15L storage geyser modeled at 2,000W heating element draw (synthetic).",
+    "zoneId": "room-108",
+    "zoneType": "room",
+    "roomNumber": "108",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-heater-5star-1600w"
+    ]
+  },
+  {
+    "id": "app-ac-201",
+    "brand": "Voltas",
+    "type": "ac",
+    "energyRating": "3★",
+    "capacity": "1.5 Ton",
+    "avgOperatingPowerWatts": 1200,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Assumed average compressor-on power 1,200W (synthetic). Effective daily energy uses active compressor hours.",
+    "zoneId": "room-201",
+    "zoneType": "room",
+    "roomNumber": "201",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-ac-4star-lg",
+      "opt-ac-5star-daikin"
+    ]
+  },
+  {
+    "id": "app-fan-201",
+    "brand": "Crompton",
+    "type": "fan",
+    "energyRating": "2★",
+    "capacity": "1200 mm",
+    "avgOperatingPowerWatts": 75,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Conventional induction ceiling fan assumed at 75W (synthetic).",
+    "zoneId": "room-201",
+    "zoneType": "room",
+    "roomNumber": "201",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-fan-bldc-atomberg",
+      "opt-fan-efficient-50w"
+    ]
+  },
+  {
+    "id": "app-led-201-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-201",
+    "zoneType": "room",
+    "roomNumber": "201",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-201-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-201",
+    "zoneType": "room",
+    "roomNumber": "201",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-tv-201",
+    "brand": "Samsung",
+    "type": "tv",
+    "energyRating": "3★",
+    "capacity": "32 inch",
+    "avgOperatingPowerWatts": 100,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "32-inch LED TV modeled at 100W average active power (synthetic).",
+    "zoneId": "room-201",
+    "zoneType": "room",
+    "roomNumber": "201",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-tv-5star-65w"
+    ]
+  },
+  {
+    "id": "app-wh-201",
+    "brand": "Racold",
+    "type": "water_heater",
+    "energyRating": "3★",
+    "capacity": "15 L",
+    "avgOperatingPowerWatts": 2000,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "15L storage geyser modeled at 2,000W heating element draw (synthetic).",
+    "zoneId": "room-201",
+    "zoneType": "room",
+    "roomNumber": "201",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-heater-5star-1600w"
+    ]
+  },
+  {
+    "id": "app-ac-202",
+    "brand": "Voltas",
+    "type": "ac",
+    "energyRating": "3★",
+    "capacity": "1.5 Ton",
+    "avgOperatingPowerWatts": 1200,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Assumed average compressor-on power 1,200W (synthetic). Effective daily energy uses active compressor hours.",
+    "zoneId": "room-202",
+    "zoneType": "room",
+    "roomNumber": "202",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-ac-4star-lg",
+      "opt-ac-5star-daikin"
+    ]
+  },
+  {
+    "id": "app-fan-202",
+    "brand": "Crompton",
+    "type": "fan",
+    "energyRating": "2★",
+    "capacity": "1200 mm",
+    "avgOperatingPowerWatts": 75,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Conventional induction ceiling fan assumed at 75W (synthetic).",
+    "zoneId": "room-202",
+    "zoneType": "room",
+    "roomNumber": "202",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-fan-bldc-atomberg",
+      "opt-fan-efficient-50w"
+    ]
+  },
+  {
+    "id": "app-led-202-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-202",
+    "zoneType": "room",
+    "roomNumber": "202",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-202-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-202",
+    "zoneType": "room",
+    "roomNumber": "202",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-tv-202",
+    "brand": "Samsung",
+    "type": "tv",
+    "energyRating": "3★",
+    "capacity": "32 inch",
+    "avgOperatingPowerWatts": 100,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "32-inch LED TV modeled at 100W average active power (synthetic).",
+    "zoneId": "room-202",
+    "zoneType": "room",
+    "roomNumber": "202",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-tv-5star-65w"
+    ]
+  },
+  {
+    "id": "app-wh-202",
+    "brand": "Racold",
+    "type": "water_heater",
+    "energyRating": "3★",
+    "capacity": "15 L",
+    "avgOperatingPowerWatts": 2000,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "15L storage geyser modeled at 2,000W heating element draw (synthetic).",
+    "zoneId": "room-202",
+    "zoneType": "room",
+    "roomNumber": "202",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-heater-5star-1600w"
+    ]
+  },
+  {
+    "id": "app-ac-203",
+    "brand": "Voltas",
+    "type": "ac",
+    "energyRating": "3★",
+    "capacity": "1.5 Ton",
+    "avgOperatingPowerWatts": 1200,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Assumed average compressor-on power 1,200W (synthetic). Effective daily energy uses active compressor hours.",
+    "zoneId": "room-203",
+    "zoneType": "room",
+    "roomNumber": "203",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-ac-4star-lg",
+      "opt-ac-5star-daikin"
+    ]
+  },
+  {
+    "id": "app-fan-203",
+    "brand": "Crompton",
+    "type": "fan",
+    "energyRating": "2★",
+    "capacity": "1200 mm",
+    "avgOperatingPowerWatts": 75,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Conventional induction ceiling fan assumed at 75W (synthetic).",
+    "zoneId": "room-203",
+    "zoneType": "room",
+    "roomNumber": "203",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-fan-bldc-atomberg",
+      "opt-fan-efficient-50w"
+    ]
+  },
+  {
+    "id": "app-led-203-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-203",
+    "zoneType": "room",
+    "roomNumber": "203",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-203-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-203",
+    "zoneType": "room",
+    "roomNumber": "203",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-tv-203",
+    "brand": "Samsung",
+    "type": "tv",
+    "energyRating": "3★",
+    "capacity": "32 inch",
+    "avgOperatingPowerWatts": 100,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "32-inch LED TV modeled at 100W average active power (synthetic).",
+    "zoneId": "room-203",
+    "zoneType": "room",
+    "roomNumber": "203",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-tv-5star-65w"
+    ]
+  },
+  {
+    "id": "app-wh-203",
+    "brand": "Racold",
+    "type": "water_heater",
+    "energyRating": "3★",
+    "capacity": "15 L",
+    "avgOperatingPowerWatts": 2000,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "15L storage geyser modeled at 2,000W heating element draw (synthetic).",
+    "zoneId": "room-203",
+    "zoneType": "room",
+    "roomNumber": "203",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-heater-5star-1600w"
+    ]
+  },
+  {
+    "id": "app-ac-204",
+    "brand": "Voltas",
+    "type": "ac",
+    "energyRating": "3★",
+    "capacity": "1.5 Ton",
+    "avgOperatingPowerWatts": 1200,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Assumed average compressor-on power 1,200W (synthetic). Effective daily energy uses active compressor hours.",
+    "zoneId": "room-204",
+    "zoneType": "room",
+    "roomNumber": "204",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-ac-4star-lg",
+      "opt-ac-5star-daikin"
+    ]
+  },
+  {
+    "id": "app-fan-204",
+    "brand": "Crompton",
+    "type": "fan",
+    "energyRating": "2★",
+    "capacity": "1200 mm",
+    "avgOperatingPowerWatts": 75,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Conventional induction ceiling fan assumed at 75W (synthetic).",
+    "zoneId": "room-204",
+    "zoneType": "room",
+    "roomNumber": "204",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-fan-bldc-atomberg",
+      "opt-fan-efficient-50w"
+    ]
+  },
+  {
+    "id": "app-led-204-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-204",
+    "zoneType": "room",
+    "roomNumber": "204",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-204-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-204",
+    "zoneType": "room",
+    "roomNumber": "204",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-tv-204",
+    "brand": "Samsung",
+    "type": "tv",
+    "energyRating": "3★",
+    "capacity": "32 inch",
+    "avgOperatingPowerWatts": 100,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "32-inch LED TV modeled at 100W average active power (synthetic).",
+    "zoneId": "room-204",
+    "zoneType": "room",
+    "roomNumber": "204",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-tv-5star-65w"
+    ]
+  },
+  {
+    "id": "app-wh-204",
+    "brand": "Racold",
+    "type": "water_heater",
+    "energyRating": "3★",
+    "capacity": "15 L",
+    "avgOperatingPowerWatts": 2000,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "15L storage geyser modeled at 2,000W heating element draw (synthetic).",
+    "zoneId": "room-204",
+    "zoneType": "room",
+    "roomNumber": "204",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-heater-5star-1600w"
+    ]
+  },
+  {
+    "id": "app-ac-205",
+    "brand": "Voltas",
+    "type": "ac",
+    "energyRating": "3★",
+    "capacity": "1.5 Ton",
+    "avgOperatingPowerWatts": 1200,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Assumed average compressor-on power 1,200W (synthetic). Effective daily energy uses active compressor hours.",
+    "zoneId": "room-205",
+    "zoneType": "room",
+    "roomNumber": "205",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-ac-4star-lg",
+      "opt-ac-5star-daikin"
+    ]
+  },
+  {
+    "id": "app-fan-205",
+    "brand": "Crompton",
+    "type": "fan",
+    "energyRating": "2★",
+    "capacity": "1200 mm",
+    "avgOperatingPowerWatts": 75,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Conventional induction ceiling fan assumed at 75W (synthetic).",
+    "zoneId": "room-205",
+    "zoneType": "room",
+    "roomNumber": "205",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-fan-bldc-atomberg",
+      "opt-fan-efficient-50w"
+    ]
+  },
+  {
+    "id": "app-led-205-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-205",
+    "zoneType": "room",
+    "roomNumber": "205",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-205-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-205",
+    "zoneType": "room",
+    "roomNumber": "205",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-tv-205",
+    "brand": "Samsung",
+    "type": "tv",
+    "energyRating": "3★",
+    "capacity": "32 inch",
+    "avgOperatingPowerWatts": 100,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "32-inch LED TV modeled at 100W average active power (synthetic).",
+    "zoneId": "room-205",
+    "zoneType": "room",
+    "roomNumber": "205",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-tv-5star-65w"
+    ]
+  },
+  {
+    "id": "app-wh-205",
+    "brand": "Racold",
+    "type": "water_heater",
+    "energyRating": "3★",
+    "capacity": "15 L",
+    "avgOperatingPowerWatts": 2000,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "15L storage geyser modeled at 2,000W heating element draw (synthetic).",
+    "zoneId": "room-205",
+    "zoneType": "room",
+    "roomNumber": "205",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-heater-5star-1600w"
+    ]
+  },
+  {
+    "id": "app-ac-206",
+    "brand": "Voltas",
+    "type": "ac",
+    "energyRating": "3★",
+    "capacity": "1.5 Ton",
+    "avgOperatingPowerWatts": 1200,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Assumed average compressor-on power 1,200W (synthetic). Effective daily energy uses active compressor hours.",
+    "zoneId": "room-206",
+    "zoneType": "room",
+    "roomNumber": "206",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-ac-4star-lg",
+      "opt-ac-5star-daikin"
+    ]
+  },
+  {
+    "id": "app-fan-206",
+    "brand": "Crompton",
+    "type": "fan",
+    "energyRating": "2★",
+    "capacity": "1200 mm",
+    "avgOperatingPowerWatts": 75,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Conventional induction ceiling fan assumed at 75W (synthetic).",
+    "zoneId": "room-206",
+    "zoneType": "room",
+    "roomNumber": "206",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-fan-bldc-atomberg",
+      "opt-fan-efficient-50w"
+    ]
+  },
+  {
+    "id": "app-led-206-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-206",
+    "zoneType": "room",
+    "roomNumber": "206",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-206-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-206",
+    "zoneType": "room",
+    "roomNumber": "206",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-tv-206",
+    "brand": "Samsung",
+    "type": "tv",
+    "energyRating": "3★",
+    "capacity": "32 inch",
+    "avgOperatingPowerWatts": 100,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "32-inch LED TV modeled at 100W average active power (synthetic).",
+    "zoneId": "room-206",
+    "zoneType": "room",
+    "roomNumber": "206",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-tv-5star-65w"
+    ]
+  },
+  {
+    "id": "app-wh-206",
+    "brand": "Racold",
+    "type": "water_heater",
+    "energyRating": "3★",
+    "capacity": "15 L",
+    "avgOperatingPowerWatts": 2000,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "15L storage geyser modeled at 2,000W heating element draw (synthetic).",
+    "zoneId": "room-206",
+    "zoneType": "room",
+    "roomNumber": "206",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-heater-5star-1600w"
+    ]
+  },
+  {
+    "id": "app-ac-207",
+    "brand": "Voltas",
+    "type": "ac",
+    "energyRating": "3★",
+    "capacity": "1.5 Ton",
+    "avgOperatingPowerWatts": 1200,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Assumed average compressor-on power 1,200W (synthetic). Effective daily energy uses active compressor hours.",
+    "zoneId": "room-207",
+    "zoneType": "room",
+    "roomNumber": "207",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-ac-4star-lg",
+      "opt-ac-5star-daikin"
+    ]
+  },
+  {
+    "id": "app-fan-207",
+    "brand": "Crompton",
+    "type": "fan",
+    "energyRating": "2★",
+    "capacity": "1200 mm",
+    "avgOperatingPowerWatts": 75,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Conventional induction ceiling fan assumed at 75W (synthetic).",
+    "zoneId": "room-207",
+    "zoneType": "room",
+    "roomNumber": "207",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-fan-bldc-atomberg",
+      "opt-fan-efficient-50w"
+    ]
+  },
+  {
+    "id": "app-led-207-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-207",
+    "zoneType": "room",
+    "roomNumber": "207",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-207-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-207",
+    "zoneType": "room",
+    "roomNumber": "207",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-tv-207",
+    "brand": "Samsung",
+    "type": "tv",
+    "energyRating": "3★",
+    "capacity": "32 inch",
+    "avgOperatingPowerWatts": 100,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "32-inch LED TV modeled at 100W average active power (synthetic).",
+    "zoneId": "room-207",
+    "zoneType": "room",
+    "roomNumber": "207",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-tv-5star-65w"
+    ]
+  },
+  {
+    "id": "app-wh-207",
+    "brand": "Racold",
+    "type": "water_heater",
+    "energyRating": "3★",
+    "capacity": "15 L",
+    "avgOperatingPowerWatts": 2000,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "15L storage geyser modeled at 2,000W heating element draw (synthetic).",
+    "zoneId": "room-207",
+    "zoneType": "room",
+    "roomNumber": "207",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-heater-5star-1600w"
+    ]
+  },
+  {
+    "id": "app-ac-208",
+    "brand": "Voltas",
+    "type": "ac",
+    "energyRating": "3★",
+    "capacity": "1.5 Ton",
+    "avgOperatingPowerWatts": 1200,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Assumed average compressor-on power 1,200W (synthetic). Effective daily energy uses active compressor hours.",
+    "zoneId": "room-208",
+    "zoneType": "room",
+    "roomNumber": "208",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-ac-4star-lg",
+      "opt-ac-5star-daikin"
+    ]
+  },
+  {
+    "id": "app-fan-208",
+    "brand": "Crompton",
+    "type": "fan",
+    "energyRating": "2★",
+    "capacity": "1200 mm",
+    "avgOperatingPowerWatts": 75,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Conventional induction ceiling fan assumed at 75W (synthetic).",
+    "zoneId": "room-208",
+    "zoneType": "room",
+    "roomNumber": "208",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-fan-bldc-atomberg",
+      "opt-fan-efficient-50w"
+    ]
+  },
+  {
+    "id": "app-led-208-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-208",
+    "zoneType": "room",
+    "roomNumber": "208",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-208-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-208",
+    "zoneType": "room",
+    "roomNumber": "208",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-tv-208",
+    "brand": "Samsung",
+    "type": "tv",
+    "energyRating": "3★",
+    "capacity": "32 inch",
+    "avgOperatingPowerWatts": 100,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "32-inch LED TV modeled at 100W average active power (synthetic).",
+    "zoneId": "room-208",
+    "zoneType": "room",
+    "roomNumber": "208",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-tv-5star-65w"
+    ]
+  },
+  {
+    "id": "app-wh-208",
+    "brand": "Racold",
+    "type": "water_heater",
+    "energyRating": "3★",
+    "capacity": "15 L",
+    "avgOperatingPowerWatts": 2000,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "15L storage geyser modeled at 2,000W heating element draw (synthetic).",
+    "zoneId": "room-208",
+    "zoneType": "room",
+    "roomNumber": "208",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-heater-5star-1600w"
+    ]
+  },
+  {
+    "id": "app-ac-301",
+    "brand": "Voltas",
+    "type": "ac",
+    "energyRating": "3★",
+    "capacity": "1.5 Ton",
+    "avgOperatingPowerWatts": 1200,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Assumed average compressor-on power 1,200W (synthetic). Effective daily energy uses active compressor hours.",
+    "zoneId": "room-301",
+    "zoneType": "room",
+    "roomNumber": "301",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-ac-4star-lg",
+      "opt-ac-5star-daikin"
+    ]
+  },
+  {
+    "id": "app-fan-301",
+    "brand": "Crompton",
+    "type": "fan",
+    "energyRating": "2★",
+    "capacity": "1200 mm",
+    "avgOperatingPowerWatts": 75,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Conventional induction ceiling fan assumed at 75W (synthetic).",
+    "zoneId": "room-301",
+    "zoneType": "room",
+    "roomNumber": "301",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-fan-bldc-atomberg",
+      "opt-fan-efficient-50w"
+    ]
+  },
+  {
+    "id": "app-led-301-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-301",
+    "zoneType": "room",
+    "roomNumber": "301",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-301-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-301",
+    "zoneType": "room",
+    "roomNumber": "301",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-tv-301",
+    "brand": "Samsung",
+    "type": "tv",
+    "energyRating": "3★",
+    "capacity": "32 inch",
+    "avgOperatingPowerWatts": 100,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "32-inch LED TV modeled at 100W average active power (synthetic).",
+    "zoneId": "room-301",
+    "zoneType": "room",
+    "roomNumber": "301",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-tv-5star-65w"
+    ]
+  },
+  {
+    "id": "app-wh-301",
+    "brand": "Racold",
+    "type": "water_heater",
+    "energyRating": "3★",
+    "capacity": "15 L",
+    "avgOperatingPowerWatts": 2000,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "15L storage geyser modeled at 2,000W heating element draw (synthetic).",
+    "zoneId": "room-301",
+    "zoneType": "room",
+    "roomNumber": "301",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-heater-5star-1600w"
+    ]
+  },
+  {
+    "id": "app-ac-302",
+    "brand": "Voltas",
+    "type": "ac",
+    "energyRating": "3★",
+    "capacity": "1.5 Ton",
+    "avgOperatingPowerWatts": 1200,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Assumed average compressor-on power 1,200W (synthetic). Effective daily energy uses active compressor hours.",
+    "zoneId": "room-302",
+    "zoneType": "room",
+    "roomNumber": "302",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-ac-4star-lg",
+      "opt-ac-5star-daikin"
+    ]
+  },
+  {
+    "id": "app-fan-302",
+    "brand": "Crompton",
+    "type": "fan",
+    "energyRating": "2★",
+    "capacity": "1200 mm",
+    "avgOperatingPowerWatts": 75,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Conventional induction ceiling fan assumed at 75W (synthetic).",
+    "zoneId": "room-302",
+    "zoneType": "room",
+    "roomNumber": "302",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-fan-bldc-atomberg",
+      "opt-fan-efficient-50w"
+    ]
+  },
+  {
+    "id": "app-led-302-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-302",
+    "zoneType": "room",
+    "roomNumber": "302",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-302-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-302",
+    "zoneType": "room",
+    "roomNumber": "302",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-tv-302",
+    "brand": "Samsung",
+    "type": "tv",
+    "energyRating": "3★",
+    "capacity": "32 inch",
+    "avgOperatingPowerWatts": 100,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "32-inch LED TV modeled at 100W average active power (synthetic).",
+    "zoneId": "room-302",
+    "zoneType": "room",
+    "roomNumber": "302",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-tv-5star-65w"
+    ]
+  },
+  {
+    "id": "app-wh-302",
+    "brand": "Racold",
+    "type": "water_heater",
+    "energyRating": "3★",
+    "capacity": "15 L",
+    "avgOperatingPowerWatts": 2000,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "15L storage geyser modeled at 2,000W heating element draw (synthetic).",
+    "zoneId": "room-302",
+    "zoneType": "room",
+    "roomNumber": "302",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-heater-5star-1600w"
+    ]
+  },
+  {
+    "id": "app-ac-303",
+    "brand": "Voltas",
+    "type": "ac",
+    "energyRating": "3★",
+    "capacity": "1.5 Ton",
+    "avgOperatingPowerWatts": 1200,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Assumed average compressor-on power 1,200W (synthetic). Effective daily energy uses active compressor hours.",
+    "zoneId": "room-303",
+    "zoneType": "room",
+    "roomNumber": "303",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-ac-4star-lg",
+      "opt-ac-5star-daikin"
+    ]
+  },
+  {
+    "id": "app-fan-303",
+    "brand": "Crompton",
+    "type": "fan",
+    "energyRating": "2★",
+    "capacity": "1200 mm",
+    "avgOperatingPowerWatts": 75,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Conventional induction ceiling fan assumed at 75W (synthetic).",
+    "zoneId": "room-303",
+    "zoneType": "room",
+    "roomNumber": "303",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-fan-bldc-atomberg",
+      "opt-fan-efficient-50w"
+    ]
+  },
+  {
+    "id": "app-led-303-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-303",
+    "zoneType": "room",
+    "roomNumber": "303",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-303-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-303",
+    "zoneType": "room",
+    "roomNumber": "303",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-tv-303",
+    "brand": "Samsung",
+    "type": "tv",
+    "energyRating": "3★",
+    "capacity": "32 inch",
+    "avgOperatingPowerWatts": 100,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "32-inch LED TV modeled at 100W average active power (synthetic).",
+    "zoneId": "room-303",
+    "zoneType": "room",
+    "roomNumber": "303",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-tv-5star-65w"
+    ]
+  },
+  {
+    "id": "app-wh-303",
+    "brand": "Racold",
+    "type": "water_heater",
+    "energyRating": "3★",
+    "capacity": "15 L",
+    "avgOperatingPowerWatts": 2000,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "15L storage geyser modeled at 2,000W heating element draw (synthetic).",
+    "zoneId": "room-303",
+    "zoneType": "room",
+    "roomNumber": "303",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-heater-5star-1600w"
+    ]
+  },
+  {
+    "id": "app-ac-304",
+    "brand": "Voltas",
+    "type": "ac",
+    "energyRating": "3★",
+    "capacity": "1.5 Ton",
+    "avgOperatingPowerWatts": 1200,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Assumed average compressor-on power 1,200W (synthetic). Effective daily energy uses active compressor hours.",
+    "zoneId": "room-304",
+    "zoneType": "room",
+    "roomNumber": "304",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-ac-4star-lg",
+      "opt-ac-5star-daikin"
+    ]
+  },
+  {
+    "id": "app-fan-304",
+    "brand": "Crompton",
+    "type": "fan",
+    "energyRating": "2★",
+    "capacity": "1200 mm",
+    "avgOperatingPowerWatts": 75,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Conventional induction ceiling fan assumed at 75W (synthetic).",
+    "zoneId": "room-304",
+    "zoneType": "room",
+    "roomNumber": "304",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-fan-bldc-atomberg",
+      "opt-fan-efficient-50w"
+    ]
+  },
+  {
+    "id": "app-led-304-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-304",
+    "zoneType": "room",
+    "roomNumber": "304",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-304-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-304",
+    "zoneType": "room",
+    "roomNumber": "304",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-tv-304",
+    "brand": "Samsung",
+    "type": "tv",
+    "energyRating": "3★",
+    "capacity": "32 inch",
+    "avgOperatingPowerWatts": 100,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "32-inch LED TV modeled at 100W average active power (synthetic).",
+    "zoneId": "room-304",
+    "zoneType": "room",
+    "roomNumber": "304",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-tv-5star-65w"
+    ]
+  },
+  {
+    "id": "app-wh-304",
+    "brand": "Racold",
+    "type": "water_heater",
+    "energyRating": "3★",
+    "capacity": "15 L",
+    "avgOperatingPowerWatts": 2000,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "15L storage geyser modeled at 2,000W heating element draw (synthetic).",
+    "zoneId": "room-304",
+    "zoneType": "room",
+    "roomNumber": "304",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-heater-5star-1600w"
+    ]
+  },
+  {
+    "id": "app-ac-305",
+    "brand": "Voltas",
+    "type": "ac",
+    "energyRating": "3★",
+    "capacity": "1.5 Ton",
+    "avgOperatingPowerWatts": 1200,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Assumed average compressor-on power 1,200W (synthetic). Effective daily energy uses active compressor hours.",
+    "zoneId": "room-305",
+    "zoneType": "room",
+    "roomNumber": "305",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-ac-4star-lg",
+      "opt-ac-5star-daikin"
+    ]
+  },
+  {
+    "id": "app-fan-305",
+    "brand": "Crompton",
+    "type": "fan",
+    "energyRating": "2★",
+    "capacity": "1200 mm",
+    "avgOperatingPowerWatts": 75,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Conventional induction ceiling fan assumed at 75W (synthetic).",
+    "zoneId": "room-305",
+    "zoneType": "room",
+    "roomNumber": "305",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-fan-bldc-atomberg",
+      "opt-fan-efficient-50w"
+    ]
+  },
+  {
+    "id": "app-led-305-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-305",
+    "zoneType": "room",
+    "roomNumber": "305",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-305-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-305",
+    "zoneType": "room",
+    "roomNumber": "305",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-tv-305",
+    "brand": "Samsung",
+    "type": "tv",
+    "energyRating": "3★",
+    "capacity": "32 inch",
+    "avgOperatingPowerWatts": 100,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "32-inch LED TV modeled at 100W average active power (synthetic).",
+    "zoneId": "room-305",
+    "zoneType": "room",
+    "roomNumber": "305",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-tv-5star-65w"
+    ]
+  },
+  {
+    "id": "app-ac-306",
+    "brand": "Voltas",
+    "type": "ac",
+    "energyRating": "3★",
+    "capacity": "1.5 Ton",
+    "avgOperatingPowerWatts": 1200,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Assumed average compressor-on power 1,200W (synthetic). Effective daily energy uses active compressor hours.",
+    "zoneId": "room-306",
+    "zoneType": "room",
+    "roomNumber": "306",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-ac-4star-lg",
+      "opt-ac-5star-daikin"
+    ]
+  },
+  {
+    "id": "app-fan-306",
+    "brand": "Crompton",
+    "type": "fan",
+    "energyRating": "2★",
+    "capacity": "1200 mm",
+    "avgOperatingPowerWatts": 75,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Conventional induction ceiling fan assumed at 75W (synthetic).",
+    "zoneId": "room-306",
+    "zoneType": "room",
+    "roomNumber": "306",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-fan-bldc-atomberg",
+      "opt-fan-efficient-50w"
+    ]
+  },
+  {
+    "id": "app-led-306-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-306",
+    "zoneType": "room",
+    "roomNumber": "306",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-306-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-306",
+    "zoneType": "room",
+    "roomNumber": "306",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-tv-306",
+    "brand": "Samsung",
+    "type": "tv",
+    "energyRating": "3★",
+    "capacity": "32 inch",
+    "avgOperatingPowerWatts": 100,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "32-inch LED TV modeled at 100W average active power (synthetic).",
+    "zoneId": "room-306",
+    "zoneType": "room",
+    "roomNumber": "306",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-tv-5star-65w"
+    ]
+  },
+  {
+    "id": "app-ac-307",
+    "brand": "Voltas",
+    "type": "ac",
+    "energyRating": "3★",
+    "capacity": "1.5 Ton",
+    "avgOperatingPowerWatts": 1200,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Assumed average compressor-on power 1,200W (synthetic). Effective daily energy uses active compressor hours.",
+    "zoneId": "room-307",
+    "zoneType": "room",
+    "roomNumber": "307",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-ac-4star-lg",
+      "opt-ac-5star-daikin"
+    ]
+  },
+  {
+    "id": "app-fan-307",
+    "brand": "Crompton",
+    "type": "fan",
+    "energyRating": "2★",
+    "capacity": "1200 mm",
+    "avgOperatingPowerWatts": 75,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Conventional induction ceiling fan assumed at 75W (synthetic).",
+    "zoneId": "room-307",
+    "zoneType": "room",
+    "roomNumber": "307",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-fan-bldc-atomberg",
+      "opt-fan-efficient-50w"
+    ]
+  },
+  {
+    "id": "app-led-307-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-307",
+    "zoneType": "room",
+    "roomNumber": "307",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-307-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-307",
+    "zoneType": "room",
+    "roomNumber": "307",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-tv-307",
+    "brand": "Samsung",
+    "type": "tv",
+    "energyRating": "3★",
+    "capacity": "32 inch",
+    "avgOperatingPowerWatts": 100,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "32-inch LED TV modeled at 100W average active power (synthetic).",
+    "zoneId": "room-307",
+    "zoneType": "room",
+    "roomNumber": "307",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-tv-5star-65w"
+    ]
+  },
+  {
+    "id": "app-ac-308",
+    "brand": "Voltas",
+    "type": "ac",
+    "energyRating": "3★",
+    "capacity": "1.5 Ton",
+    "avgOperatingPowerWatts": 1200,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Assumed average compressor-on power 1,200W (synthetic). Effective daily energy uses active compressor hours.",
+    "zoneId": "room-308",
+    "zoneType": "room",
+    "roomNumber": "308",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-ac-4star-lg",
+      "opt-ac-5star-daikin"
+    ]
+  },
+  {
+    "id": "app-fan-308",
+    "brand": "Crompton",
+    "type": "fan",
+    "energyRating": "2★",
+    "capacity": "1200 mm",
+    "avgOperatingPowerWatts": 75,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Conventional induction ceiling fan assumed at 75W (synthetic).",
+    "zoneId": "room-308",
+    "zoneType": "room",
+    "roomNumber": "308",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-fan-bldc-atomberg",
+      "opt-fan-efficient-50w"
+    ]
+  },
+  {
+    "id": "app-led-308-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-308",
+    "zoneType": "room",
+    "roomNumber": "308",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-308-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-308",
+    "zoneType": "room",
+    "roomNumber": "308",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-tv-308",
+    "brand": "Samsung",
+    "type": "tv",
+    "energyRating": "3★",
+    "capacity": "32 inch",
+    "avgOperatingPowerWatts": 100,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "32-inch LED TV modeled at 100W average active power (synthetic).",
+    "zoneId": "room-308",
+    "zoneType": "room",
+    "roomNumber": "308",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-tv-5star-65w"
+    ]
+  },
+  {
+    "id": "app-ac-401",
+    "brand": "Voltas",
+    "type": "ac",
+    "energyRating": "3★",
+    "capacity": "1.5 Ton",
+    "avgOperatingPowerWatts": 1200,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Assumed average compressor-on power 1,200W (synthetic). Effective daily energy uses active compressor hours.",
+    "zoneId": "room-401",
+    "zoneType": "room",
+    "roomNumber": "401",
+    "floor": 4,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-ac-4star-lg",
+      "opt-ac-5star-daikin"
+    ]
+  },
+  {
+    "id": "app-fan-401",
+    "brand": "Crompton",
+    "type": "fan",
+    "energyRating": "2★",
+    "capacity": "1200 mm",
+    "avgOperatingPowerWatts": 75,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Conventional induction ceiling fan assumed at 75W (synthetic).",
+    "zoneId": "room-401",
+    "zoneType": "room",
+    "roomNumber": "401",
+    "floor": 4,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-fan-bldc-atomberg",
+      "opt-fan-efficient-50w"
+    ]
+  },
+  {
+    "id": "app-led-401-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-401",
+    "zoneType": "room",
+    "roomNumber": "401",
+    "floor": 4,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-401-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-401",
+    "zoneType": "room",
+    "roomNumber": "401",
+    "floor": 4,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-tv-401",
+    "brand": "Samsung",
+    "type": "tv",
+    "energyRating": "3★",
+    "capacity": "32 inch",
+    "avgOperatingPowerWatts": 100,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "32-inch LED TV modeled at 100W average active power (synthetic).",
+    "zoneId": "room-401",
+    "zoneType": "room",
+    "roomNumber": "401",
+    "floor": 4,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-tv-5star-65w"
+    ]
+  },
+  {
+    "id": "app-ac-402",
+    "brand": "Voltas",
+    "type": "ac",
+    "energyRating": "3★",
+    "capacity": "1.5 Ton",
+    "avgOperatingPowerWatts": 1200,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Assumed average compressor-on power 1,200W (synthetic). Effective daily energy uses active compressor hours.",
+    "zoneId": "room-402",
+    "zoneType": "room",
+    "roomNumber": "402",
+    "floor": 4,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-ac-4star-lg",
+      "opt-ac-5star-daikin"
+    ]
+  },
+  {
+    "id": "app-fan-402",
+    "brand": "Crompton",
+    "type": "fan",
+    "energyRating": "2★",
+    "capacity": "1200 mm",
+    "avgOperatingPowerWatts": 75,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Conventional induction ceiling fan assumed at 75W (synthetic).",
+    "zoneId": "room-402",
+    "zoneType": "room",
+    "roomNumber": "402",
+    "floor": 4,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-fan-bldc-atomberg",
+      "opt-fan-efficient-50w"
+    ]
+  },
+  {
+    "id": "app-led-402-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-402",
+    "zoneType": "room",
+    "roomNumber": "402",
+    "floor": 4,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-402-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-402",
+    "zoneType": "room",
+    "roomNumber": "402",
+    "floor": 4,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-tv-402",
+    "brand": "Samsung",
+    "type": "tv",
+    "energyRating": "3★",
+    "capacity": "32 inch",
+    "avgOperatingPowerWatts": 100,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "32-inch LED TV modeled at 100W average active power (synthetic).",
+    "zoneId": "room-402",
+    "zoneType": "room",
+    "roomNumber": "402",
+    "floor": 4,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-tv-5star-65w"
+    ]
+  },
+  {
+    "id": "app-ac-403",
+    "brand": "Voltas",
+    "type": "ac",
+    "energyRating": "3★",
+    "capacity": "1.5 Ton",
+    "avgOperatingPowerWatts": 1200,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Assumed average compressor-on power 1,200W (synthetic). Effective daily energy uses active compressor hours.",
+    "zoneId": "room-403",
+    "zoneType": "room",
+    "roomNumber": "403",
+    "floor": 4,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-ac-4star-lg",
+      "opt-ac-5star-daikin"
+    ]
+  },
+  {
+    "id": "app-fan-403",
+    "brand": "Crompton",
+    "type": "fan",
+    "energyRating": "2★",
+    "capacity": "1200 mm",
+    "avgOperatingPowerWatts": 75,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Conventional induction ceiling fan assumed at 75W (synthetic).",
+    "zoneId": "room-403",
+    "zoneType": "room",
+    "roomNumber": "403",
+    "floor": 4,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-fan-bldc-atomberg",
+      "opt-fan-efficient-50w"
+    ]
+  },
+  {
+    "id": "app-led-403-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-403",
+    "zoneType": "room",
+    "roomNumber": "403",
+    "floor": 4,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-403-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-403",
+    "zoneType": "room",
+    "roomNumber": "403",
+    "floor": 4,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-tv-403",
+    "brand": "Samsung",
+    "type": "tv",
+    "energyRating": "3★",
+    "capacity": "32 inch",
+    "avgOperatingPowerWatts": 100,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "32-inch LED TV modeled at 100W average active power (synthetic).",
+    "zoneId": "room-403",
+    "zoneType": "room",
+    "roomNumber": "403",
+    "floor": 4,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-tv-5star-65w"
+    ]
+  },
+  {
+    "id": "app-ac-404",
+    "brand": "Voltas",
+    "type": "ac",
+    "energyRating": "3★",
+    "capacity": "1.5 Ton",
+    "avgOperatingPowerWatts": 1200,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Assumed average compressor-on power 1,200W (synthetic). Effective daily energy uses active compressor hours.",
+    "zoneId": "room-404",
+    "zoneType": "room",
+    "roomNumber": "404",
+    "floor": 4,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-ac-4star-lg",
+      "opt-ac-5star-daikin"
+    ]
+  },
+  {
+    "id": "app-fan-404",
+    "brand": "Crompton",
+    "type": "fan",
+    "energyRating": "2★",
+    "capacity": "1200 mm",
+    "avgOperatingPowerWatts": 75,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Conventional induction ceiling fan assumed at 75W (synthetic).",
+    "zoneId": "room-404",
+    "zoneType": "room",
+    "roomNumber": "404",
+    "floor": 4,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-fan-bldc-atomberg",
+      "opt-fan-efficient-50w"
+    ]
+  },
+  {
+    "id": "app-led-404-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-404",
+    "zoneType": "room",
+    "roomNumber": "404",
+    "floor": 4,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-404-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-404",
+    "zoneType": "room",
+    "roomNumber": "404",
+    "floor": 4,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-tv-404",
+    "brand": "Samsung",
+    "type": "tv",
+    "energyRating": "3★",
+    "capacity": "32 inch",
+    "avgOperatingPowerWatts": 100,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "32-inch LED TV modeled at 100W average active power (synthetic).",
+    "zoneId": "room-404",
+    "zoneType": "room",
+    "roomNumber": "404",
+    "floor": 4,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-tv-5star-65w"
+    ]
+  },
+  {
+    "id": "app-ac-405",
+    "brand": "Voltas",
+    "type": "ac",
+    "energyRating": "3★",
+    "capacity": "1.5 Ton",
+    "avgOperatingPowerWatts": 1200,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Assumed average compressor-on power 1,200W (synthetic). Effective daily energy uses active compressor hours.",
+    "zoneId": "room-405",
+    "zoneType": "room",
+    "roomNumber": "405",
+    "floor": 4,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-ac-4star-lg",
+      "opt-ac-5star-daikin"
+    ]
+  },
+  {
+    "id": "app-fan-405",
+    "brand": "Crompton",
+    "type": "fan",
+    "energyRating": "2★",
+    "capacity": "1200 mm",
+    "avgOperatingPowerWatts": 75,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Conventional induction ceiling fan assumed at 75W (synthetic).",
+    "zoneId": "room-405",
+    "zoneType": "room",
+    "roomNumber": "405",
+    "floor": 4,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-fan-bldc-atomberg",
+      "opt-fan-efficient-50w"
+    ]
+  },
+  {
+    "id": "app-led-405-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-405",
+    "zoneType": "room",
+    "roomNumber": "405",
+    "floor": 4,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-405-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-405",
+    "zoneType": "room",
+    "roomNumber": "405",
+    "floor": 4,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-tv-405",
+    "brand": "Samsung",
+    "type": "tv",
+    "energyRating": "3★",
+    "capacity": "32 inch",
+    "avgOperatingPowerWatts": 100,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "32-inch LED TV modeled at 100W average active power (synthetic).",
+    "zoneId": "room-405",
+    "zoneType": "room",
+    "roomNumber": "405",
+    "floor": 4,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-tv-5star-65w"
+    ]
+  },
+  {
+    "id": "app-ac-406",
+    "brand": "Voltas",
+    "type": "ac",
+    "energyRating": "3★",
+    "capacity": "1.5 Ton",
+    "avgOperatingPowerWatts": 1200,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Assumed average compressor-on power 1,200W (synthetic). Effective daily energy uses active compressor hours.",
+    "zoneId": "room-406",
+    "zoneType": "room",
+    "roomNumber": "406",
+    "floor": 4,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-ac-4star-lg",
+      "opt-ac-5star-daikin"
+    ]
+  },
+  {
+    "id": "app-fan-406",
+    "brand": "Crompton",
+    "type": "fan",
+    "energyRating": "2★",
+    "capacity": "1200 mm",
+    "avgOperatingPowerWatts": 75,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Conventional induction ceiling fan assumed at 75W (synthetic).",
+    "zoneId": "room-406",
+    "zoneType": "room",
+    "roomNumber": "406",
+    "floor": 4,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-fan-bldc-atomberg",
+      "opt-fan-efficient-50w"
+    ]
+  },
+  {
+    "id": "app-led-406-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-406",
+    "zoneType": "room",
+    "roomNumber": "406",
+    "floor": 4,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-406-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-406",
+    "zoneType": "room",
+    "roomNumber": "406",
+    "floor": 4,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-tv-406",
+    "brand": "Samsung",
+    "type": "tv",
+    "energyRating": "3★",
+    "capacity": "32 inch",
+    "avgOperatingPowerWatts": 100,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "32-inch LED TV modeled at 100W average active power (synthetic).",
+    "zoneId": "room-406",
+    "zoneType": "room",
+    "roomNumber": "406",
+    "floor": 4,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-tv-5star-65w"
+    ]
+  },
+  {
+    "id": "app-fan-407",
+    "brand": "Crompton",
+    "type": "fan",
+    "energyRating": "2★",
+    "capacity": "1200 mm",
+    "avgOperatingPowerWatts": 75,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Conventional induction ceiling fan assumed at 75W (synthetic).",
+    "zoneId": "room-407",
+    "zoneType": "room",
+    "roomNumber": "407",
+    "floor": 4,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-fan-bldc-atomberg",
+      "opt-fan-efficient-50w"
+    ]
+  },
+  {
+    "id": "app-led-407-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-407",
+    "zoneType": "room",
+    "roomNumber": "407",
+    "floor": 4,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-407-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-407",
+    "zoneType": "room",
+    "roomNumber": "407",
+    "floor": 4,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-tv-407",
+    "brand": "Samsung",
+    "type": "tv",
+    "energyRating": "3★",
+    "capacity": "32 inch",
+    "avgOperatingPowerWatts": 100,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "32-inch LED TV modeled at 100W average active power (synthetic).",
+    "zoneId": "room-407",
+    "zoneType": "room",
+    "roomNumber": "407",
+    "floor": 4,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-tv-5star-65w"
+    ]
+  },
+  {
+    "id": "app-fan-408",
+    "brand": "Crompton",
+    "type": "fan",
+    "energyRating": "2★",
+    "capacity": "1200 mm",
+    "avgOperatingPowerWatts": 75,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Conventional induction ceiling fan assumed at 75W (synthetic).",
+    "zoneId": "room-408",
+    "zoneType": "room",
+    "roomNumber": "408",
+    "floor": 4,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-fan-bldc-atomberg",
+      "opt-fan-efficient-50w"
+    ]
+  },
+  {
+    "id": "app-led-408-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-408",
+    "zoneType": "room",
+    "roomNumber": "408",
+    "floor": 4,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-408-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-408",
+    "zoneType": "room",
+    "roomNumber": "408",
+    "floor": 4,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-tv-408",
+    "brand": "Samsung",
+    "type": "tv",
+    "energyRating": "3★",
+    "capacity": "32 inch",
+    "avgOperatingPowerWatts": 100,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "32-inch LED TV modeled at 100W average active power (synthetic).",
+    "zoneId": "room-408",
+    "zoneType": "room",
+    "roomNumber": "408",
+    "floor": 4,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-tv-5star-65w"
+    ]
+  },
+  {
+    "id": "app-fan-501",
+    "brand": "Crompton",
+    "type": "fan",
+    "energyRating": "2★",
+    "capacity": "1200 mm",
+    "avgOperatingPowerWatts": 75,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Conventional induction ceiling fan assumed at 75W (synthetic).",
+    "zoneId": "room-501",
+    "zoneType": "room",
+    "roomNumber": "501",
+    "floor": 5,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-fan-bldc-atomberg",
+      "opt-fan-efficient-50w"
+    ]
+  },
+  {
+    "id": "app-led-501-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-501",
+    "zoneType": "room",
+    "roomNumber": "501",
+    "floor": 5,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-501-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-501",
+    "zoneType": "room",
+    "roomNumber": "501",
+    "floor": 5,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-tv-501",
+    "brand": "Samsung",
+    "type": "tv",
+    "energyRating": "3★",
+    "capacity": "32 inch",
+    "avgOperatingPowerWatts": 100,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "32-inch LED TV modeled at 100W average active power (synthetic).",
+    "zoneId": "room-501",
+    "zoneType": "room",
+    "roomNumber": "501",
+    "floor": 5,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-tv-5star-65w"
+    ]
+  },
+  {
+    "id": "app-fan-502",
+    "brand": "Crompton",
+    "type": "fan",
+    "energyRating": "2★",
+    "capacity": "1200 mm",
+    "avgOperatingPowerWatts": 75,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Conventional induction ceiling fan assumed at 75W (synthetic).",
+    "zoneId": "room-502",
+    "zoneType": "room",
+    "roomNumber": "502",
+    "floor": 5,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-fan-bldc-atomberg",
+      "opt-fan-efficient-50w"
+    ]
+  },
+  {
+    "id": "app-led-502-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-502",
+    "zoneType": "room",
+    "roomNumber": "502",
+    "floor": 5,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-502-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-502",
+    "zoneType": "room",
+    "roomNumber": "502",
+    "floor": 5,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-tv-502",
+    "brand": "Samsung",
+    "type": "tv",
+    "energyRating": "3★",
+    "capacity": "32 inch",
+    "avgOperatingPowerWatts": 100,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "32-inch LED TV modeled at 100W average active power (synthetic).",
+    "zoneId": "room-502",
+    "zoneType": "room",
+    "roomNumber": "502",
+    "floor": 5,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-tv-5star-65w"
+    ]
+  },
+  {
+    "id": "app-fan-503",
+    "brand": "Crompton",
+    "type": "fan",
+    "energyRating": "2★",
+    "capacity": "1200 mm",
+    "avgOperatingPowerWatts": 75,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Conventional induction ceiling fan assumed at 75W (synthetic).",
+    "zoneId": "room-503",
+    "zoneType": "room",
+    "roomNumber": "503",
+    "floor": 5,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-fan-bldc-atomberg",
+      "opt-fan-efficient-50w"
+    ]
+  },
+  {
+    "id": "app-led-503-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-503",
+    "zoneType": "room",
+    "roomNumber": "503",
+    "floor": 5,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-503-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-503",
+    "zoneType": "room",
+    "roomNumber": "503",
+    "floor": 5,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-tv-503",
+    "brand": "Samsung",
+    "type": "tv",
+    "energyRating": "3★",
+    "capacity": "32 inch",
+    "avgOperatingPowerWatts": 100,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "32-inch LED TV modeled at 100W average active power (synthetic).",
+    "zoneId": "room-503",
+    "zoneType": "room",
+    "roomNumber": "503",
+    "floor": 5,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-tv-5star-65w"
+    ]
+  },
+  {
+    "id": "app-fan-504",
+    "brand": "Crompton",
+    "type": "fan",
+    "energyRating": "2★",
+    "capacity": "1200 mm",
+    "avgOperatingPowerWatts": 75,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Conventional induction ceiling fan assumed at 75W (synthetic).",
+    "zoneId": "room-504",
+    "zoneType": "room",
+    "roomNumber": "504",
+    "floor": 5,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-fan-bldc-atomberg",
+      "opt-fan-efficient-50w"
+    ]
+  },
+  {
+    "id": "app-led-504-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-504",
+    "zoneType": "room",
+    "roomNumber": "504",
+    "floor": 5,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-504-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-504",
+    "zoneType": "room",
+    "roomNumber": "504",
+    "floor": 5,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-tv-504",
+    "brand": "Samsung",
+    "type": "tv",
+    "energyRating": "3★",
+    "capacity": "32 inch",
+    "avgOperatingPowerWatts": 100,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "32-inch LED TV modeled at 100W average active power (synthetic).",
+    "zoneId": "room-504",
+    "zoneType": "room",
+    "roomNumber": "504",
+    "floor": 5,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-tv-5star-65w"
+    ]
+  },
+  {
+    "id": "app-fan-505",
+    "brand": "Crompton",
+    "type": "fan",
+    "energyRating": "2★",
+    "capacity": "1200 mm",
+    "avgOperatingPowerWatts": 75,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Conventional induction ceiling fan assumed at 75W (synthetic).",
+    "zoneId": "room-505",
+    "zoneType": "room",
+    "roomNumber": "505",
+    "floor": 5,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-fan-bldc-atomberg",
+      "opt-fan-efficient-50w"
+    ]
+  },
+  {
+    "id": "app-led-505-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-505",
+    "zoneType": "room",
+    "roomNumber": "505",
+    "floor": 5,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-505-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-505",
+    "zoneType": "room",
+    "roomNumber": "505",
+    "floor": 5,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-tv-505",
+    "brand": "Samsung",
+    "type": "tv",
+    "energyRating": "3★",
+    "capacity": "32 inch",
+    "avgOperatingPowerWatts": 100,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "32-inch LED TV modeled at 100W average active power (synthetic).",
+    "zoneId": "room-505",
+    "zoneType": "room",
+    "roomNumber": "505",
+    "floor": 5,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-tv-5star-65w"
+    ]
+  },
+  {
+    "id": "app-fan-506",
+    "brand": "Crompton",
+    "type": "fan",
+    "energyRating": "2★",
+    "capacity": "1200 mm",
+    "avgOperatingPowerWatts": 75,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Conventional induction ceiling fan assumed at 75W (synthetic).",
+    "zoneId": "room-506",
+    "zoneType": "room",
+    "roomNumber": "506",
+    "floor": 5,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-fan-bldc-atomberg",
+      "opt-fan-efficient-50w"
+    ]
+  },
+  {
+    "id": "app-led-506-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-506",
+    "zoneType": "room",
+    "roomNumber": "506",
+    "floor": 5,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-506-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-506",
+    "zoneType": "room",
+    "roomNumber": "506",
+    "floor": 5,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-tv-506",
+    "brand": "Samsung",
+    "type": "tv",
+    "energyRating": "3★",
+    "capacity": "32 inch",
+    "avgOperatingPowerWatts": 100,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "32-inch LED TV modeled at 100W average active power (synthetic).",
+    "zoneId": "room-506",
+    "zoneType": "room",
+    "roomNumber": "506",
+    "floor": 5,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-tv-5star-65w"
+    ]
+  },
+  {
+    "id": "app-fan-507",
+    "brand": "Crompton",
+    "type": "fan",
+    "energyRating": "2★",
+    "capacity": "1200 mm",
+    "avgOperatingPowerWatts": 75,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Conventional induction ceiling fan assumed at 75W (synthetic).",
+    "zoneId": "room-507",
+    "zoneType": "room",
+    "roomNumber": "507",
+    "floor": 5,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-fan-bldc-atomberg",
+      "opt-fan-efficient-50w"
+    ]
+  },
+  {
+    "id": "app-led-507-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-507",
+    "zoneType": "room",
+    "roomNumber": "507",
+    "floor": 5,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-507-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-507",
+    "zoneType": "room",
+    "roomNumber": "507",
+    "floor": 5,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-tv-507",
+    "brand": "Samsung",
+    "type": "tv",
+    "energyRating": "3★",
+    "capacity": "32 inch",
+    "avgOperatingPowerWatts": 100,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "32-inch LED TV modeled at 100W average active power (synthetic).",
+    "zoneId": "room-507",
+    "zoneType": "room",
+    "roomNumber": "507",
+    "floor": 5,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-tv-5star-65w"
+    ]
+  },
+  {
+    "id": "app-fan-508",
+    "brand": "Crompton",
+    "type": "fan",
+    "energyRating": "2★",
+    "capacity": "1200 mm",
+    "avgOperatingPowerWatts": 75,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Conventional induction ceiling fan assumed at 75W (synthetic).",
+    "zoneId": "room-508",
+    "zoneType": "room",
+    "roomNumber": "508",
+    "floor": 5,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-fan-bldc-atomberg",
+      "opt-fan-efficient-50w"
+    ]
+  },
+  {
+    "id": "app-led-508-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-508",
+    "zoneType": "room",
+    "roomNumber": "508",
+    "floor": 5,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-508-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Standard 12W LED tube/bulb assumed at rated wattage (synthetic).",
+    "zoneId": "room-508",
+    "zoneType": "room",
+    "roomNumber": "508",
+    "floor": 5,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-tv-508",
+    "brand": "Samsung",
+    "type": "tv",
+    "energyRating": "3★",
+    "capacity": "32 inch",
+    "avgOperatingPowerWatts": 100,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "32-inch LED TV modeled at 100W average active power (synthetic).",
+    "zoneId": "room-508",
+    "zoneType": "room",
+    "roomNumber": "508",
+    "floor": 5,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-tv-5star-65w"
+    ]
+  },
+  {
+    "id": "app-led-cor-f1-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Corridor 12W LED fixture (synthetic).",
+    "zoneId": "zone-corridors",
+    "zoneType": "common_area",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-cor-f1-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Corridor 12W LED fixture (synthetic).",
+    "zoneId": "zone-corridors",
+    "zoneType": "common_area",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-cor-f1-3",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Corridor 12W LED fixture (synthetic).",
+    "zoneId": "zone-corridors",
+    "zoneType": "common_area",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-cor-f1-4",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Corridor 12W LED fixture (synthetic).",
+    "zoneId": "zone-corridors",
+    "zoneType": "common_area",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-cor-f1-5",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Corridor 12W LED fixture (synthetic).",
+    "zoneId": "zone-corridors",
+    "zoneType": "common_area",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-cor-f2-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Corridor 12W LED fixture (synthetic).",
+    "zoneId": "zone-corridors",
+    "zoneType": "common_area",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-cor-f2-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Corridor 12W LED fixture (synthetic).",
+    "zoneId": "zone-corridors",
+    "zoneType": "common_area",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-cor-f2-3",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Corridor 12W LED fixture (synthetic).",
+    "zoneId": "zone-corridors",
+    "zoneType": "common_area",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-cor-f2-4",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Corridor 12W LED fixture (synthetic).",
+    "zoneId": "zone-corridors",
+    "zoneType": "common_area",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-cor-f2-5",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Corridor 12W LED fixture (synthetic).",
+    "zoneId": "zone-corridors",
+    "zoneType": "common_area",
+    "floor": 2,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-cor-f3-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Corridor 12W LED fixture (synthetic).",
+    "zoneId": "zone-corridors",
+    "zoneType": "common_area",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-cor-f3-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Corridor 12W LED fixture (synthetic).",
+    "zoneId": "zone-corridors",
+    "zoneType": "common_area",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-cor-f3-3",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Corridor 12W LED fixture (synthetic).",
+    "zoneId": "zone-corridors",
+    "zoneType": "common_area",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-cor-f3-4",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Corridor 12W LED fixture (synthetic).",
+    "zoneId": "zone-corridors",
+    "zoneType": "common_area",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-cor-f3-5",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Corridor 12W LED fixture (synthetic).",
+    "zoneId": "zone-corridors",
+    "zoneType": "common_area",
+    "floor": 3,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-cor-f4-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Corridor 12W LED fixture (synthetic).",
+    "zoneId": "zone-corridors",
+    "zoneType": "common_area",
+    "floor": 4,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-cor-f4-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Corridor 12W LED fixture (synthetic).",
+    "zoneId": "zone-corridors",
+    "zoneType": "common_area",
+    "floor": 4,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-cor-f4-3",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Corridor 12W LED fixture (synthetic).",
+    "zoneId": "zone-corridors",
+    "zoneType": "common_area",
+    "floor": 4,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-cor-f4-4",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Corridor 12W LED fixture (synthetic).",
+    "zoneId": "zone-corridors",
+    "zoneType": "common_area",
+    "floor": 4,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-cor-f4-5",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Corridor 12W LED fixture (synthetic).",
+    "zoneId": "zone-corridors",
+    "zoneType": "common_area",
+    "floor": 4,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-cor-f5-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Corridor 12W LED fixture (synthetic).",
+    "zoneId": "zone-corridors",
+    "zoneType": "common_area",
+    "floor": 5,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-cor-f5-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Corridor 12W LED fixture (synthetic).",
+    "zoneId": "zone-corridors",
+    "zoneType": "common_area",
+    "floor": 5,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-cor-f5-3",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Corridor 12W LED fixture (synthetic).",
+    "zoneId": "zone-corridors",
+    "zoneType": "common_area",
+    "floor": 5,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-cor-f5-4",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Corridor 12W LED fixture (synthetic).",
+    "zoneId": "zone-corridors",
+    "zoneType": "common_area",
+    "floor": 5,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-cor-f5-5",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Corridor 12W LED fixture (synthetic).",
+    "zoneId": "zone-corridors",
+    "zoneType": "common_area",
+    "floor": 5,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-kit-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Kitchen 12W LED fixture (synthetic).",
+    "zoneId": "zone-kitchen",
+    "zoneType": "common_area",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-kit-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Kitchen 12W LED fixture (synthetic).",
+    "zoneId": "zone-kitchen",
+    "zoneType": "common_area",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-kit-3",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Kitchen 12W LED fixture (synthetic).",
+    "zoneId": "zone-kitchen",
+    "zoneType": "common_area",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-kit-4",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Kitchen 12W LED fixture (synthetic).",
+    "zoneId": "zone-kitchen",
+    "zoneType": "common_area",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-kit-5",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Kitchen 12W LED fixture (synthetic).",
+    "zoneId": "zone-kitchen",
+    "zoneType": "common_area",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-kit-6",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Kitchen 12W LED fixture (synthetic).",
+    "zoneId": "zone-kitchen",
+    "zoneType": "common_area",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-kit-7",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Kitchen 12W LED fixture (synthetic).",
+    "zoneId": "zone-kitchen",
+    "zoneType": "common_area",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-kit-8",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Kitchen 12W LED fixture (synthetic).",
+    "zoneId": "zone-kitchen",
+    "zoneType": "common_area",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-rec-1",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Reception & lobby 12W LED fixture (synthetic).",
+    "zoneId": "zone-reception",
+    "zoneType": "common_area",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-rec-2",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Reception & lobby 12W LED fixture (synthetic).",
+    "zoneId": "zone-reception",
+    "zoneType": "common_area",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-rec-3",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Reception & lobby 12W LED fixture (synthetic).",
+    "zoneId": "zone-reception",
+    "zoneType": "common_area",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-rec-4",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Reception & lobby 12W LED fixture (synthetic).",
+    "zoneId": "zone-reception",
+    "zoneType": "common_area",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-rec-5",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Reception & lobby 12W LED fixture (synthetic).",
+    "zoneId": "zone-reception",
+    "zoneType": "common_area",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-rec-6",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Reception & lobby 12W LED fixture (synthetic).",
+    "zoneId": "zone-reception",
+    "zoneType": "common_area",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-led-rec-7",
+    "brand": "Philips",
+    "type": "led",
+    "energyRating": "4★",
+    "capacity": "12W",
+    "avgOperatingPowerWatts": 12,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Reception & lobby 12W LED fixture (synthetic).",
+    "zoneId": "zone-reception",
+    "zoneType": "common_area",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-led-9w-smart"
+    ]
+  },
+  {
+    "id": "app-fridge-kit-1",
+    "brand": "Whirlpool",
+    "type": "refrigerator",
+    "energyRating": "3★",
+    "capacity": "340 L",
+    "avgOperatingPowerWatts": 200,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Configurable duty-cycled average power assumed at 200W continuous equivalent (synthetic).",
+    "zoneId": "zone-kitchen",
+    "zoneType": "common_area",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-fridge-5star-140w"
+    ]
+  },
+  {
+    "id": "app-fridge-kit-2",
+    "brand": "Whirlpool",
+    "type": "refrigerator",
+    "energyRating": "3★",
+    "capacity": "340 L",
+    "avgOperatingPowerWatts": 200,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Configurable duty-cycled average power assumed at 200W continuous equivalent (synthetic).",
+    "zoneId": "zone-kitchen",
+    "zoneType": "common_area",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-fridge-5star-140w"
+    ]
+  },
+  {
+    "id": "app-fridge-rec-1",
+    "brand": "Whirlpool",
+    "type": "refrigerator",
+    "energyRating": "3★",
+    "capacity": "190 L",
+    "avgOperatingPowerWatts": 200,
+    "isPowerConfigurable": true,
+    "powerAssumptionNote": "Configurable duty-cycled average power assumed at 200W continuous equivalent (synthetic).",
+    "zoneId": "zone-reception",
+    "zoneType": "common_area",
+    "floor": 1,
+    "active": true,
+    "replacementOptionIds": [
+      "opt-fridge-5star-140w"
+    ]
+  }
+]

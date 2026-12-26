@@ -1,0 +1,42 @@
+{
+  "id": "hotel-greenstay-mumbai",
+  "name": "GreenStay Hotel",
+  "type": "hotel",
+  "location": {
+    "city": "Mumbai",
+    "state": "Maharashtra",
+    "country": "India",
+    "utilityNote": "Demo assumes an editable ₹10/kWh flat rate. Actual Mumbai tariffs vary by DISCOM (BEST / Tata Power / Adani / MSEDCL), consumer category, slab, FAC, fixed charges, and electricity duty."
+  },
+  "floors": 5,
+  "roomsPerFloor": 8,
+  "totalRooms": 40,
+  "commonAreas": [
+    {
+      "id": "zone-reception",
+      "name": "Reception & Lobby",
+      "floor": 1,
+      "areaType": "reception",
+      "description": "Front desk, waiting lobby, mini display fridge, and continuous reception lighting."
+    },
+    {
+      "id": "zone-kitchen",
+      "name": "Commercial Kitchen",
+      "floor": 1,
+      "areaType": "kitchen",
+      "description": "Food prep area with two refrigeration units and task lighting."
+    },
+    {
+      "id": "zone-corridors",
+      "name": "Corridors (Floors 1–5)",
+      "floor": 1,
+      "areaType": "corridors",
+      "description": "Shared hallway LED fixtures across all five floors."
+    }
+  ],
+  "historicalMonths": 6,
+  "defaultTariffRatePerKwh": 10,
+  "currency": "INR",
+  "syntheticData": true,
+  "disclaimer": "SYNTHETIC DEMO DATA — All consumption, occupancy, hourly profiles, and appliance specifications are simulated for demonstration and testing purposes. Not actual utility meter readings."
+}

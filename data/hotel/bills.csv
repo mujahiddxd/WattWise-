@@ -1,0 +1,7 @@
+id,bill_label,start_date,end_date,billing_days,total_kwh,total_bill_inr,tariff_rate_per_kwh,tariff_category,synthetic_data
+bill-2026-03,March 2026,2026-03-01,2026-03-31,31,2945,29450,10,Commercial LT (Editable Demo Rate),true
+bill-2026-04,April 2026,2026-04-01,2026-04-30,30,2940,29400,10,Commercial LT (Editable Demo Rate),true
+bill-2026-05,May 2026,2026-05-01,2026-05-31,31,3100,31000,10,Commercial LT (Editable Demo Rate),true
+bill-2026-06,June 2026,2026-06-01,2026-06-30,30,2970,29700,10,Commercial LT (Editable Demo Rate),true
+bill-2026-07,July 2026,2026-07-01,2026-07-30,30,3000,30000,10,Commercial LT (Editable Demo Rate),true
+bill-2026-08,August 2026,2026-07-31,2026-09-04,36,4200,42000,10,Commercial LT (Editable Demo Rate),true

@@ -1,0 +1,652 @@
+[
+  {
+    "id": "room-101",
+    "roomNumber": "101",
+    "floor": 1,
+    "zoneType": "guest_room",
+    "category": "ac_deluxe",
+    "hasAC": true,
+    "hasWaterHeater": true,
+    "applianceIds": [
+      "app-ac-101",
+      "app-fan-101",
+      "app-led-101-1",
+      "app-led-101-2",
+      "app-tv-101",
+      "app-wh-101"
+    ]
+  },
+  {
+    "id": "room-102",
+    "roomNumber": "102",
+    "floor": 1,
+    "zoneType": "guest_room",
+    "category": "ac_deluxe",
+    "hasAC": true,
+    "hasWaterHeater": true,
+    "applianceIds": [
+      "app-ac-102",
+      "app-fan-102",
+      "app-led-102-1",
+      "app-led-102-2",
+      "app-tv-102",
+      "app-wh-102"
+    ]
+  },
+  {
+    "id": "room-103",
+    "roomNumber": "103",
+    "floor": 1,
+    "zoneType": "guest_room",
+    "category": "ac_deluxe",
+    "hasAC": true,
+    "hasWaterHeater": true,
+    "applianceIds": [
+      "app-ac-103",
+      "app-fan-103",
+      "app-led-103-1",
+      "app-led-103-2",
+      "app-tv-103",
+      "app-wh-103"
+    ]
+  },
+  {
+    "id": "room-104",
+    "roomNumber": "104",
+    "floor": 1,
+    "zoneType": "guest_room",
+    "category": "ac_deluxe",
+    "hasAC": true,
+    "hasWaterHeater": true,
+    "applianceIds": [
+      "app-ac-104",
+      "app-fan-104",
+      "app-led-104-1",
+      "app-led-104-2",
+      "app-tv-104",
+      "app-wh-104"
+    ]
+  },
+  {
+    "id": "room-105",
+    "roomNumber": "105",
+    "floor": 1,
+    "zoneType": "guest_room",
+    "category": "ac_deluxe",
+    "hasAC": true,
+    "hasWaterHeater": true,
+    "applianceIds": [
+      "app-ac-105",
+      "app-fan-105",
+      "app-led-105-1",
+      "app-led-105-2",
+      "app-tv-105",
+      "app-wh-105"
+    ]
+  },
+  {
+    "id": "room-106",
+    "roomNumber": "106",
+    "floor": 1,
+    "zoneType": "guest_room",
+    "category": "ac_deluxe",
+    "hasAC": true,
+    "hasWaterHeater": true,
+    "applianceIds": [
+      "app-ac-106",
+      "app-fan-106",
+      "app-led-106-1",
+      "app-led-106-2",
+      "app-tv-106",
+      "app-wh-106"
+    ]
+  },
+  {
+    "id": "room-107",
+    "roomNumber": "107",
+    "floor": 1,
+    "zoneType": "guest_room",
+    "category": "ac_deluxe",
+    "hasAC": true,
+    "hasWaterHeater": true,
+    "applianceIds": [
+      "app-ac-107",
+      "app-fan-107",
+      "app-led-107-1",
+      "app-led-107-2",
+      "app-tv-107",
+      "app-wh-107"
+    ]
+  },
+  {
+    "id": "room-108",
+    "roomNumber": "108",
+    "floor": 1,
+    "zoneType": "guest_room",
+    "category": "ac_deluxe",
+    "hasAC": true,
+    "hasWaterHeater": true,
+    "applianceIds": [
+      "app-ac-108",
+      "app-fan-108",
+      "app-led-108-1",
+      "app-led-108-2",
+      "app-tv-108",
+      "app-wh-108"
+    ]
+  },
+  {
+    "id": "room-201",
+    "roomNumber": "201",
+    "floor": 2,
+    "zoneType": "guest_room",
+    "category": "ac_deluxe",
+    "hasAC": true,
+    "hasWaterHeater": true,
+    "applianceIds": [
+      "app-ac-201",
+      "app-fan-201",
+      "app-led-201-1",
+      "app-led-201-2",
+      "app-tv-201",
+      "app-wh-201"
+    ]
+  },
+  {
+    "id": "room-202",
+    "roomNumber": "202",
+    "floor": 2,
+    "zoneType": "guest_room",
+    "category": "ac_deluxe",
+    "hasAC": true,
+    "hasWaterHeater": true,
+    "applianceIds": [
+      "app-ac-202",
+      "app-fan-202",
+      "app-led-202-1",
+      "app-led-202-2",
+      "app-tv-202",
+      "app-wh-202"
+    ]
+  },
+  {
+    "id": "room-203",
+    "roomNumber": "203",
+    "floor": 2,
+    "zoneType": "guest_room",
+    "category": "ac_deluxe",
+    "hasAC": true,
+    "hasWaterHeater": true,
+    "applianceIds": [
+      "app-ac-203",
+      "app-fan-203",
+      "app-led-203-1",
+      "app-led-203-2",
+      "app-tv-203",
+      "app-wh-203"
+    ]
+  },
+  {
+    "id": "room-204",
+    "roomNumber": "204",
+    "floor": 2,
+    "zoneType": "guest_room",
+    "category": "ac_deluxe",
+    "hasAC": true,
+    "hasWaterHeater": true,
+    "applianceIds": [
+      "app-ac-204",
+      "app-fan-204",
+      "app-led-204-1",
+      "app-led-204-2",
+      "app-tv-204",
+      "app-wh-204"
+    ]
+  },
+  {
+    "id": "room-205",
+    "roomNumber": "205",
+    "floor": 2,
+    "zoneType": "guest_room",
+    "category": "ac_deluxe",
+    "hasAC": true,
+    "hasWaterHeater": true,
+    "applianceIds": [
+      "app-ac-205",
+      "app-fan-205",
+      "app-led-205-1",
+      "app-led-205-2",
+      "app-tv-205",
+      "app-wh-205"
+    ]
+  },
+  {
+    "id": "room-206",
+    "roomNumber": "206",
+    "floor": 2,
+    "zoneType": "guest_room",
+    "category": "ac_deluxe",
+    "hasAC": true,
+    "hasWaterHeater": true,
+    "applianceIds": [
+      "app-ac-206",
+      "app-fan-206",
+      "app-led-206-1",
+      "app-led-206-2",
+      "app-tv-206",
+      "app-wh-206"
+    ]
+  },
+  {
+    "id": "room-207",
+    "roomNumber": "207",
+    "floor": 2,
+    "zoneType": "guest_room",
+    "category": "ac_deluxe",
+    "hasAC": true,
+    "hasWaterHeater": true,
+    "applianceIds": [
+      "app-ac-207",
+      "app-fan-207",
+      "app-led-207-1",
+      "app-led-207-2",
+      "app-tv-207",
+      "app-wh-207"
+    ]
+  },
+  {
+    "id": "room-208",
+    "roomNumber": "208",
+    "floor": 2,
+    "zoneType": "guest_room",
+    "category": "ac_deluxe",
+    "hasAC": true,
+    "hasWaterHeater": true,
+    "applianceIds": [
+      "app-ac-208",
+      "app-fan-208",
+      "app-led-208-1",
+      "app-led-208-2",
+      "app-tv-208",
+      "app-wh-208"
+    ]
+  },
+  {
+    "id": "room-301",
+    "roomNumber": "301",
+    "floor": 3,
+    "zoneType": "guest_room",
+    "category": "ac_deluxe",
+    "hasAC": true,
+    "hasWaterHeater": true,
+    "applianceIds": [
+      "app-ac-301",
+      "app-fan-301",
+      "app-led-301-1",
+      "app-led-301-2",
+      "app-tv-301",
+      "app-wh-301"
+    ]
+  },
+  {
+    "id": "room-302",
+    "roomNumber": "302",
+    "floor": 3,
+    "zoneType": "guest_room",
+    "category": "ac_deluxe",
+    "hasAC": true,
+    "hasWaterHeater": true,
+    "applianceIds": [
+      "app-ac-302",
+      "app-fan-302",
+      "app-led-302-1",
+      "app-led-302-2",
+      "app-tv-302",
+      "app-wh-302"
+    ]
+  },
+  {
+    "id": "room-303",
+    "roomNumber": "303",
+    "floor": 3,
+    "zoneType": "guest_room",
+    "category": "ac_deluxe",
+    "hasAC": true,
+    "hasWaterHeater": true,
+    "applianceIds": [
+      "app-ac-303",
+      "app-fan-303",
+      "app-led-303-1",
+      "app-led-303-2",
+      "app-tv-303",
+      "app-wh-303"
+    ]
+  },
+  {
+    "id": "room-304",
+    "roomNumber": "304",
+    "floor": 3,
+    "zoneType": "guest_room",
+    "category": "ac_deluxe",
+    "hasAC": true,
+    "hasWaterHeater": true,
+    "applianceIds": [
+      "app-ac-304",
+      "app-fan-304",
+      "app-led-304-1",
+      "app-led-304-2",
+      "app-tv-304",
+      "app-wh-304"
+    ]
+  },
+  {
+    "id": "room-305",
+    "roomNumber": "305",
+    "floor": 3,
+    "zoneType": "guest_room",
+    "category": "ac_deluxe",
+    "hasAC": true,
+    "hasWaterHeater": false,
+    "applianceIds": [
+      "app-ac-305",
+      "app-fan-305",
+      "app-led-305-1",
+      "app-led-305-2",
+      "app-tv-305"
+    ]
+  },
+  {
+    "id": "room-306",
+    "roomNumber": "306",
+    "floor": 3,
+    "zoneType": "guest_room",
+    "category": "ac_deluxe",
+    "hasAC": true,
+    "hasWaterHeater": false,
+    "applianceIds": [
+      "app-ac-306",
+      "app-fan-306",
+      "app-led-306-1",
+      "app-led-306-2",
+      "app-tv-306"
+    ]
+  },
+  {
+    "id": "room-307",
+    "roomNumber": "307",
+    "floor": 3,
+    "zoneType": "guest_room",
+    "category": "ac_deluxe",
+    "hasAC": true,
+    "hasWaterHeater": false,
+    "applianceIds": [
+      "app-ac-307",
+      "app-fan-307",
+      "app-led-307-1",
+      "app-led-307-2",
+      "app-tv-307"
+    ]
+  },
+  {
+    "id": "room-308",
+    "roomNumber": "308",
+    "floor": 3,
+    "zoneType": "guest_room",
+    "category": "ac_deluxe",
+    "hasAC": true,
+    "hasWaterHeater": false,
+    "applianceIds": [
+      "app-ac-308",
+      "app-fan-308",
+      "app-led-308-1",
+      "app-led-308-2",
+      "app-tv-308"
+    ]
+  },
+  {
+    "id": "room-401",
+    "roomNumber": "401",
+    "floor": 4,
+    "zoneType": "guest_room",
+    "category": "ac_deluxe",
+    "hasAC": true,
+    "hasWaterHeater": false,
+    "applianceIds": [
+      "app-ac-401",
+      "app-fan-401",
+      "app-led-401-1",
+      "app-led-401-2",
+      "app-tv-401"
+    ]
+  },
+  {
+    "id": "room-402",
+    "roomNumber": "402",
+    "floor": 4,
+    "zoneType": "guest_room",
+    "category": "ac_deluxe",
+    "hasAC": true,
+    "hasWaterHeater": false,
+    "applianceIds": [
+      "app-ac-402",
+      "app-fan-402",
+      "app-led-402-1",
+      "app-led-402-2",
+      "app-tv-402"
+    ]
+  },
+  {
+    "id": "room-403",
+    "roomNumber": "403",
+    "floor": 4,
+    "zoneType": "guest_room",
+    "category": "ac_deluxe",
+    "hasAC": true,
+    "hasWaterHeater": false,
+    "applianceIds": [
+      "app-ac-403",
+      "app-fan-403",
+      "app-led-403-1",
+      "app-led-403-2",
+      "app-tv-403"
+    ]
+  },
+  {
+    "id": "room-404",
+    "roomNumber": "404",
+    "floor": 4,
+    "zoneType": "guest_room",
+    "category": "ac_deluxe",
+    "hasAC": true,
+    "hasWaterHeater": false,
+    "applianceIds": [
+      "app-ac-404",
+      "app-fan-404",
+      "app-led-404-1",
+      "app-led-404-2",
+      "app-tv-404"
+    ]
+  },
+  {
+    "id": "room-405",
+    "roomNumber": "405",
+    "floor": 4,
+    "zoneType": "guest_room",
+    "category": "ac_deluxe",
+    "hasAC": true,
+    "hasWaterHeater": false,
+    "applianceIds": [
+      "app-ac-405",
+      "app-fan-405",
+      "app-led-405-1",
+      "app-led-405-2",
+      "app-tv-405"
+    ]
+  },
+  {
+    "id": "room-406",
+    "roomNumber": "406",
+    "floor": 4,
+    "zoneType": "guest_room",
+    "category": "ac_deluxe",
+    "hasAC": true,
+    "hasWaterHeater": false,
+    "applianceIds": [
+      "app-ac-406",
+      "app-fan-406",
+      "app-led-406-1",
+      "app-led-406-2",
+      "app-tv-406"
+    ]
+  },
+  {
+    "id": "room-407",
+    "roomNumber": "407",
+    "floor": 4,
+    "zoneType": "guest_room",
+    "category": "standard_non_ac",
+    "hasAC": false,
+    "hasWaterHeater": false,
+    "applianceIds": [
+      "app-fan-407",
+      "app-led-407-1",
+      "app-led-407-2",
+      "app-tv-407"
+    ]
+  },
+  {
+    "id": "room-408",
+    "roomNumber": "408",
+    "floor": 4,
+    "zoneType": "guest_room",
+    "category": "standard_non_ac",
+    "hasAC": false,
+    "hasWaterHeater": false,
+    "applianceIds": [
+      "app-fan-408",
+      "app-led-408-1",
+      "app-led-408-2",
+      "app-tv-408"
+    ]
+  },
+  {
+    "id": "room-501",
+    "roomNumber": "501",
+    "floor": 5,
+    "zoneType": "guest_room",
+    "category": "standard_non_ac",
+    "hasAC": false,
+    "hasWaterHeater": false,
+    "applianceIds": [
+      "app-fan-501",
+      "app-led-501-1",
+      "app-led-501-2",
+      "app-tv-501"
+    ]
+  },
+  {
+    "id": "room-502",
+    "roomNumber": "502",
+    "floor": 5,
+    "zoneType": "guest_room",
+    "category": "standard_non_ac",
+    "hasAC": false,
+    "hasWaterHeater": false,
+    "applianceIds": [
+      "app-fan-502",
+      "app-led-502-1",
+      "app-led-502-2",
+      "app-tv-502"
+    ]
+  },
+  {
+    "id": "room-503",
+    "roomNumber": "503",
+    "floor": 5,
+    "zoneType": "guest_room",
+    "category": "standard_non_ac",
+    "hasAC": false,
+    "hasWaterHeater": false,
+    "applianceIds": [
+      "app-fan-503",
+      "app-led-503-1",
+      "app-led-503-2",
+      "app-tv-503"
+    ]
+  },
+  {
+    "id": "room-504",
+    "roomNumber": "504",
+    "floor": 5,
+    "zoneType": "guest_room",
+    "category": "standard_non_ac",
+    "hasAC": false,
+    "hasWaterHeater": false,
+    "applianceIds": [
+      "app-fan-504",
+      "app-led-504-1",
+      "app-led-504-2",
+      "app-tv-504"
+    ]
+  },
+  {
+    "id": "room-505",
+    "roomNumber": "505",
+    "floor": 5,
+    "zoneType": "guest_room",
+    "category": "standard_non_ac",
+    "hasAC": false,
+    "hasWaterHeater": false,
+    "applianceIds": [
+      "app-fan-505",
+      "app-led-505-1",
+      "app-led-505-2",
+      "app-tv-505"
+    ]
+  },
+  {
+    "id": "room-506",
+    "roomNumber": "506",
+    "floor": 5,
+    "zoneType": "guest_room",
+    "category": "standard_non_ac",
+    "hasAC": false,
+    "hasWaterHeater": false,
+    "applianceIds": [
+      "app-fan-506",
+      "app-led-506-1",
+      "app-led-506-2",
+      "app-tv-506"
+    ]
+  },
+  {
+    "id": "room-507",
+    "roomNumber": "507",
+    "floor": 5,
+    "zoneType": "guest_room",
+    "category": "standard_non_ac",
+    "hasAC": false,
+    "hasWaterHeater": false,
+    "applianceIds": [
+      "app-fan-507",
+      "app-led-507-1",
+      "app-led-507-2",
+      "app-tv-507"
+    ]
+  },
+  {
+    "id": "room-508",
+    "roomNumber": "508",
+    "floor": 5,
+    "zoneType": "guest_room",
+    "category": "standard_non_ac",
+    "hasAC": false,
+    "hasWaterHeater": false,
+    "applianceIds": [
+      "app-fan-508",
+      "app-led-508-1",
+      "app-led-508-2",
+      "app-tv-508"
+    ]
+  }
+]

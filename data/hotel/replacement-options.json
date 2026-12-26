@@ -1,0 +1,101 @@
+[
+  {
+    "id": "opt-ac-4star-lg",
+    "applianceType": "ac",
+    "brand": "LG",
+    "modelLabel": "1.5 Ton 4★ Inverter Split AC (Synthetic Spec)",
+    "energyRating": "4★",
+    "capacity": "1.5 Ton",
+    "avgOperatingPowerWatts": 1050,
+    "estimatedInvestmentInr": 36000,
+    "powerAssumptionNote": "Synthetic modeled average compressor power (1.05 kW vs 1.20 kW baseline). Brand and star rating alone do not guarantee field consumption.",
+    "syntheticData": true,
+    "beeContextNote": "BEE Star Labeling provides comparative test ratings; actual cooling draw depends on setpoint, ambient heat, and room insulation."
+  },
+  {
+    "id": "opt-ac-5star-daikin",
+    "applianceType": "ac",
+    "brand": "Daikin",
+    "modelLabel": "1.5 Ton 5★ Inverter Split AC (Synthetic Spec)",
+    "energyRating": "5★",
+    "capacity": "1.5 Ton",
+    "avgOperatingPowerWatts": 900,
+    "estimatedInvestmentInr": 44000,
+    "powerAssumptionNote": "Synthetic modeled average compressor power (0.90 kW vs 1.20 kW baseline). Actual savings depend on operating hours and maintenance.",
+    "syntheticData": true,
+    "beeContextNote": "Per BEE guidance, raising AC setpoint toward 24°C reduces cooling load (~6% per 1°C as an editable modeling assumption, not a guarantee)."
+  },
+  {
+    "id": "opt-fan-bldc-atomberg",
+    "applianceType": "fan",
+    "brand": "Atomberg",
+    "modelLabel": "BLDC Ceiling Fan 28W (Synthetic Spec)",
+    "energyRating": "5★",
+    "capacity": "1200 mm",
+    "avgOperatingPowerWatts": 28,
+    "estimatedInvestmentInr": 3200,
+    "powerAssumptionNote": "BLDC fan modeled at 28W average vs 75W conventional induction fan at medium-high speed.",
+    "syntheticData": true,
+    "beeContextNote": "BEE Star-rated BLDC fans reduce rated power draw by >50% compared with legacy 75W units."
+  },
+  {
+    "id": "opt-fan-efficient-50w",
+    "applianceType": "fan",
+    "brand": "Havells",
+    "modelLabel": "Energy-Saver Ceiling Fan 50W (Synthetic Spec)",
+    "energyRating": "4★",
+    "capacity": "1200 mm",
+    "avgOperatingPowerWatts": 50,
+    "estimatedInvestmentInr": 2200,
+    "powerAssumptionNote": "Modeled at 50W average operating draw vs 75W conventional fan.",
+    "syntheticData": true
+  },
+  {
+    "id": "opt-led-9w-smart",
+    "applianceType": "led",
+    "brand": "Philips",
+    "modelLabel": "9W High-Efficacy LED + Sensor (Synthetic Spec)",
+    "energyRating": "5★",
+    "capacity": "9W",
+    "avgOperatingPowerWatts": 9,
+    "estimatedInvestmentInr": 450,
+    "powerAssumptionNote": "Modeled at 9W vs 12W standard LED fixture; occupancy sensors further reduce corridor runtime.",
+    "syntheticData": true
+  },
+  {
+    "id": "opt-tv-5star-65w",
+    "applianceType": "tv",
+    "brand": "Samsung",
+    "modelLabel": "32\" Low-Power Commercial LED TV (Synthetic Spec)",
+    "energyRating": "5★",
+    "capacity": "32 inch",
+    "avgOperatingPowerWatts": 65,
+    "estimatedInvestmentInr": 14500,
+    "powerAssumptionNote": "Modeled at 65W average screen-on draw vs 100W legacy TV.",
+    "syntheticData": true
+  },
+  {
+    "id": "opt-heater-5star-1600w",
+    "applianceType": "water_heater",
+    "brand": "AO Smith",
+    "modelLabel": "15L 5★ Insulated Storage Heater (Synthetic Spec)",
+    "energyRating": "5★",
+    "capacity": "15 L",
+    "avgOperatingPowerWatts": 1600,
+    "estimatedInvestmentInr": 9500,
+    "powerAssumptionNote": "Better tank insulation modeled as equivalent 1,600W effective draw per cycle vs 2,000W legacy unit.",
+    "syntheticData": true
+  },
+  {
+    "id": "opt-fridge-5star-140w",
+    "applianceType": "refrigerator",
+    "brand": "Godrej",
+    "modelLabel": "Inverter Commercial Cooler (Synthetic Spec)",
+    "energyRating": "5★",
+    "capacity": "300 L",
+    "avgOperatingPowerWatts": 140,
+    "estimatedInvestmentInr": 26000,
+    "powerAssumptionNote": "Average duty-cycled power modeled at 140W vs 200W baseline.",
+    "syntheticData": true
+  }
+]

@@ -1,0 +1,1026 @@
+[
+  {
+    "billLabel": "March 2026",
+    "startDate": "2026-03-01",
+    "endDate": "2026-03-31",
+    "billingDays": 31,
+    "averageOccupancyRate": 0.7,
+    "roomOccupancy": {
+      "101": {
+        "occupied": true,
+        "occupiedDays": 24
+      },
+      "102": {
+        "occupied": true,
+        "occupiedDays": 25
+      },
+      "103": {
+        "occupied": true,
+        "occupiedDays": 27
+      },
+      "104": {
+        "occupied": true,
+        "occupiedDays": 28
+      },
+      "105": {
+        "occupied": true,
+        "occupiedDays": 29
+      },
+      "106": {
+        "occupied": true,
+        "occupiedDays": 24
+      },
+      "107": {
+        "occupied": true,
+        "occupiedDays": 25
+      },
+      "108": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "201": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "202": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "203": {
+        "occupied": true,
+        "occupiedDays": 24
+      },
+      "204": {
+        "occupied": true,
+        "occupiedDays": 25
+      },
+      "205": {
+        "occupied": true,
+        "occupiedDays": 27
+      },
+      "206": {
+        "occupied": true,
+        "occupiedDays": 28
+      },
+      "207": {
+        "occupied": true,
+        "occupiedDays": 29
+      },
+      "208": {
+        "occupied": true,
+        "occupiedDays": 24
+      },
+      "301": {
+        "occupied": true,
+        "occupiedDays": 25
+      },
+      "302": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "303": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "304": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "305": {
+        "occupied": true,
+        "occupiedDays": 24
+      },
+      "306": {
+        "occupied": true,
+        "occupiedDays": 25
+      },
+      "307": {
+        "occupied": true,
+        "occupiedDays": 27
+      },
+      "308": {
+        "occupied": true,
+        "occupiedDays": 28
+      },
+      "401": {
+        "occupied": true,
+        "occupiedDays": 29
+      },
+      "402": {
+        "occupied": true,
+        "occupiedDays": 24
+      },
+      "403": {
+        "occupied": true,
+        "occupiedDays": 25
+      },
+      "404": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "405": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "406": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "407": {
+        "occupied": true,
+        "occupiedDays": 24
+      },
+      "408": {
+        "occupied": true,
+        "occupiedDays": 25
+      },
+      "501": {
+        "occupied": true,
+        "occupiedDays": 27
+      },
+      "502": {
+        "occupied": true,
+        "occupiedDays": 28
+      },
+      "503": {
+        "occupied": true,
+        "occupiedDays": 29
+      },
+      "504": {
+        "occupied": true,
+        "occupiedDays": 24
+      },
+      "505": {
+        "occupied": true,
+        "occupiedDays": 25
+      },
+      "506": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "507": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "508": {
+        "occupied": false,
+        "occupiedDays": 0
+      }
+    },
+    "syntheticData": true
+  },
+  {
+    "billLabel": "April 2026",
+    "startDate": "2026-04-01",
+    "endDate": "2026-04-30",
+    "billingDays": 30,
+    "averageOccupancyRate": 0.72,
+    "roomOccupancy": {
+      "101": {
+        "occupied": true,
+        "occupiedDays": 23
+      },
+      "102": {
+        "occupied": true,
+        "occupiedDays": 25
+      },
+      "103": {
+        "occupied": true,
+        "occupiedDays": 26
+      },
+      "104": {
+        "occupied": true,
+        "occupiedDays": 27
+      },
+      "105": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "106": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "107": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "108": {
+        "occupied": true,
+        "occupiedDays": 26
+      },
+      "201": {
+        "occupied": true,
+        "occupiedDays": 27
+      },
+      "202": {
+        "occupied": true,
+        "occupiedDays": 28
+      },
+      "203": {
+        "occupied": true,
+        "occupiedDays": 23
+      },
+      "204": {
+        "occupied": true,
+        "occupiedDays": 25
+      },
+      "205": {
+        "occupied": true,
+        "occupiedDays": 26
+      },
+      "206": {
+        "occupied": true,
+        "occupiedDays": 27
+      },
+      "207": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "208": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "301": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "302": {
+        "occupied": true,
+        "occupiedDays": 26
+      },
+      "303": {
+        "occupied": true,
+        "occupiedDays": 27
+      },
+      "304": {
+        "occupied": true,
+        "occupiedDays": 28
+      },
+      "305": {
+        "occupied": true,
+        "occupiedDays": 23
+      },
+      "306": {
+        "occupied": true,
+        "occupiedDays": 25
+      },
+      "307": {
+        "occupied": true,
+        "occupiedDays": 26
+      },
+      "308": {
+        "occupied": true,
+        "occupiedDays": 27
+      },
+      "401": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "402": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "403": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "404": {
+        "occupied": true,
+        "occupiedDays": 26
+      },
+      "405": {
+        "occupied": true,
+        "occupiedDays": 27
+      },
+      "406": {
+        "occupied": true,
+        "occupiedDays": 28
+      },
+      "407": {
+        "occupied": true,
+        "occupiedDays": 23
+      },
+      "408": {
+        "occupied": true,
+        "occupiedDays": 25
+      },
+      "501": {
+        "occupied": true,
+        "occupiedDays": 26
+      },
+      "502": {
+        "occupied": true,
+        "occupiedDays": 27
+      },
+      "503": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "504": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "505": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "506": {
+        "occupied": true,
+        "occupiedDays": 26
+      },
+      "507": {
+        "occupied": true,
+        "occupiedDays": 27
+      },
+      "508": {
+        "occupied": true,
+        "occupiedDays": 28
+      }
+    },
+    "syntheticData": true
+  },
+  {
+    "billLabel": "May 2026",
+    "startDate": "2026-05-01",
+    "endDate": "2026-05-31",
+    "billingDays": 31,
+    "averageOccupancyRate": 0.75,
+    "roomOccupancy": {
+      "101": {
+        "occupied": true,
+        "occupiedDays": 24
+      },
+      "102": {
+        "occupied": true,
+        "occupiedDays": 25
+      },
+      "103": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "104": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "105": {
+        "occupied": true,
+        "occupiedDays": 29
+      },
+      "106": {
+        "occupied": true,
+        "occupiedDays": 24
+      },
+      "107": {
+        "occupied": true,
+        "occupiedDays": 25
+      },
+      "108": {
+        "occupied": true,
+        "occupiedDays": 27
+      },
+      "201": {
+        "occupied": true,
+        "occupiedDays": 28
+      },
+      "202": {
+        "occupied": true,
+        "occupiedDays": 29
+      },
+      "203": {
+        "occupied": true,
+        "occupiedDays": 24
+      },
+      "204": {
+        "occupied": true,
+        "occupiedDays": 25
+      },
+      "205": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "206": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "207": {
+        "occupied": true,
+        "occupiedDays": 29
+      },
+      "208": {
+        "occupied": true,
+        "occupiedDays": 24
+      },
+      "301": {
+        "occupied": true,
+        "occupiedDays": 25
+      },
+      "302": {
+        "occupied": true,
+        "occupiedDays": 27
+      },
+      "303": {
+        "occupied": true,
+        "occupiedDays": 28
+      },
+      "304": {
+        "occupied": true,
+        "occupiedDays": 29
+      },
+      "305": {
+        "occupied": true,
+        "occupiedDays": 24
+      },
+      "306": {
+        "occupied": true,
+        "occupiedDays": 25
+      },
+      "307": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "308": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "401": {
+        "occupied": true,
+        "occupiedDays": 29
+      },
+      "402": {
+        "occupied": true,
+        "occupiedDays": 24
+      },
+      "403": {
+        "occupied": true,
+        "occupiedDays": 25
+      },
+      "404": {
+        "occupied": true,
+        "occupiedDays": 27
+      },
+      "405": {
+        "occupied": true,
+        "occupiedDays": 28
+      },
+      "406": {
+        "occupied": true,
+        "occupiedDays": 29
+      },
+      "407": {
+        "occupied": true,
+        "occupiedDays": 24
+      },
+      "408": {
+        "occupied": true,
+        "occupiedDays": 25
+      },
+      "501": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "502": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "503": {
+        "occupied": true,
+        "occupiedDays": 29
+      },
+      "504": {
+        "occupied": true,
+        "occupiedDays": 24
+      },
+      "505": {
+        "occupied": true,
+        "occupiedDays": 25
+      },
+      "506": {
+        "occupied": true,
+        "occupiedDays": 27
+      },
+      "507": {
+        "occupied": true,
+        "occupiedDays": 28
+      },
+      "508": {
+        "occupied": true,
+        "occupiedDays": 29
+      }
+    },
+    "syntheticData": true
+  },
+  {
+    "billLabel": "June 2026",
+    "startDate": "2026-06-01",
+    "endDate": "2026-06-30",
+    "billingDays": 30,
+    "averageOccupancyRate": 0.68,
+    "roomOccupancy": {
+      "101": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "102": {
+        "occupied": true,
+        "occupiedDays": 25
+      },
+      "103": {
+        "occupied": true,
+        "occupiedDays": 26
+      },
+      "104": {
+        "occupied": true,
+        "occupiedDays": 27
+      },
+      "105": {
+        "occupied": true,
+        "occupiedDays": 28
+      },
+      "106": {
+        "occupied": true,
+        "occupiedDays": 23
+      },
+      "107": {
+        "occupied": true,
+        "occupiedDays": 25
+      },
+      "108": {
+        "occupied": true,
+        "occupiedDays": 26
+      },
+      "201": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "202": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "203": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "204": {
+        "occupied": true,
+        "occupiedDays": 25
+      },
+      "205": {
+        "occupied": true,
+        "occupiedDays": 26
+      },
+      "206": {
+        "occupied": true,
+        "occupiedDays": 27
+      },
+      "207": {
+        "occupied": true,
+        "occupiedDays": 28
+      },
+      "208": {
+        "occupied": true,
+        "occupiedDays": 23
+      },
+      "301": {
+        "occupied": true,
+        "occupiedDays": 25
+      },
+      "302": {
+        "occupied": true,
+        "occupiedDays": 26
+      },
+      "303": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "304": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "305": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "306": {
+        "occupied": true,
+        "occupiedDays": 25
+      },
+      "307": {
+        "occupied": true,
+        "occupiedDays": 26
+      },
+      "308": {
+        "occupied": true,
+        "occupiedDays": 27
+      },
+      "401": {
+        "occupied": true,
+        "occupiedDays": 28
+      },
+      "402": {
+        "occupied": true,
+        "occupiedDays": 23
+      },
+      "403": {
+        "occupied": true,
+        "occupiedDays": 25
+      },
+      "404": {
+        "occupied": true,
+        "occupiedDays": 26
+      },
+      "405": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "406": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "407": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "408": {
+        "occupied": true,
+        "occupiedDays": 25
+      },
+      "501": {
+        "occupied": true,
+        "occupiedDays": 26
+      },
+      "502": {
+        "occupied": true,
+        "occupiedDays": 27
+      },
+      "503": {
+        "occupied": true,
+        "occupiedDays": 28
+      },
+      "504": {
+        "occupied": true,
+        "occupiedDays": 23
+      },
+      "505": {
+        "occupied": true,
+        "occupiedDays": 25
+      },
+      "506": {
+        "occupied": true,
+        "occupiedDays": 26
+      },
+      "507": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "508": {
+        "occupied": false,
+        "occupiedDays": 0
+      }
+    },
+    "syntheticData": true
+  },
+  {
+    "billLabel": "July 2026",
+    "startDate": "2026-07-01",
+    "endDate": "2026-07-30",
+    "billingDays": 30,
+    "averageOccupancyRate": 0.7,
+    "roomOccupancy": {
+      "101": {
+        "occupied": true,
+        "occupiedDays": 23
+      },
+      "102": {
+        "occupied": true,
+        "occupiedDays": 25
+      },
+      "103": {
+        "occupied": true,
+        "occupiedDays": 26
+      },
+      "104": {
+        "occupied": true,
+        "occupiedDays": 27
+      },
+      "105": {
+        "occupied": true,
+        "occupiedDays": 28
+      },
+      "106": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "107": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "108": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "201": {
+        "occupied": true,
+        "occupiedDays": 27
+      },
+      "202": {
+        "occupied": true,
+        "occupiedDays": 28
+      },
+      "203": {
+        "occupied": true,
+        "occupiedDays": 23
+      },
+      "204": {
+        "occupied": true,
+        "occupiedDays": 25
+      },
+      "205": {
+        "occupied": true,
+        "occupiedDays": 26
+      },
+      "206": {
+        "occupied": true,
+        "occupiedDays": 27
+      },
+      "207": {
+        "occupied": true,
+        "occupiedDays": 28
+      },
+      "208": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "301": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "302": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "303": {
+        "occupied": true,
+        "occupiedDays": 27
+      },
+      "304": {
+        "occupied": true,
+        "occupiedDays": 28
+      },
+      "305": {
+        "occupied": true,
+        "occupiedDays": 23
+      },
+      "306": {
+        "occupied": true,
+        "occupiedDays": 25
+      },
+      "307": {
+        "occupied": true,
+        "occupiedDays": 26
+      },
+      "308": {
+        "occupied": true,
+        "occupiedDays": 27
+      },
+      "401": {
+        "occupied": true,
+        "occupiedDays": 28
+      },
+      "402": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "403": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "404": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "405": {
+        "occupied": true,
+        "occupiedDays": 27
+      },
+      "406": {
+        "occupied": true,
+        "occupiedDays": 28
+      },
+      "407": {
+        "occupied": true,
+        "occupiedDays": 23
+      },
+      "408": {
+        "occupied": true,
+        "occupiedDays": 25
+      },
+      "501": {
+        "occupied": true,
+        "occupiedDays": 26
+      },
+      "502": {
+        "occupied": true,
+        "occupiedDays": 27
+      },
+      "503": {
+        "occupied": true,
+        "occupiedDays": 28
+      },
+      "504": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "505": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "506": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "507": {
+        "occupied": true,
+        "occupiedDays": 27
+      },
+      "508": {
+        "occupied": true,
+        "occupiedDays": 28
+      }
+    },
+    "syntheticData": true
+  },
+  {
+    "billLabel": "August 2026",
+    "startDate": "2026-07-31",
+    "endDate": "2026-09-04",
+    "billingDays": 36,
+    "averageOccupancyRate": 0.65,
+    "roomOccupancy": {
+      "101": {
+        "occupied": true,
+        "occupiedDays": 28
+      },
+      "102": {
+        "occupied": true,
+        "occupiedDays": 30
+      },
+      "103": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "104": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "105": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "106": {
+        "occupied": true,
+        "occupiedDays": 28
+      },
+      "107": {
+        "occupied": true,
+        "occupiedDays": 30
+      },
+      "108": {
+        "occupied": true,
+        "occupiedDays": 31
+      },
+      "201": {
+        "occupied": true,
+        "occupiedDays": 32
+      },
+      "202": {
+        "occupied": true,
+        "occupiedDays": 34
+      },
+      "203": {
+        "occupied": true,
+        "occupiedDays": 28
+      },
+      "204": {
+        "occupied": false,
+        "occupiedDays": 0,
+        "notes": "Unoccupied during August investigation period (synthetic activity record)."
+      },
+      "205": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "206": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "207": {
+        "occupied": false,
+        "occupiedDays": 0,
+        "notes": "Unoccupied during August investigation period (synthetic activity record)."
+      },
+      "208": {
+        "occupied": true,
+        "occupiedDays": 28
+      },
+      "301": {
+        "occupied": true,
+        "occupiedDays": 30
+      },
+      "302": {
+        "occupied": false,
+        "occupiedDays": 0,
+        "notes": "Unoccupied during August investigation period (synthetic activity record)."
+      },
+      "303": {
+        "occupied": true,
+        "occupiedDays": 32
+      },
+      "304": {
+        "occupied": true,
+        "occupiedDays": 34
+      },
+      "305": {
+        "occupied": false,
+        "occupiedDays": 0,
+        "notes": "Unoccupied during August investigation period (synthetic activity record)."
+      },
+      "306": {
+        "occupied": true,
+        "occupiedDays": 30
+      },
+      "307": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "308": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "401": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "402": {
+        "occupied": true,
+        "occupiedDays": 28
+      },
+      "403": {
+        "occupied": true,
+        "occupiedDays": 30
+      },
+      "404": {
+        "occupied": true,
+        "occupiedDays": 31
+      },
+      "405": {
+        "occupied": true,
+        "occupiedDays": 32
+      },
+      "406": {
+        "occupied": true,
+        "occupiedDays": 34
+      },
+      "407": {
+        "occupied": true,
+        "occupiedDays": 28
+      },
+      "408": {
+        "occupied": true,
+        "occupiedDays": 30
+      },
+      "501": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "502": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "503": {
+        "occupied": false,
+        "occupiedDays": 0
+      },
+      "504": {
+        "occupied": true,
+        "occupiedDays": 28
+      },
+      "505": {
+        "occupied": true,
+        "occupiedDays": 30
+      },
+      "506": {
+        "occupied": true,
+        "occupiedDays": 31
+      },
+      "507": {
+        "occupied": true,
+        "occupiedDays": 32
+      },
+      "508": {
+        "occupied": true,
+        "occupiedDays": 34
+      }
+    },
+    "syntheticData": true
+  }
+]
