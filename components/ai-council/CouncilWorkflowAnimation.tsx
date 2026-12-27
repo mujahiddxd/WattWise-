@@ -1,396 +1,555 @@
 "use client";
 
-import { ArrowRight, Check, Search, Zap, Scale, ShieldCheck } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { Play, Pause, RotateCcw } from "lucide-react";
 import { useInvestigationStore } from "@/store/investigationStore";
 import type { SupportedLanguage } from "@/lib/i18n/translations";
 import type { AgentExecutionStatus, AgentId } from "@/types";
+import {
+  AGENTS,
+  CONNECTORS,
+  PipelineStage,
+  type InvestigationAnimPhase,
+} from "./pipeline/PipelineStage";
 
 interface CouncilWorkflowAnimationProps {
   statuses: Record<AgentId, AgentExecutionStatus>;
+  onVerifiedComplete?: () => void;
 }
 
-const STAGE_META: Record<
+const TOTAL_DURATION = 6.5; // 5s pipeline + 1.5s VERIFIED success display
+const STAGE_W = 1240;
+const STAGE_H = 300;
+
+const AGENT_LABELS: Record<
   SupportedLanguage,
-  Record<
-    AgentId,
-    {
-      title: string;
-      activeLabel: string;
-      tags: string[];
-      doneLabel: string;
-      accentBg: string;
-      icon: typeof Search;
-    }
-  >
+  { forensics: string; efficiency: string; skeptic: string; auditor: string }
 > = {
   en: {
-    forensics: {
-      title: "1. Forensics",
-      activeLabel: "Checking bills & extra days...",
-      tags: ["Reading bills", "Checking spikes"],
-      doneLabel: "Shared bill findings",
-      accentBg: "bg-[#3B82F6] text-white",
-      icon: Search,
-    },
-    efficiency: {
-      title: "2. Efficiency",
-      activeLabel: "Refining your building info...",
-      tags: ["Checking rates", "Refining your info"],
-      doneLabel: "Shared load & rate clues",
-      accentBg: "bg-[#22C55E] text-[#0A0A0A]",
-      icon: Zap,
-    },
-    skeptic: {
-      title: "3. Skeptic",
-      activeLabel: "Double-checking clues...",
-      tags: ["Preventing double-counts", "Checking assumptions"],
-      doneLabel: "Verified clues",
-      accentBg: "bg-[#FB923C] text-[#0A0A0A]",
-      icon: Scale,
-    },
-    auditor: {
-      title: "4. Chief Auditor",
-      activeLabel: "Fetching your best answer...",
-      tags: ["Fetching good answer", "Simplifying summary"],
-      doneLabel: "Ready",
-      accentBg: "bg-[#A855F7] text-white",
-      icon: ShieldCheck,
-    },
+    forensics: "1. Forensics",
+    efficiency: "2. Efficiency",
+    skeptic: "3. Skeptic",
+    auditor: "4. Chief Auditor",
   },
   hi: {
-    forensics: {
-      title: "1. फ़ॉरेंसिक",
-      activeLabel: "बिल और अतिरिक्त दिन जांचे जा रहे हैं...",
-      tags: ["बिल पढ़ना", "असामान्य उछाल जांच"],
-      doneLabel: "बिल निष्कर्ष साझा किए",
-      accentBg: "bg-[#3B82F6] text-white",
-      icon: Search,
-    },
-    efficiency: {
-      title: "2. दक्षता",
-      activeLabel: "बिल्डिंग की जानकारी मिलाई जा रही है...",
-      tags: ["बिजली दर जांच", "लोड विश्लेषण"],
-      doneLabel: "लोड और दर संकेत साझा किए",
-      accentBg: "bg-[#22C55E] text-[#0A0A0A]",
-      icon: Zap,
-    },
-    skeptic: {
-      title: "3. समीक्षक",
-      activeLabel: "संकेतों की दोबारा जांच हो रही है...",
-      tags: ["दोहरी गिनती रोकना", "अनुमानों की जांच"],
-      doneLabel: "संकेत सत्यापित",
-      accentBg: "bg-[#FB923C] text-[#0A0A0A]",
-      icon: Scale,
-    },
-    auditor: {
-      title: "4. मुख्य ऑडिटर",
-      activeLabel: "सबसे सटीक जवाब तैयार हो रहा है...",
-      tags: ["स्पष्ट उत्तर", "सारांश सरल बनाना"],
-      doneLabel: "तैयार",
-      accentBg: "bg-[#A855F7] text-white",
-      icon: ShieldCheck,
-    },
+    forensics: "1. फ़ॉरेंसिक",
+    efficiency: "2. दक्षता",
+    skeptic: "3. समीक्षक",
+    auditor: "4. मुख्य ऑडिटर",
   },
   mr: {
-    forensics: {
-      title: "1. फॉरेन्सिक",
-      activeLabel: "बिले आणि अतिरिक्त दिवस तपासत आहे...",
-      tags: ["बिले वाचत आहे", "वाढ तपासत आहे"],
-      doneLabel: "बिल निष्कर्ष पाठवले",
-      accentBg: "bg-[#3B82F6] text-white",
-      icon: Search,
-    },
-    efficiency: {
-      title: "2. कार्यक्षमता",
-      activeLabel: "तुमच्या इमारतीची माहिती जुळवत आहे...",
-      tags: ["दर तपासणी", "वापर विश्लेषण"],
-      doneLabel: "वापर व दर संकेत पाठवले",
-      accentBg: "bg-[#22C55E] text-[#0A0A0A]",
-      icon: Zap,
-    },
-    skeptic: {
-      title: "3. समीक्षक",
-      activeLabel: "संकेतांची पुन्हा खात्री करत आहे...",
-      tags: ["दुहेरी मोजणी टाळणे", "अंदाज तपासणी"],
-      doneLabel: "संकेत तपासले",
-      accentBg: "bg-[#FB923C] text-[#0A0A0A]",
-      icon: Scale,
-    },
-    auditor: {
-      title: "4. मुख्य ऑडिटर",
-      activeLabel: "तुमचे सोपे उत्तर तयार करत आहे...",
-      tags: ["स्पष्ट उत्तर", "सारांश सोपा करणे"],
-      doneLabel: "तयार",
-      accentBg: "bg-[#A855F7] text-white",
-      icon: ShieldCheck,
-    },
+    forensics: "1. फॉरेन्सिक",
+    efficiency: "2. कार्यक्षमता",
+    skeptic: "3. समीक्षक",
+    auditor: "4. मुख्य ऑडिटर",
   },
   ta: {
-    forensics: {
-      title: "1. பில் ஆய்வு",
-      activeLabel: "பில் மற்றும் கூடுதல் நாட்களை சரிபார்க்கிறது...",
-      tags: ["பில் வாசிப்பு", "உயர்வு ஆய்வு"],
-      doneLabel: "பில் தகவல்கள் பகிரப்பட்டன",
-      accentBg: "bg-[#3B82F6] text-white",
-      icon: Search,
-    },
-    efficiency: {
-      title: "2. திறன் ஆய்வு",
-      activeLabel: "உங்கள் கட்டிட விவரங்களை இணைக்கிறது...",
-      tags: ["மின் கட்டண ஆய்வு", "பயன்பாட்டு ஆய்வு"],
-      doneLabel: "கட்டண & பயன்பாட்டு குறிப்புகள் பகிரப்பட்டன",
-      accentBg: "bg-[#22C55E] text-[#0A0A0A]",
-      icon: Zap,
-    },
-    skeptic: {
-      title: "3. சரிபார்ப்பாளர்",
-      activeLabel: "தகவல்களை மீண்டும் சரிபார்க்கிறது...",
-      tags: ["இரட்டை கணக்கு தவிர்ப்பு", "அனுமான சரிபார்ப்பு"],
-      doneLabel: "தகவல்கள் உறுதிசெய்யப்பட்டன",
-      accentBg: "bg-[#FB923C] text-[#0A0A0A]",
-      icon: Scale,
-    },
-    auditor: {
-      title: "4. தலைமை தணிக்கையாளர்",
-      activeLabel: "உங்கள் எளிய பதிலை தயார் செய்கிறது...",
-      tags: ["தெளிவான பதில்", "சுருக்கம் தயாரிப்பு"],
-      doneLabel: "தயார்",
-      accentBg: "bg-[#A855F7] text-white",
-      icon: ShieldCheck,
-    },
+    forensics: "1. பில் ஆய்வு",
+    efficiency: "2. திறன் ஆய்வு",
+    skeptic: "3. சரிபார்ப்பாளர்",
+    auditor: "4. தலைமை தணிக்கையாளர்",
   },
 };
 
-function AgentNode({
-  id,
-  status,
-  lang,
-}: {
-  id: AgentId;
-  status: AgentExecutionStatus;
-  lang: SupportedLanguage;
-}) {
-  const meta = STAGE_META[lang][id];
-  const Icon = meta.icon;
-  const isActive = status === "investigating";
-  const isDone = status === "completed";
-  const hi = lang === "hi";
+const COPY_BY_LANG: Record<
+  SupportedLanguage,
+  {
+    title: string;
+    liveBadge: (pct: number, p: InvestigationAnimPhase) => string;
+    bill: string;
+    signals: string;
+    processing: string;
+    completing: string;
+    verified: string;
+  }
+> = {
+  en: {
+    title: "4 AI Reviewers Collaborating",
+    liveBadge: (pct, p) =>
+      `${pct}% · ${p === "verified" ? "ALL EVIDENCE VERIFIED" : "PROCESSING"}`,
+    bill: "Electricity bill activating...",
+    signals: "Distributing signals to all 4 AI agents...",
+    processing: "All 4 AI agents analyzing bill evidence simultaneously...",
+    completing: "All 4 AI agents verified · finalizing...",
+    verified: "ALL EVIDENCE VERIFIED",
+  },
+  hi: {
+    title: "4 AI विशेषज्ञ मिलकर जांच कर रहे हैं",
+    liveBadge: (pct, p) =>
+      `${pct}% · ${p === "verified" ? "सभी प्रमाण सत्यापित" : "प्रक्रिया जारी"}`,
+    bill: "बिजली बिल सक्रिय हो रहा है...",
+    signals: "सभी 4 AI एजेंटों को संकेत भेजे जा रहे हैं...",
+    processing: "सभी 4 AI एजेंट एक साथ बिल का विश्लेषण कर रहे हैं...",
+    completing: "सभी 4 AI एजेंट पूर्ण · अंतिम सत्यापन...",
+    verified: "सभी प्रमाण सत्यापित",
+  },
+  mr: {
+    title: "4 AI तज्ञ एकत्र तपासणी करत आहेत",
+    liveBadge: (pct, p) =>
+      `${pct}% · ${p === "verified" ? "सर्व पुरावे प्रमाणित" : "प्रक्रिया सुरू"}`,
+    bill: "वीज बिल सक्रिय होत आहे...",
+    signals: "सर्व 4 AI एजंटना सिग्नल पाठवले जात आहेत...",
+    processing: "सर्व 4 AI एजंट एकाच वेळी विश्लेषण करत आहेत...",
+    completing: "सर्व 4 AI एजंट पूर्ण · अंतिम प्रमाणन...",
+    verified: "सर्व पुरावे प्रमाणित",
+  },
+  ta: {
+    title: "4 AI நிபுணர்கள் இணைந்து ஆய்வு செய்கிறார்கள்",
+    liveBadge: (pct, p) =>
+      `${pct}% · ${p === "verified" ? "அனைத்து ஆதாரங்களும் உறுதி" : "செயலாக்கம்"}`,
+    bill: "மின் பில் செயல்படுத்தப்படுகிறது...",
+    signals: "4 AI முகவர்களுக்கும் சிக்னல்கள் அனுப்பப்படுகின்றன...",
+    processing: "4 AI முகவர்களும் ஒரே நேரத்தில் ஆய்வு செய்கிறார்கள்...",
+    completing: "4 AI முகவர்களும் முடிந்தது · இறுதி சரிபார்ப்பு...",
+    verified: "அனைத்து ஆதாரங்களும் உறுதி",
+  },
+};
 
-  return (
-    <div
-      className={`rounded-2xl border-2 border-[#0A0A0A] p-3.5 transition-all duration-300 ${
-        isActive
-          ? "bg-white shadow-[5px_5px_0px_#0A0A0A] ring-2 ring-[#FACC15]"
-          : isDone
-            ? "bg-[#F0FDF4] shadow-[3px_3px_0px_#0A0A0A]"
-            : "bg-[#F4F1EA] opacity-70"
-      }`}
-    >
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <span
-            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-[#0A0A0A] ${meta.accentBg}`}
-          >
-            <Icon className="h-4 w-4" />
-          </span>
-          <span className="font-display text-xs font-bold uppercase tracking-tight text-[#0A0A0A]">
-            {meta.title}
-          </span>
-        </div>
-
-        {isActive && (
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#0A0A0A] bg-[#FACC15] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-[#0A0A0A]">
-            <span className="h-2 w-2 shrink-0 rounded-full bg-[#0A0A0A] animate-pulse" />
-            {hi ? "कार्यरत" : "Working"}
-          </span>
-        )}
-        {isDone && (
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#0A0A0A] bg-[#22C55E] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-[#0A0A0A]">
-            <Check className="h-3 w-3 shrink-0" />
-            {hi ? "पूर्ण" : "Done"}
-          </span>
-        )}
-      </div>
-
-      <p className="mt-2.5 text-xs font-semibold text-[#0A0A0A]">
-        {isActive
-          ? meta.activeLabel
-          : isDone
-            ? meta.doneLabel
-            : hi
-              ? "बारी की प्रतीक्षा..."
-              : "Waiting for handoff..."}
-      </p>
-
-      {isActive && (
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          {meta.tags.map((tag) => (
-            <span
-              key={tag}
-              className="rounded-full border border-[#0A0A0A]/40 bg-[#F4F1EA] px-2 py-0.5 font-mono text-[10px] font-bold text-[#404040] animate-pulse"
-            >
-              {tag}
-            </span>
-          ))}
-        </div>
-      )}
-    </div>
-  );
+function getPhaseAtTime(t: number): InvestigationAnimPhase {
+  if (t >= 5.0) return "verified";
+  if (t >= 4.0) return "completing";
+  if (t >= 1.5) return "processing";
+  if (t >= 0.5) return "signals";
+  return "bill";
 }
 
-function HandoffConnector({ active }: { active: boolean }) {
-  return (
-    <div className="flex items-center justify-center py-1 lg:px-1 lg:py-0">
-      <div className="relative flex items-center gap-1.5">
-        <svg
-          width="44"
-          height="12"
-          viewBox="0 0 44 12"
-          className="overflow-visible"
-          aria-hidden="true"
-        >
-          <line
-            x1="0"
-            y1="6"
-            x2="44"
-            y2="6"
-            stroke={active ? "#0A0A0A" : "rgba(10,10,10,0.25)"}
-            strokeWidth="3"
-            strokeDasharray="6 5"
-            strokeLinecap="round"
-            style={
-              active
-                ? { animation: "wattwise-dash 0.65s linear infinite" }
-                : undefined
-            }
-          />
-        </svg>
-        <span
-          className={`flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#0A0A0A] transition-all ${
-            active
-              ? "bg-[#FACC15] shadow-[2px_2px_0px_#0A0A0A] animate-bounce"
-              : "bg-white opacity-60"
-          }`}
-        >
-          <ArrowRight className="h-3.5 w-3.5 text-[#0A0A0A]" />
-        </span>
-      </div>
-    </div>
-  );
-}
-
-export function CouncilWorkflowAnimation({ statuses }: CouncilWorkflowAnimationProps) {
+export function CouncilWorkflowAnimation({
+  statuses,
+  onVerifiedComplete,
+}: CouncilWorkflowAnimationProps) {
   const lang = useInvestigationStore((s) => s.language);
-  const stage1Done =
-    statuses.forensics === "completed" && statuses.efficiency === "completed";
-  const stage2Done = statuses.skeptic === "completed";
+  const [phase, setPhase] = useState<InvestigationAnimPhase>("bill");
+  const [isPlaying, setIsPlaying] = useState<boolean>(true);
+  const [animComplete, setAnimComplete] = useState<boolean>(false);
+  const [stageScale, setStageScale] = useState<number>(1);
 
-  const copyByLang: Record<
-    SupportedLanguage,
-    {
-      title: string;
-      liveBadge: (pct: number) => string;
-      auditor: string;
-      skeptic: string;
-      stage1: string;
+  const rootRef = useRef<HTMLElement | null>(null);
+  const stageContainerRef = useRef<HTMLDivElement | null>(null);
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
+  const timeTextRef = useRef<HTMLSpanElement | null>(null);
+  const badgeTextRef = useRef<HTMLSpanElement | null>(null);
+  const tlRef = useRef<gsap.core.Timeline | null>(null);
+  const phaseRef = useRef<InvestigationAnimPhase>("bill");
+  const langRef = useRef<SupportedLanguage>(lang);
+  const hasContinuedRef = useRef<boolean>(false);
+
+  langRef.current = lang;
+
+  const anyFailed =
+    statuses.forensics === "failed" ||
+    statuses.efficiency === "failed" ||
+    statuses.skeptic === "failed" ||
+    statuses.auditor === "failed";
+
+  const allAgentsCompleted =
+    statuses.forensics === "completed" &&
+    statuses.efficiency === "completed" &&
+    statuses.skeptic === "completed" &&
+    statuses.auditor === "completed";
+
+  useEffect(() => {
+    const el = stageContainerRef.current;
+    if (!el) return;
+
+    const updateScale = () => {
+      const rect = el.getBoundingClientRect();
+      const availW = Math.max(rect.width - 16, 200);
+      const availH = Math.max(rect.height - 16, 200);
+      setStageScale(Math.min(availW / STAGE_W, availH / STAGE_H, 1.1));
+    };
+
+    updateScale();
+    const observer = new ResizeObserver(updateScale);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // Single coordinated 6-second GSAP timeline (no automatic restart, no auto-navigation)
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    const ctx = gsap.context(() => {
+      const qs = <T extends Element>(sel: string) => root.querySelector<T>(sel);
+
+      const billCard = qs<HTMLElement>("[data-bill-card]");
+      const verifiedCard = qs<HTMLElement>("[data-verified-card]");
+      const verifiedIcon = qs<SVGElement>("[data-verified-icon]");
+
+      const tl = gsap.timeline({
+        paused: false,
+        onComplete: () => {
+          setAnimComplete(true);
+        },
+        onUpdate: () => {
+          const t = tl.time();
+          const pct = Math.min(Math.round((t / 5.0) * 100), 100);
+          const nextPhase = getPhaseAtTime(t);
+
+          if (progressBarRef.current) {
+            progressBarRef.current.style.width = `${pct}%`;
+          }
+          if (timeTextRef.current) {
+            timeTextRef.current.textContent = `${t.toFixed(1)}s / ${TOTAL_DURATION}s`;
+          }
+          if (badgeTextRef.current) {
+            badgeTextRef.current.textContent = COPY_BY_LANG[
+              langRef.current
+            ].liveBadge(pct, nextPhase);
+          }
+
+          if (nextPhase !== phaseRef.current) {
+            phaseRef.current = nextPhase;
+            setPhase(nextPhase);
+          }
+        },
+      });
+
+      // --- INITIAL STATE (t = 0) ---
+      if (billCard) {
+        tl.set(billCard, {
+          x: -18,
+          scale: 0.95,
+          opacity: 0,
+          boxShadow: "5px 5px 0px #111111",
+        });
+      }
+
+      if (verifiedCard) {
+        tl.set(verifiedCard, {
+          scale: 0.95,
+          opacity: 0.75,
+          backgroundColor: "#F4F1E8",
+          boxShadow: "5px 5px 0px #111111",
+        });
+      }
+
+      CONNECTORS.forEach((connId) => {
+        const packet = qs<HTMLElement>(`[data-connector-packet="${connId}"]`);
+        if (packet) {
+          tl.set(packet, { x: 0, opacity: 0 });
+        }
+      });
+
+      AGENTS.forEach((agent) => {
+        const card = qs<HTMLElement>(`[data-agent-card="${agent.id}"]`);
+        const icon = qs<HTMLElement>(`[data-agent-icon="${agent.id}"]`);
+        const bar = qs<HTMLElement>(`[data-agent-progress="${agent.id}"]`);
+        const check = qs<HTMLElement>(`[data-agent-check="${agent.id}"]`);
+
+        if (card) {
+          tl.set(card, {
+            scale: 1,
+            backgroundColor: "#F4F1E8",
+            boxShadow: "5px 5px 0px #111111",
+          });
+        }
+        if (icon) tl.set(icon, { scale: 1 });
+        if (bar) tl.set(bar, { width: "0%", backgroundColor: agent.color });
+        if (check) tl.set(check, { scale: 0, opacity: 0 });
+      });
+
+      // =========================================================
+      // 0–0.5s: ELECTRICITY BILL ACTIVATES
+      // =========================================================
+      if (billCard) {
+        tl.to(
+          billCard,
+          {
+            x: 0,
+            scale: 1,
+            opacity: 1,
+            boxShadow: "5px 5px 0px #111111, 0 0 10px rgba(255,215,25,0.45)",
+            duration: 0.5,
+            ease: "power2.out",
+          },
+          0
+        );
+      }
+
+      // =========================================================
+      // 0.5–1.5s: FOUR AI AGENTS RECEIVE SIGNALS SIMULTANEOUSLY
+      // =========================================================
+      CONNECTORS.slice(0, 4).forEach((connId) => {
+        const packet = qs<HTMLElement>(`[data-connector-packet="${connId}"]`);
+        if (!packet) return;
+
+        tl.set(packet, { x: 0, opacity: 0 }, 0.5)
+          .to(packet, { opacity: 1, duration: 0.15, ease: "power1.out" }, 0.5)
+          .to(packet, { x: 30, duration: 0.85, ease: "power2.inOut" }, 0.55)
+          .to(packet, { opacity: 0, duration: 0.15, ease: "power1.in" }, 1.35);
+      });
+
+      // =========================================================
+      // 1.5–4.0s: ALL FOUR AGENTS PROCESS SIMULTANEOUSLY
+      // =========================================================
+      AGENTS.forEach((agent) => {
+        const card = qs<HTMLElement>(`[data-agent-card="${agent.id}"]`);
+        const icon = qs<HTMLElement>(`[data-agent-icon="${agent.id}"]`);
+        const bar = qs<HTMLElement>(`[data-agent-progress="${agent.id}"]`);
+
+        if (card) {
+          tl.to(
+            card,
+            {
+              scale: 1.02,
+              backgroundColor: "#FFFFFF",
+              duration: 0.35,
+              ease: "power2.out",
+            },
+            1.5
+          );
+        }
+
+        if (bar) {
+          tl.to(
+            bar,
+            {
+              width: "100%",
+              duration: 2.5,
+              ease: "power1.inOut",
+            },
+            1.5
+          );
+        }
+
+        if (icon) {
+          tl.to(
+            icon,
+            {
+              scale: 1.1,
+              duration: 0.45,
+              repeat: 4,
+              yoyo: true,
+              ease: "sine.inOut",
+            },
+            1.5
+          ).to(icon, { scale: 1, duration: 0.25, ease: "power2.out" }, 3.85);
+        }
+      });
+
+      // Yellow data packets continue travelling along connectors 1–4 during processing
+      CONNECTORS.slice(0, 4).forEach((connId) => {
+        const packet = qs<HTMLElement>(`[data-connector-packet="${connId}"]`);
+        if (!packet) return;
+
+        tl.set(packet, { x: 0, opacity: 0 }, 1.8)
+          .to(packet, { opacity: 1, duration: 0.15, ease: "power1.out" }, 1.8)
+          .to(packet, { x: 30, duration: 1.2, ease: "sine.inOut" }, 1.9)
+          .to(packet, { opacity: 0, duration: 0.15, ease: "power1.in" }, 3.1);
+      });
+
+      // =========================================================
+      // 4.0–5.0s: ALL FOUR AGENTS COMPLETE & DISPLAY GREEN CHECKMARKS
+      // =========================================================
+      AGENTS.forEach((agent) => {
+        const card = qs<HTMLElement>(`[data-agent-card="${agent.id}"]`);
+        const bar = qs<HTMLElement>(`[data-agent-progress="${agent.id}"]`);
+        const check = qs<HTMLElement>(`[data-agent-check="${agent.id}"]`);
+
+        if (card) {
+          tl.to(
+            card,
+            {
+              scale: 1,
+              backgroundColor: "#ECFDF5",
+              duration: 0.4,
+              ease: "power2.out",
+            },
+            4.0
+          );
+        }
+
+        if (bar) {
+          tl.to(
+            bar,
+            {
+              backgroundColor: "#22C55E",
+              duration: 0.35,
+              ease: "power2.out",
+            },
+            4.0
+          );
+        }
+
+        if (check) {
+          tl.to(
+            check,
+            {
+              scale: 1,
+              opacity: 1,
+              duration: 0.45,
+              ease: "back.out(1.7)",
+            },
+            4.1
+          );
+        }
+      });
+
+      // =========================================================
+      // 5.0–6.0s: FINAL VERIFIED ANIMATION
+      // =========================================================
+      const finalPacket = qs<HTMLElement>('[data-connector-packet="auditor-verified"]');
+      if (finalPacket) {
+        tl.set(finalPacket, { x: 0, opacity: 0 }, 4.9)
+          .to(finalPacket, { opacity: 1, duration: 0.15, ease: "power1.out" }, 4.9)
+          .to(finalPacket, { x: 30, duration: 0.55, ease: "power2.inOut" }, 5.0)
+          .to(finalPacket, { opacity: 0, duration: 0.15, ease: "power1.in" }, 5.55);
+      }
+
+      if (verifiedCard) {
+        tl.to(
+          verifiedCard,
+          {
+            scale: 1.03,
+            opacity: 1,
+            backgroundColor: "#22C55E",
+            boxShadow: "5px 5px 0px #111111, 0 0 12px rgba(34,197,94,0.4)",
+            duration: 0.6,
+            ease: "power2.out",
+          },
+          5.3
+        );
+      }
+
+      if (verifiedIcon) {
+        tl.to(verifiedIcon, { color: "#22C55E", duration: 0.4, ease: "power2.out" }, 5.3);
+      }
+
+      // Hold final VERIFIED state for 1.5 seconds (5.0s -> 6.5s) before auto-navigation
+      tl.to({}, { duration: 1.5 }, 5.0);
+
+      tlRef.current = tl;
+    }, root);
+
+    return () => {
+      ctx.revert();
+      tlRef.current = null;
+    };
+  }, []);
+
+  // Sync Play / Pause with GSAP timeline without recreating it
+  useEffect(() => {
+    const tl = tlRef.current;
+    if (!tl) return;
+    if (!isPlaying || anyFailed) {
+      tl.pause();
+    } else if (tl.progress() < 1) {
+      tl.play();
     }
-  > = {
-    en: {
-      title: "4 AI Reviewers Collaborating",
-      liveBadge: (pct) => `${pct}% · Passing Evidence Live`,
-      auditor: "Chief Auditor is fetching your plain-English answer...",
-      skeptic: "Skeptic is cross-checking Forensics & Efficiency clues...",
-      stage1: "Forensics & Efficiency are analyzing your bills and refining your info...",
-    },
-    hi: {
-      title: "4 AI विशेषज्ञ मिलकर जांच कर रहे हैं",
-      liveBadge: (pct) => `${pct}% · प्रमाण लाइव साझा`,
-      auditor: "मुख्य ऑडिटर आपका सरल और स्पष्ट जवाब तैयार कर रहे हैं...",
-      skeptic: "समीक्षक फ़ॉरेंसिक और दक्षता टीम के संकेतों की जांच कर रहे हैं...",
-      stage1: "फ़ॉरेंसिक और दक्षता टीम आपके बिल और जानकारी की जांच कर रही हैं...",
-    },
-    mr: {
-      title: "4 AI तज्ञ एकत्र तपासणी करत आहेत",
-      liveBadge: (pct) => `${pct}% · पुरावे थेट तपासणी`,
-      auditor: "मुख्य ऑडिटर तुमचे सोपे उत्तर तयार करत आहेत...",
-      skeptic: "समीक्षक दोन्ही टीमचे संकेत पुन्हा तपासत आहेत...",
-      stage1: "फॉरेन्सिक व कार्यक्षमता टीम तुमचे बिल आणि माहिती तपासत आहेत...",
-    },
-    ta: {
-      title: "4 AI நிபுணர்கள் இணைந்து ஆய்வு செய்கிறார்கள்",
-      liveBadge: (pct) => `${pct}% · நேரடி சான்று பகிர்வு`,
-      auditor: "தலைமை தணிக்கையாளர் உங்கள் எளிய பதிலை தயார் செய்கிறார்...",
-      skeptic: "சரிபார்ப்பாளர் முந்தைய குழு குறிப்புகளை சரிபார்க்கிறார்...",
-      stage1: "இரு குழுக்களும் உங்கள் பில் மற்றும் விவரங்களை ஆய்வு செய்கின்றன...",
-    },
+  }, [isPlaying, anyFailed]);
+
+  // Automatically navigate once after VERIFIED is displayed for 1.5s and all 4 agents complete
+  useEffect(() => {
+    if (!animComplete || !allAgentsCompleted || hasContinuedRef.current) return;
+    if (!onVerifiedComplete) return;
+    hasContinuedRef.current = true;
+    onVerifiedComplete();
+  }, [animComplete, allAgentsCompleted, onVerifiedComplete]);
+
+  const handleReplay = () => {
+    hasContinuedRef.current = false;
+    phaseRef.current = "bill";
+    setAnimComplete(false);
+    setPhase("bill");
+    setIsPlaying(true);
+    tlRef.current?.restart();
   };
-  const c = copyByLang[lang];
 
-  const headline =
-    statuses.auditor === "investigating"
-      ? c.auditor
-      : statuses.skeptic === "investigating"
-        ? c.skeptic
-        : c.stage1;
-
-  const progressPct =
-    statuses.auditor === "investigating"
-      ? 85
-      : statuses.skeptic === "investigating"
-        ? 55
-        : 25;
+  const c = COPY_BY_LANG[lang];
+  const headline = c[phase];
 
   return (
     <section
-      className="card-brutal-hero overflow-hidden bg-white"
+      ref={rootRef}
+      className="card-brutal-hero overflow-hidden bg-[#F4F1E8]"
       aria-live="polite"
       aria-label={c.title}
     >
-      <style>{`
-        @keyframes wattwise-dash {
-          from { stroke-dashoffset: 22; }
-          to { stroke-dashoffset: 0; }
-        }
-      `}</style>
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-[#0A0A0A] bg-[#FACC15] px-5 py-3">
+      {/* Header Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-[#111111] bg-[#FFD719] px-5 py-3">
         <div className="flex items-center gap-2.5">
-          <span className="h-3 w-3 shrink-0 rounded-full border border-[#0A0A0A] bg-[#22C55E] animate-pulse" />
-          <h2 className="font-display text-sm font-bold uppercase tracking-tight text-[#0A0A0A]">
+          <span className="h-3 w-3 shrink-0 rounded-full border border-[#111111] bg-[#22C55E] animate-pulse" />
+          <h2 className="font-display text-sm font-black uppercase tracking-tight text-[#111111]">
             {c.title}
           </h2>
         </div>
-        <span className="rounded-full border-2 border-[#0A0A0A] bg-white px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase">
-          {c.liveBadge(progressPct)}
-        </span>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setIsPlaying((p) => !p)}
+            aria-label={isPlaying ? "Pause Animation" : "Resume Animation"}
+            className="inline-flex items-center gap-1 rounded-full border-2 border-[#111111] bg-[#F4F1E8] px-3 py-0.5 font-mono text-[10px] font-black uppercase text-[#111111]"
+          >
+            {isPlaying ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
+            <span>{isPlaying ? "Pause Animation" : "Resume Animation"}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleReplay}
+            aria-label="Replay Investigation"
+            className="inline-flex items-center gap-1 rounded-full border-2 border-[#111111] bg-white px-3 py-0.5 font-mono text-[10px] font-black uppercase text-[#111111]"
+          >
+            <RotateCcw className="h-3 w-3" />
+            <span>Replay Investigation</span>
+          </button>
+
+          <span
+            ref={badgeTextRef}
+            className="rounded-full border-2 border-[#111111] bg-white px-2.5 py-0.5 font-mono text-[10px] font-black uppercase text-[#111111]"
+          >
+            {c.liveBadge(0, phase)}
+          </span>
+        </div>
       </div>
 
       {/* Live Progress Bar */}
-      <div className="h-2 w-full border-b-2 border-[#0A0A0A] bg-[#F4F1EA]">
+      <div className="h-2.5 w-full border-b-2 border-[#111111] bg-white">
         <div
-          className="h-full bg-[#22C55E] transition-all duration-500 ease-out"
-          style={{ width: `${progressPct}%` }}
+          ref={progressBarRef}
+          className="h-full bg-[#22C55E]"
+          style={{ width: "0%" }}
         />
       </div>
 
-      <div className="space-y-4 p-5">
-        <p className="font-mono text-xs font-bold text-[#404040]">{headline}</p>
-
-        <div className="grid grid-cols-1 items-center gap-3 lg:grid-cols-[1.2fr_auto_1fr_auto_1fr]">
-          {/* Stage 1: Forensics + Efficiency working in parallel */}
-          <div className="space-y-3">
-            <AgentNode id="forensics" status={statuses.forensics} lang={lang} />
-            <AgentNode id="efficiency" status={statuses.efficiency} lang={lang} />
+      {/* Single Horizontal Pipeline Workspace */}
+      <div
+        className="flex h-[clamp(260px,42vh,400px)] w-full flex-col bg-[#F4F1E8]"
+        style={{
+          backgroundImage: "radial-gradient(rgba(17,17,17,0.12) 1px, transparent 1px)",
+          backgroundSize: "24px 24px",
+        }}
+      >
+        <div className="flex shrink-0 items-center justify-between gap-3 px-5 pt-3">
+          <p className="font-mono text-xs font-black text-[#111111]">{headline}</p>
+          <div className="flex items-center gap-3">
+            <span
+              ref={timeTextRef}
+              className="font-mono text-[11px] font-bold text-[#111111]/60"
+            >
+              0.0s / {TOTAL_DURATION}s
+            </span>
           </div>
+        </div>
 
-          <HandoffConnector active={stage1Done || statuses.skeptic === "investigating"} />
-
-          {/* Stage 2: Skeptic */}
-          <AgentNode id="skeptic" status={statuses.skeptic} lang={lang} />
-
-          <HandoffConnector active={stage2Done || statuses.auditor === "investigating"} />
-
-          {/* Stage 3: Chief Auditor */}
-          <AgentNode id="auditor" status={statuses.auditor} lang={lang} />
+        <div
+          ref={stageContainerRef}
+          className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden p-2"
+        >
+          <div
+            style={{
+              width: STAGE_W,
+              height: STAGE_H,
+              transform: `scale(${stageScale})`,
+              transformOrigin: "center center",
+            }}
+            className="relative flex shrink-0 items-center justify-center"
+          >
+            <PipelineStage phase={phase} labels={AGENT_LABELS[lang]} />
+          </div>
         </div>
       </div>
     </section>
