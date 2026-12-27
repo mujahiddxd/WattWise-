@@ -32,7 +32,13 @@ describe("Phase 4–6 AI Council, citation guardrails & conservation actions", (
   });
 
   it("derives dataset-backed conservation actions dynamically without hardcoded savings", () => {
-    expect(actions).toHaveLength(3);
+    expect(actions).toHaveLength(5);
+    expect(actions.some((a) => a.id === "act-occupied-ac-24c")).toBe(true);
+    expect(actions.some((a) => a.id === "act-geyser-timers")).toBe(true);
+    for (const act of actions) {
+      expect(act.triggerReason).toBeTruthy();
+      expect(act.effortLevel).toBeTruthy();
+    }
 
     const acAction = actions.find((a) => a.id === "act-shutdown-unoccupied-acs");
     expect(acAction).toBeDefined();

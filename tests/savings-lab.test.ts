@@ -101,7 +101,7 @@ describe("Phase 8–10 Savings Lab engine & Budget Planner", () => {
 
     const advanced = buildBudgetPlan(50000, actions, "Advanced");
     expect(advanced.totalInvestmentInr).toBeLessThanOrEqual(50000);
-    expect(advanced.actions).toHaveLength(3);
+    expect(advanced.actions).toHaveLength(5);
     expect(advanced.paybackMonths).not.toBeNull();
     expect(advanced.projectedMonthlySavingsInr).toBeGreaterThan(basic.projectedMonthlySavingsInr);
   });
