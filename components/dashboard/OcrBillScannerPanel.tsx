@@ -148,6 +148,17 @@ export function OcrBillScannerPanel({
   const [detectedProviderName, setDetectedProviderName] = useState<string | null>(null);
   const [extractedHistoryMonths, setExtractedHistoryMonths] = useState<OcrPreviousMonth[]>([]);
   const [importHistoryMonths, setImportHistoryMonths] = useState(true);
+  const isCurrentlySampleData = useInvestigationStore(
+    (s) =>
+      s.dataSourceMode === "hotel_demo" ||
+      Boolean(
+        s.uploadedFileName &&
+          /^(sample-hotel-6m-bills|hostel-bills-aliases|small-cafe-bills)\.csv$/i.test(
+            s.uploadedFileName.trim()
+          )
+      )
+  );
+  const [startFresh, setStartFresh] = useState<boolean>(isCurrentlySampleData);
 
   const [reviewMode, setReviewMode] = useState<"idle" | "ocr" | "manual">("idle");
   const [draft, setDraft] = useState<OcrDraftFormState>(EMPTY_DRAFT);
@@ -425,8 +436,19 @@ export function OcrBillScannerPanel({
     }
 
     const sourceName = selectedFile?.name || "manual-bill-entry";
+    const existingConsumer = activeBills.find((b) => b.consumerNumber)?.consumerNumber?.trim();
+    const newConsumer = built.record.consumerNumber?.trim();
+    const differentConsumer = Boolean(
+      existingConsumer &&
+        newConsumer &&
+        existingConsumer.replace(/\s+/g, "").toLowerCase() !==
+          newConsumer.replace(/\s+/g, "").toLowerCase()
+    );
+    const shouldReplaceExisting =
+      startFresh || isCurrentlySampleData || differentConsumer;
+
     if (importHistoryMonths && extractedHistoryMonths.length > 0) {
-      const existingBase = dataSourceMode === "uploaded_csv" ? activeBills : [];
+      const existingBase = shouldReplaceExisting ? [] : activeBills;
       const historyBills = buildHistoryBillsFromOcr({
         previousMonths: extractedHistoryMonths,
         currentRecord: built.record,
@@ -442,6 +464,12 @@ export function OcrBillScannerPanel({
         a.startDate.localeCompare(b.startDate)
       );
       applyUploadedBills(merged, sourceName);
+      onAdded();
+      return;
+    }
+
+    if (shouldReplaceExisting) {
+      applyUploadedBills([built.record], sourceName);
       onAdded();
       return;
     }
@@ -1222,6 +1250,24 @@ export function OcrBillScannerPanel({
                     </div>
                   </div>
                 </details>
+
+                {activeBills.length > 0 && (
+                  <label className="flex cursor-pointer items-start gap-2 border-2 border-[#0A0A0A] bg-[#EFF6FF] p-2.5 font-mono text-xs">
+                    <input
+                      type="checkbox"
+                      checked={startFresh || isCurrentlySampleData}
+                      disabled={isCurrentlySampleData}
+                      onChange={(e) => setStartFresh(e.target.checked)}
+                      className="mt-0.5 h-4 w-4 accent-[#0A0A0A] disabled:opacity-70"
+                    />
+                    <span>
+                      <strong>Start fresh with this bill</strong>{" "}
+                      {isCurrentlySampleData
+                        ? "(replaces sample demo bills so your bill displays immediately)."
+                        : "(uncheck to append this month to your existing bills)."}
+                    </span>
+                  </label>
+                )}
 
                 {reviewMode === "ocr" && lowConfidenceFields.length > 0 && (
                   <label className="flex cursor-pointer items-start gap-2 border-2 border-[#0A0A0A] bg-[#FB923C]/20 p-2.5 font-mono text-xs">
