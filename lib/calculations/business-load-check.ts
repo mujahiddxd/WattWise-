@@ -1,4 +1,4 @@
-import type { ConservationAction, UserEnteredAppliance } from "@/types";
+import type { ConservationAction, QuestionnaireAnswers, UserEnteredAppliance } from "@/types";
 import { roundTo } from "./normalization";
 
 export interface EstimatedDefaults {
@@ -74,7 +74,13 @@ const KEYWORD_DEFAULTS: Array<{
     categoryLabel: "Lighting",
   },
   {
-    pattern: /\b(tv|television|monitor|pc|computer|desktop|pos|server|printer|router)\b/i,
+    pattern: /\b(gaming\s*(pc|pcs|rig|rigs|computer|computers|setup)|gpu|workstation)\b/i,
+    watts: 400,
+    dailyHours: 6,
+    categoryLabel: "Gaming & High-Power IT",
+  },
+  {
+    pattern: /\b(tv|television|monitor|pc|pcs|computer|computers|desktop|pos|server|printer|router)\b/i,
     watts: 120,
     dailyHours: 6,
     categoryLabel: "Electronics & IT",
@@ -142,6 +148,57 @@ export interface BusinessLoadCheckResult {
   explainedPct: number;
   status: "aligned" | "under_explained" | "over_estimated" | "no_appliances";
   checkSummary: string;
+}
+
+export function extractEquipmentFromQuestionnaire(
+  answers?: QuestionnaireAnswers | null
+): UserEnteredAppliance[] {
+  if (!answers || answers.skipped) return [];
+  const list: UserEnteredAppliance[] = [];
+  const seenNames = new Set<string>();
+
+  for (const item of answers.enteredAppliances ?? []) {
+    const key = item.name.trim().toLowerCase();
+    if (!key) continue;
+    seenNames.add(key);
+    list.push(item);
+  }
+
+  for (let i = 0; i < (answers.equipmentItems ?? []).length; i++) {
+    const eq = answers.equipmentItems![i];
+    const key = eq.name.trim().toLowerCase();
+    if (!key || seenNames.has(key)) continue;
+    seenNames.add(key);
+    list.push({
+      id: `eq-item-${i + 1}`,
+      name: eq.name.trim(),
+      quantity: Math.max(1, Math.round(eq.count ?? 1)),
+      dailyHours: eq.currentDailyHours,
+    });
+  }
+
+  const desc = answers.situationDescription?.trim() ?? "";
+  if (desc) {
+    const mentionRegex =
+      /\b(\d{1,4})\s+(gaming\s*(?:pcs?|rigs?|computers?)|acs?|air\s*conditioners?|pcs?|computers?|laptops?|fridges?|refrigerators?|freezers?|geysers?|heaters?|pumps?|motors?|fans?|lights?|tvs?|ev\s*chargers?)\b/gi;
+    let m: RegExpExecArray | null;
+    let idx = 0;
+    while ((m = mentionRegex.exec(desc)) !== null) {
+      const qty = Number.parseInt(m[1], 10);
+      const rawName = m[2].trim();
+      const key = rawName.toLowerCase();
+      if (!Number.isFinite(qty) || qty < 1 || seenNames.has(key)) continue;
+      seenNames.add(key);
+      idx += 1;
+      list.push({
+        id: `desc-eq-${idx}`,
+        name: rawName,
+        quantity: Math.min(1000, qty),
+      });
+    }
+  }
+
+  return list;
 }
 
 export function checkBusinessLoadAgainstBill(params: {
@@ -239,7 +296,10 @@ export function checkBusinessLoadAgainstBill(params: {
     checkSummary = `Entered appliances explain ${explainedPct}% (${modeledRounded} kWh/day). ${unexplainedDailyKwh} kWh/day (~${unexplainedContinuousWatts} W continuous) is unexplained — check unlisted loads, longer hours, or overnight standby.`;
   } else if (actualDaily > 0 && unexplainedDailyKwh < -Math.max(2, actualDaily * 0.12)) {
     status = "over_estimated";
-    checkSummary = `Entered appliances project ${modeledRounded} kWh/day (${explainedPct}% of actual ${roundTo(actualDaily, 2)} kWh/day) — actual compressor duty cycles or daily hours are likely lower.`;
+    checkSummary =
+      explainedPct >= 150
+        ? `Reported equipment projects ${modeledRounded} kWh/day (~${explainedPct}% of your billed ${roundTo(actualDaily, 2)} kWh/day) — they cannot all be running at full load for those hours on this bill, or some units are on a separate meter / estimated bill.`
+        : `Entered appliances project ${modeledRounded} kWh/day (${explainedPct}% of actual ${roundTo(actualDaily, 2)} kWh/day) — actual duty cycles or daily hours are likely lower.`;
   }
 
   return {

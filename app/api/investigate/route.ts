@@ -14,11 +14,15 @@ import { runForensicsAgent } from "@/lib/ai/forensics";
 import { runEfficiencyAgent } from "@/lib/ai/efficiency";
 import { runSkepticAgent } from "@/lib/ai/skeptic";
 import { runAuditorAgent } from "@/lib/ai/auditor";
+import { LANGUAGE_OPTIONS } from "@/lib/i18n/translations";
 import {
   buildFallbackAgentFindings,
   buildFallbackVerdictTable,
 } from "@/lib/ai/fallback";
-import { LANGUAGE_OPTIONS } from "@/lib/i18n/translations";
+import {
+  checkBusinessLoadAgainstBill,
+  extractEquipmentFromQuestionnaire,
+} from "@/lib/calculations/business-load-check";
 
 export const dynamic = "force-dynamic";
 
@@ -39,6 +43,15 @@ export async function POST(req: Request) {
     const attribution = (input.attribution ?? null) as AttributionResult | null;
     const anomalies = input.anomalies as DetectedAnomaly[];
     const availableActions = input.availableActions as ConservationAction[];
+    const latestBill = normalizedBills[normalizedBills.length - 1];
+    const extractedAppliances = extractEquipmentFromQuestionnaire(input.questionnaireAnswers);
+    const businessLoadCheck = checkBusinessLoadAgainstBill({
+      enteredAppliances: extractedAppliances,
+      unitCount: input.questionnaireAnswers?.roomCount,
+      actualBilledDailyKwh: latestBill?.dailyKwh ?? 0,
+      ratePerKwh: latestBill?.effectiveRatePerKwh ?? 10,
+      daysPerMonth: latestBill?.billingDays ?? 30,
+    });
 
     const fallbackCtx = {
       dataSourceMode: input.dataSourceMode,
@@ -47,6 +60,7 @@ export async function POST(req: Request) {
       anomalies,
       exhibits,
       questionnaireAnswers: input.questionnaireAnswers,
+      businessLoadCheck,
       availableActions,
     };
 
@@ -97,6 +111,17 @@ export async function POST(req: Request) {
         evidenceIds: a.evidenceIds,
       })),
       questionnaireAnswers: input.questionnaireAnswers ?? null,
+      EQUIPMENT_VS_BILL_CHECK:
+        businessLoadCheck.items.length > 0
+          ? {
+              status: businessLoadCheck.status,
+              explainedPct: businessLoadCheck.explainedPct,
+              modeledDailyKwh: businessLoadCheck.modeledDailyKwh,
+              actualBilledDailyKwh: businessLoadCheck.actualBilledDailyKwh,
+              totalConnectedWatts: businessLoadCheck.totalConnectedWatts,
+              summary: businessLoadCheck.checkSummary,
+            }
+          : null,
       availableActions: availableActions.map((a) => ({
         id: a.id,
         title: a.title,

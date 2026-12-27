@@ -3,6 +3,7 @@ import {
   buildEnteredApplianceActions,
   checkBusinessLoadAgainstBill,
   estimateEquipmentDefaults,
+  extractEquipmentFromQuestionnaire,
 } from "@/lib/calculations/business-load-check";
 import {
   QuestionnaireAnswersSchema,
@@ -73,5 +74,30 @@ describe("Free-form business & appliance wattage checker", () => {
       expect(summary).toContain("4 units/flats");
       expect(summary).toContain("6 appliances");
     }
+  });
+
+  it("extracts equipment from AI describer text and flags 120 gaming PCs against a ₹40,000 bill", () => {
+    const extracted = extractEquipmentFromQuestionnaire({
+      propertyType: "other",
+      periodChanges: ["not_sure"],
+      primaryHeavyAppliance: "none",
+      acSetpointRange: "no_ac",
+      maintenanceStatus: "unknown",
+      situationDescription: "I have 120 gaming pcs running in my cafe",
+    });
+    expect(extracted.length).toBe(1);
+    expect(extracted[0].quantity).toBe(120);
+
+    // ₹40,000/mo at ₹10/kWh ≈ 133.33 kWh/day
+    const check = checkBusinessLoadAgainstBill({
+      enteredAppliances: extracted,
+      actualBilledDailyKwh: 133.33,
+      ratePerKwh: 10,
+      daysPerMonth: 30,
+    });
+    expect(check.totalConnectedWatts).toBe(120 * 400);
+    expect(check.modeledDailyKwh).toBe(288);
+    expect(check.status).toBe("over_estimated");
+    expect(check.explainedPct).toBeGreaterThanOrEqual(200);
   });
 });
