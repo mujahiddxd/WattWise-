@@ -309,6 +309,10 @@ body {
 }
 
 @media print {
+  @page {
+    margin: 12mm;
+  }
+
   .no-print {
     display: none !important;
   }
@@ -320,5 +324,10 @@ body {
   .print-sheet {
     box-shadow: none !important;
     border: 2px solid #0a0a0a !important;
+  }
+
+  .print-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 }

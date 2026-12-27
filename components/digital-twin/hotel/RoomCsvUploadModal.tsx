@@ -9,6 +9,7 @@ import {
   type ParsedRoomCsvResult,
 } from "@/lib/csv/rooms-csv";
 import { useSimulationStore } from "@/store/simulationStore";
+import { useModalBehavior } from "@/lib/hooks/useModalBehavior";
 import type { ReplacementOption } from "@/types";
 
 interface RoomCsvUploadModalProps {
@@ -32,6 +33,8 @@ export function RoomCsvUploadModal({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [fileName, setFileName] = useState("");
   const [parsed, setParsed] = useState<ParsedRoomCsvResult | null>(null);
+
+  useModalBehavior(open, onClose);
 
   if (!open) return null;
 

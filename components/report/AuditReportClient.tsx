@@ -54,6 +54,7 @@ interface AuditReportClientProps {
 export function AuditReportClient({ initialData }: AuditReportClientProps) {
   const [dossierOpen, setDossierOpen] = useState(false);
   const [reportModalOpen, setReportModalOpen] = useState(false);
+  const [exportToast, setExportToast] = useState<string | null>(null);
   const summaryLang = useLanguageStore((s) => s.lang);
   const setSummaryLang = useLanguageStore((s) => s.setLang);
   const t = SUMMARY_STRINGS[summaryLang];
@@ -98,6 +99,8 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
     a.download = filename;
     a.click();
     URL.revokeObjectURL(url);
+    setExportToast(`Downloaded ${filename}`);
+    window.setTimeout(() => setExportToast(null), 2600);
   };
 
   const handleDownloadMarkdown = () => {
@@ -253,7 +256,16 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
         </div>
 
         {/* 1-Page Executive Summary */}
-        <section className="card-brutal-hero bg-white overflow-hidden print-sheet">
+        {exportToast && (
+          <div
+            role="status"
+            className="no-print fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full border-2 border-[#0A0A0A] bg-[#22C55E] px-4 py-2 font-mono text-xs font-bold text-[#0A0A0A] shadow-[4px_4px_0px_#0A0A0A]"
+          >
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
+            <span>{exportToast}</span>
+          </div>
+        )}
+        <section className="card-brutal-hero bg-white overflow-hidden print-sheet print-avoid-break">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-[#0A0A0A] bg-[#FACC15] px-5 py-3">
             <div className="flex items-center gap-2">
               <Zap className="h-5 w-5 fill-[#0A0A0A] text-[#0A0A0A]" />

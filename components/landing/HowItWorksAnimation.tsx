@@ -16,26 +16,39 @@ import { ExtractedDataParticles } from "./workflow/ExtractedDataParticles";
 import { AIAgentCouncil } from "./workflow/AIAgentCouncil";
 import { EnergyTwin } from "./workflow/EnergyTwin";
 import { SavingsReveal } from "./workflow/SavingsReveal";
+import { useInvestigationStore } from "@/store/investigationStore";
+import type { SupportedLanguage } from "@/lib/i18n/translations";
 
 interface HowItWorksAnimationProps {
   heading: string;
-  step1Title: string;
-  step1Body: string;
-  step2Title: string;
-  step2Body: string;
-  step3Title: string;
-  step3Body: string;
 }
 
 const TOTAL_DURATION = 15; // seconds
 const STAGE_W = 1100;
 const STAGE_H = 580;
 
+const STAGE_LABELS: Record<SupportedLanguage, [string, string, string, string]> = {
+  en: ["BILL INGEST", "OCR SCAN", "AI + 3D TWIN", "SAVINGS"],
+  hi: ["बिल अपलोड", "OCR स्कैन", "AI + 3D ट्विन", "बचत योजना"],
+  mr: ["बिल अपलोड", "OCR स्कॅन", "AI + 3D ट्विन", "बचत योजना"],
+  ta: ["பில் பதிவேற்றம்", "OCR ஸ்கேன்", "AI + 3D மாதிரி", "சேமிப்பு"],
+};
+
+const CONTROL_COPY: Record<
+  SupportedLanguage,
+  { liveDemo: string; start: string; pause: string }
+> = {
+  en: { liveDemo: "LIVE DEMO", start: "START", pause: "PAUSE" },
+  hi: { liveDemo: "लाइव डेमो", start: "शुरू करें", pause: "रोकें" },
+  mr: { liveDemo: "थेट डेमो", start: "सुरू करा", pause: "थांबवा" },
+  ta: { liveDemo: "நேரடி டெமோ", start: "தொடங்கு", pause: "இடைநிறுத்து" },
+};
+
 const NAV_STEPS = [
-  { num: "01", label: "BILL INGEST", startTime: 0, icon: FileText, color: "#FFD719" },
-  { num: "02", label: "OCR SCAN", startTime: 2, icon: ScanLine, color: "#FF4545" },
-  { num: "03", label: "AI + 3D TWIN", startTime: 5, icon: Building2, color: "#3985F5" },
-  { num: "04", label: "SAVINGS", startTime: 12, icon: Sparkles, color: "#20C878" },
+  { num: "01", startTime: 0, icon: FileText, color: "#FFD719" },
+  { num: "02", startTime: 2, icon: ScanLine, color: "#FF4545" },
+  { num: "03", startTime: 5, icon: Building2, color: "#3985F5" },
+  { num: "04", startTime: 12, icon: Sparkles, color: "#20C878" },
 ];
 
 function getActiveStep(time: number): number {
@@ -46,6 +59,9 @@ function getActiveStep(time: number): number {
 }
 
 export function HowItWorksAnimation({ heading }: HowItWorksAnimationProps) {
+  const lang = useInvestigationStore((s) => s.language);
+  const stageLabels = STAGE_LABELS[lang];
+  const controls = CONTROL_COPY[lang];
   const [time, setTime] = useState<number>(0);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [runKey, setRunKey] = useState<number>(0);
@@ -119,7 +135,7 @@ export function HowItWorksAnimation({ heading }: HowItWorksAnimationProps) {
       <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <span className="rounded-md border-2 border-[#111111] bg-[#FFD719] px-2.5 py-1 font-mono text-xs font-black tracking-wider text-[#111111] shadow-[2px_2px_0px_#111111]">
-            LIVE DEMO
+            {controls.liveDemo}
           </span>
           <h2 className="font-mono text-2xl font-black tracking-tight text-[#111111] sm:text-3xl lg:text-4xl">
             {heading}
@@ -144,12 +160,12 @@ export function HowItWorksAnimation({ heading }: HowItWorksAnimationProps) {
             {isPlaying ? (
               <>
                 <Pause className="h-4 w-4" />
-                <span>PAUSE</span>
+                <span>{controls.pause}</span>
               </>
             ) : (
               <>
                 <Play className="h-4 w-4" />
-                <span>START</span>
+                <span>{controls.start}</span>
               </>
             )}
           </button>
@@ -183,7 +199,7 @@ export function HowItWorksAnimation({ heading }: HowItWorksAnimationProps) {
                   {step.num}
                 </div>
                 <div className="truncate font-mono text-xs font-black sm:text-sm">
-                  {step.label}
+                  {stageLabels[idx]}
                 </div>
               </div>
             </button>
@@ -207,7 +223,7 @@ export function HowItWorksAnimation({ heading }: HowItWorksAnimationProps) {
               className="h-2.5 w-2.5 rounded-full border border-[#111111]"
               style={{ backgroundColor: NAV_STEPS[activeStep].color }}
             />
-            <span>{NAV_STEPS[activeStep].label}</span>
+            <span>{stageLabels[activeStep]}</span>
             <span className="text-[#111111]/55">
               {time.toFixed(1)}s / {TOTAL_DURATION}s
             </span>

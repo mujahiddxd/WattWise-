@@ -11,6 +11,7 @@ import { CSV_SAMPLE_PRESETS, type CsvSamplePreset } from "@/lib/csv/sample-prese
 import { formatInr } from "@/lib/calculations/format";
 import { useInvestigationStore } from "@/store/investigationStore";
 import { useLanguageStore } from "@/store/languageStore";
+import { useModalBehavior } from "@/lib/hooks/useModalBehavior";
 import { OcrBillScannerPanel } from "@/components/dashboard/OcrBillScannerPanel";
 
 type UploadModalTab = "csv" | "ocr";
@@ -51,6 +52,8 @@ export function CsvUploadModal({ open, onClose }: CsvUploadModalProps) {
     },
     []
   );
+
+  useModalBehavior(open, onClose);
 
   if (!open) return null;
 

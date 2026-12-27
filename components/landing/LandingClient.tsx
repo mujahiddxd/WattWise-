@@ -275,15 +275,7 @@ export function LandingClient({
         </section>
 
         {/* Animated 4-Stage Walkthrough */}
-        <HowItWorksAnimation
-          heading={copy.howItWorks}
-          step1Title={copy.step1Title}
-          step1Body={copy.step1Body}
-          step2Title={copy.step2Title}
-          step2Body={copy.step2Body}
-          step3Title={copy.step3Title}
-          step3Body={copy.step3Body}
-        />
+        <HowItWorksAnimation heading={copy.howItWorks} />
       </main>
     </div>
   );

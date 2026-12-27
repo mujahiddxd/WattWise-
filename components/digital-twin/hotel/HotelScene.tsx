@@ -54,7 +54,10 @@ export function HotelScene({
 
   return (
     <WebGlErrorBoundary fallback={fallback2D}>
-      <div className="h-[580px] w-full bg-[#DCE8F5]">
+      <div className="relative h-[580px] w-full bg-[#DCE8F5]">
+        <div className="pointer-events-none absolute bottom-3 left-3 z-10 rounded-full border-2 border-[#0A0A0A] bg-white/90 px-3 py-1 font-mono text-[10px] font-bold uppercase text-[#0A0A0A] shadow-[2px_2px_0px_#0A0A0A]">
+          Drag to rotate · Scroll to zoom · Click Room, Reception, or Kitchen
+        </div>
         <Canvas
           shadows
           camera={{ position: [17, 11.5, 20], fov: 38, near: 0.1, far: 180 }}

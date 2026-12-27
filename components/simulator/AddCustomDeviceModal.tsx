@@ -10,6 +10,7 @@ import {
 import { calculateApplianceEnergy } from "@/lib/calculations/appliance-energy";
 import { formatInr } from "@/lib/calculations/format";
 import { useSimulationStore } from "@/store/simulationStore";
+import { useModalBehavior } from "@/lib/hooks/useModalBehavior";
 import type { ApplianceType, BuildingConfig, RoomRecord } from "@/types";
 
 interface AddCustomDeviceModalProps {
@@ -136,6 +137,8 @@ export function AddCustomDeviceModal({
       setSelectedZoneKey(zoneOptions[0]?.key ?? "ca:general");
     }
   }, [zoneOptions, selectedZoneKey]);
+
+  useModalBehavior(open, onClose);
 
   if (!open) return null;
 

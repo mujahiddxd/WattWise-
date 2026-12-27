@@ -24,6 +24,7 @@ import type { SummaryLang } from "@/lib/i18n/summary-strings";
 import { DISCOM_NAMES_HI } from "@/lib/utilities/provider-profile";
 import { useInvestigationStore } from "@/store/investigationStore";
 import { useLanguageStore } from "@/store/languageStore";
+import { useModalBehavior } from "@/lib/hooks/useModalBehavior";
 import type { AttributionResult, DetectedAnomaly, NormalizedBillRecord } from "@/types";
 
 interface ReportFindingModalProps {
@@ -105,6 +106,8 @@ export function ReportFindingModal({
     dataSourceMode,
     checklistLang,
   ]);
+
+  useModalBehavior(open, onClose);
 
   if (!open || !currentBill || !draft) return null;
 

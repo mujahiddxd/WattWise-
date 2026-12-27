@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Building2, X, AlertTriangle, CheckCircle2, RotateCcw } from "lucide-react";
 import { generateCustomHotelDataset } from "@/lib/simulation/custom-building";
 import { useSimulationStore } from "@/store/simulationStore";
+import { useModalBehavior } from "@/lib/hooks/useModalBehavior";
 import type { ReplacementOption } from "@/types";
 
 interface CustomBuildingModalProps {
@@ -70,6 +71,8 @@ export function CustomBuildingModal({
       replacementOptions,
     ]
   );
+
+  useModalBehavior(open, onClose);
 
   if (!open) return null;
 
