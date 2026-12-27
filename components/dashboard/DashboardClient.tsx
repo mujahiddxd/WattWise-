@@ -369,6 +369,25 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
     );
   }
 
+  // When arriving directly via /dashboard?upload=1 before uploading, hide the
+  // seeded GreenStay Hotel demo behind the modal so judges never mistake demo
+  // numbers for the user's own uploaded bill.
+  const isCleanUploadEntry = uploadOpen && searchParams.get("upload") === "1" && isHotelDemo;
+  if (isCleanUploadEntry) {
+    return (
+      <div
+        className="min-h-screen bg-[#F4F1EA]"
+        style={{
+          backgroundImage:
+            "radial-gradient(rgba(10,10,10,0.08) 1px, transparent 1px)",
+          backgroundSize: "24px 24px",
+        }}
+      >
+        <CsvUploadModal open={uploadOpen} onClose={() => setUploadOpen(false)} />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-canvas text-ink-primary">
       <TopNav />

@@ -101,7 +101,7 @@ export function CsvUploadModal({ open, onClose }: CsvUploadModalProps) {
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label="Upload Electricity Bill CSV"
+      aria-label={activeTab === "csv" ? "Upload Electricity Bill CSV" : "Scan Electricity Bill (OCR)"}
     >
       <div
         className="card-brutal-hero w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden bg-[#F4F1EA]"
