@@ -18,6 +18,8 @@ import {
   Zap,
   Building2,
   Target,
+  FileText,
+  Plug,
 } from "lucide-react";
 import { formatInr } from "@/lib/calculations/format";
 import { TopNav } from "@/components/ui/TopNav";
@@ -107,6 +109,20 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
   const prevLanguageRef = useRef(language);
   const copy = UI_COPY[language];
   const [isTranslating, setIsTranslating] = useState(false);
+  const [hoveredSummaryCard, setHoveredSummaryCard] = useState<
+    "forensics" | "skeptic" | "auditor" | null
+  >(null);
+
+  const latestBill = activeBills[activeBills.length - 1];
+  const prevBill = activeBills.length >= 2 ? activeBills[activeBills.length - 2] : null;
+  const enteredItemsSummary =
+    businessLoadCheck.items.length > 0
+      ? businessLoadCheck.items
+          .slice(0, 3)
+          .map((i) => `${i.quantity}× ${i.name}`)
+          .join(", ") +
+        (businessLoadCheck.items.length > 3 ? ` +${businessLoadCheck.items.length - 3} more` : "")
+      : questionnaireAnswers?.situationDescription?.trim() || "Standard building profile";
 
   useEffect(() => {
     if (prevLanguageRef.current === language) return;
@@ -433,9 +449,214 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                 </div>
+
+                {/* Structured 3-Column Utility Bill + 1-to-1 Point-to-Point Wires */}
+                <div className="space-y-0">
+                  <div className="overflow-hidden rounded-2xl border-2 border-[#0A0A0A] bg-[#FFFDF7] shadow-[4px_4px_0px_#0A0A0A]">
+                    {/* Utility Bill Top Header */}
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-dashed border-[#0A0A0A] bg-[#FACC15] px-5 py-3">
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <FileText className="h-4 w-4 text-[#0A0A0A]" />
+                        <span className="font-display text-sm font-bold uppercase tracking-wider text-[#0A0A0A]">
+                          Electricity Bill · {latestBill ? latestBill.billLabel : "Current Period"}
+                        </span>
+                        {latestBill?.consumerNumber && (
+                          <span className="border border-[#0A0A0A] bg-white px-2 py-0.5 font-mono text-[10px] font-bold text-[#0A0A0A]">
+                            Consumer #{latestBill.consumerNumber}
+                          </span>
+                        )}
+                        <span className="border border-[#0A0A0A] bg-white px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#0A0A0A]">
+                          {latestBill?.tariffCategory || "Commercial LT"}
+                        </span>
+                      </div>
+                      <div className="flex items-baseline gap-2">
+                        <span className="font-mono text-[10px] font-bold uppercase text-[#262626]">
+                          Total Payable:
+                        </span>
+                        <span className="font-display text-lg font-bold text-[#0A0A0A]">
+                          {latestBill ? formatInr(latestBill.totalBillInr) : "—"}
+                        </span>
+                        {prevBill && latestBill && (
+                          <span className="font-mono text-xs font-bold text-[#991B1B]">
+                            ({latestBill.totalBillInr >= prevBill.totalBillInr ? "+" : ""}
+                            {formatInr(latestBill.totalBillInr - prevBill.totalBillInr)} vs {prevBill.billLabel})
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* 3 Aligned Bill Evidence Columns (directly above the 3 cards below) */}
+                    <div className="grid grid-cols-1 divide-y-2 divide-dashed divide-[#0A0A0A]/25 font-mono text-xs md:grid-cols-3 md:divide-x-2 md:divide-y-0">
+                      {/* Column 1: Billing & Meter -> WHAT HAPPENED */}
+                      <div
+                        onMouseEnter={() => setHoveredSummaryCard("forensics")}
+                        onMouseLeave={() => setHoveredSummaryCard(null)}
+                        className={`flex flex-col justify-between p-4 transition-colors ${
+                          hoveredSummaryCard === "forensics" ? "bg-[#DBEAFE]" : "hover:bg-[#EFF6FF]"
+                        }`}
+                      >
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-[#1D4ED8]">
+                              A · Billing &amp; Meter
+                            </span>
+                            <span className="h-2.5 w-2.5 rounded-full border border-[#0A0A0A] bg-[#3B82F6]" />
+                          </div>
+                          <div className="flex justify-between gap-2">
+                            <span className="text-[#404040]">Period:</span>
+                            <span className="font-bold text-[#0A0A0A]">
+                              {latestBill ? `${latestBill.startDate} → ${latestBill.endDate}` : "—"}
+                            </span>
+                          </div>
+                          <div className="flex justify-between gap-2">
+                            <span className="text-[#404040]">Days:</span>
+                            <span className="font-bold text-[#0A0A0A]">
+                              {latestBill
+                                ? `${latestBill.billingDays}d${
+                                    prevBill
+                                      ? ` (${latestBill.billingDays - prevBill.billingDays >= 0 ? "+" : ""}${
+                                          latestBill.billingDays - prevBill.billingDays
+                                        }d vs ${prevBill.billLabel})`
+                                      : ""
+                                  }`
+                                : "—"}
+                            </span>
+                          </div>
+                          <div className="flex justify-between gap-2">
+                            <span className="text-[#404040]">Units:</span>
+                            <span className="font-bold text-[#0A0A0A]">
+                              {latestBill
+                                ? `${latestBill.totalKwh.toLocaleString("en-IN")} kWh (${latestBill.dailyKwh} kWh/d)`
+                                : "—"}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Column 2: Reported Load -> REALITY CHECK */}
+                      <div
+                        onMouseEnter={() => setHoveredSummaryCard("skeptic")}
+                        onMouseLeave={() => setHoveredSummaryCard(null)}
+                        className={`flex flex-col justify-between p-4 transition-colors ${
+                          hoveredSummaryCard === "skeptic" ? "bg-[#FFEDD5]" : "hover:bg-[#FFF7ED]"
+                        }`}
+                      >
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#C2410C]">
+                              <Plug className="h-3 w-3" />
+                              B · Your Reported Load
+                            </span>
+                            <span className="h-2.5 w-2.5 rounded-full border border-[#0A0A0A] bg-[#FB923C]" />
+                          </div>
+                          <p className="font-bold leading-snug text-[#0A0A0A]">
+                            {enteredItemsSummary}
+                          </p>
+                          <div className="flex justify-between gap-2">
+                            <span className="text-[#404040]">Est. Share:</span>
+                            <span className="font-bold text-[#0A0A0A]">
+                              {businessLoadCheck.items.length > 0
+                                ? `~${businessLoadCheck.explainedPct}% (${businessLoadCheck.modeledDailyKwh} kWh/d)`
+                                : "Context only"}
+                            </span>
+                          </div>
+                          <p className="text-[10px] font-medium text-[#404040]">
+                            Self-reported input (not direct sub-meter)
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Column 3: Charges Breakdown -> WHAT TO DO FIRST */}
+                      <div
+                        onMouseEnter={() => setHoveredSummaryCard("auditor")}
+                        onMouseLeave={() => setHoveredSummaryCard(null)}
+                        className={`flex flex-col justify-between p-4 transition-colors ${
+                          hoveredSummaryCard === "auditor" ? "bg-[#DCFCE7]" : "hover:bg-[#F0FDF4]"
+                        }`}
+                      >
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-[#15803D]">
+                              C · Charges &amp; Drivers
+                            </span>
+                            <span className="h-2.5 w-2.5 rounded-full border border-[#0A0A0A] bg-[#22C55E]" />
+                          </div>
+                          <div className="flex justify-between gap-2">
+                            <span className="text-[#404040]">Eff. Rate:</span>
+                            <span className="font-bold text-[#0A0A0A]">
+                              {latestBill ? `${formatInr(latestBill.effectiveRatePerKwh)}/kWh` : "—"}
+                            </span>
+                          </div>
+                          {activeAttr ? (
+                            <>
+                              <div className="flex justify-between gap-2">
+                                <span className="text-[#404040]">Extra Days:</span>
+                                <span className="font-bold text-[#0A0A0A]">
+                                  {formatInr(activeAttr.billingPeriodImpactInr)}
+                                </span>
+                              </div>
+                              <div className="flex justify-between gap-2">
+                                <span className="text-[#404040]">Daily Usage:</span>
+                                <span className="font-bold text-[#0A0A0A]">
+                                  {formatInr(activeAttr.usageIncreaseImpactInr)}
+                                </span>
+                              </div>
+                            </>
+                          ) : (
+                            <p className="text-[11px] font-medium text-[#404040]">
+                              Prioritized actions from meter &amp; tariff data
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Direct 1-to-1 Point-to-Point Dashed Wires (Desktop) */}
+                  <div className="hidden h-12 w-full md:block" aria-hidden="true">
+                    <svg
+                      className="h-full w-full overflow-visible"
+                      viewBox="0 0 900 48"
+                      preserveAspectRatio="none"
+                    >
+                      <path
+                        d="M 150 0 L 150 48"
+                        fill="none"
+                        stroke={hoveredSummaryCard === "forensics" ? "#3B82F6" : "#0A0A0A"}
+                        strokeWidth={hoveredSummaryCard === "forensics" ? 3.5 : 2}
+                        strokeDasharray="6 5"
+                        strokeOpacity={hoveredSummaryCard && hoveredSummaryCard !== "forensics" ? 0.3 : 1}
+                      />
+                      <path
+                        d="M 450 0 L 450 48"
+                        fill="none"
+                        stroke={hoveredSummaryCard === "skeptic" ? "#EA580C" : "#0A0A0A"}
+                        strokeWidth={hoveredSummaryCard === "skeptic" ? 3.5 : 2}
+                        strokeDasharray="6 5"
+                        strokeOpacity={hoveredSummaryCard && hoveredSummaryCard !== "skeptic" ? 0.3 : 1}
+                      />
+                      <path
+                        d="M 750 0 L 750 48"
+                        fill="none"
+                        stroke={hoveredSummaryCard === "auditor" ? "#16A34A" : "#0A0A0A"}
+                        strokeWidth={hoveredSummaryCard === "auditor" ? 3.5 : 2}
+                        strokeDasharray="6 5"
+                        strokeOpacity={hoveredSummaryCard && hoveredSummaryCard !== "auditor" ? 0.3 : 1}
+                      />
+                      <circle cx="150" cy="2" r="4.5" fill="#3B82F6" stroke="#0A0A0A" strokeWidth="1.5" />
+                      <circle cx="450" cy="2" r="4.5" fill="#FB923C" stroke="#0A0A0A" strokeWidth="1.5" />
+                      <circle cx="750" cy="2" r="4.5" fill="#22C55E" stroke="#0A0A0A" strokeWidth="1.5" />
+                      <circle cx="150" cy="46" r="4.5" fill="#3B82F6" stroke="#0A0A0A" strokeWidth="1.5" />
+                      <circle cx="450" cy="46" r="4.5" fill="#FB923C" stroke="#0A0A0A" strokeWidth="1.5" />
+                      <circle cx="750" cy="46" r="4.5" fill="#22C55E" stroke="#0A0A0A" strokeWidth="1.5" />
+                    </svg>
+                  </div>
+
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                   {/* Card 1: What Happened (Forensics) */}
                   <div
+                    onMouseEnter={() => setHoveredSummaryCard("forensics")}
+                    onMouseLeave={() => setHoveredSummaryCard(null)}
                     className="relative flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-[#0A0A0A] p-5 shadow-[4px_4px_0px_#0A0A0A] ring-1 ring-inset ring-white/80 backdrop-blur-xl transition-transform hover:-translate-y-0.5"
                     style={{
                       background:
@@ -479,6 +700,8 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
 
                   {/* Card 2: Reality Check (Skeptic) */}
                   <div
+                    onMouseEnter={() => setHoveredSummaryCard("skeptic")}
+                    onMouseLeave={() => setHoveredSummaryCard(null)}
                     className="relative flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-[#0A0A0A] p-5 shadow-[4px_4px_0px_#0A0A0A] ring-1 ring-inset ring-white/80 backdrop-blur-xl transition-transform hover:-translate-y-0.5"
                     style={{
                       background:
@@ -522,6 +745,8 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
 
                   {/* Card 3: What to Do First (Chief Auditor) */}
                   <div
+                    onMouseEnter={() => setHoveredSummaryCard("auditor")}
+                    onMouseLeave={() => setHoveredSummaryCard(null)}
                     className="relative flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-[#0A0A0A] p-5 shadow-[4px_4px_0px_#0A0A0A] ring-1 ring-inset ring-white/80 backdrop-blur-xl transition-transform hover:-translate-y-0.5"
                     style={{
                       background:
@@ -571,6 +796,7 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
                       </Link>
                     </div>
                   </div>
+                </div>
                 </div>
               </div>
             </section>

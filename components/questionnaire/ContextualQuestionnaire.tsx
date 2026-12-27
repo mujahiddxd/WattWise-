@@ -358,9 +358,10 @@ export function ContextualQuestionnaire({
     watts?: number;
     dailyHours?: number;
     followUpQuestion?: string;
-    presets?: Array<{ label: string; watts: number }>;
+    aiNote?: string;
   };
 
+  const [followUpInputs, setFollowUpInputs] = useState<Record<string, string>>({});
   const [aiDescriberResult, setAiDescriberResult] = useState<{
     text: string;
     source: string;
@@ -384,7 +385,7 @@ export function ContextualQuestionnaire({
         const res = await fetch("/api/parse-equipment", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: trimmed }),
+          body: JSON.stringify({ text: trimmed, followUps: followUpInputs }),
           signal: controller.signal,
         });
         if (!res.ok) return;
@@ -406,13 +407,13 @@ export function ContextualQuestionnaire({
           setIsParsingDescriber(false);
         }
       }
-    }, 350);
+    }, 450);
 
     return () => {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [situationDescription]);
+  }, [situationDescription, followUpInputs]);
 
   const detectedFromDescriber = useMemo<ParsedDescriberItem[]>(() => {
     const trimmed = situationDescription.trim();
@@ -847,13 +848,8 @@ export function ContextualQuestionnaire({
                     {resolvedDescriberAppliances.map((item) => {
                       const key = item.name.trim().toLowerCase();
                       const fallbackFollowUp = getFollowUpPresets(item.name);
-                      const followUp = {
-                        question: item.followUpQuestion ?? fallbackFollowUp.question,
-                        presets:
-                          item.presets && item.presets.length > 0
-                            ? item.presets
-                            : fallbackFollowUp.presets,
-                      };
+                      const question = item.followUpQuestion ?? fallbackFollowUp.question;
+                      const answerVal = followUpInputs[key] ?? "";
                       const estMonthlyCost = Math.round(
                         ((item.quantity * item.watts * item.dailyHours) / 1000) *
                           (latestBill?.billingDays ?? 30) *
@@ -868,85 +864,34 @@ export function ContextualQuestionnaire({
                             <span className="font-mono text-xs font-bold text-[#0A0A0A]">
                               {item.quantity}× {item.name}
                             </span>
-                            <span className="font-mono text-[11px] font-bold text-[#404040]">
+                            <span className="font-mono text-[11px] font-bold text-[#262626]">
                               ≈ {formatInr(estMonthlyCost)}/mo at {item.watts}W × {item.dailyHours}h/day
                             </span>
                           </div>
 
-                          <p className="font-mono text-[11px] font-bold text-[#404040]">
-                            {followUp.question}
-                          </p>
+                          <label className="block font-mono text-[11px] font-bold text-[#262626]">
+                            {question}
+                          </label>
 
-                          <div className="flex flex-wrap items-center gap-2">
-                            {followUp.presets.map((p) => {
-                              const active = item.watts === p.watts;
-                              return (
-                                <button
-                                  key={p.label}
-                                  type="button"
-                                  onClick={() =>
-                                    setDescriberOverrides((prev) => ({
-                                      ...prev,
-                                      [key]: {
-                                        watts: p.watts,
-                                        dailyHours: prev[key]?.dailyHours ?? item.dailyHours,
-                                      },
-                                    }))
-                                  }
-                                  className={`rounded-full border border-[#0A0A0A] px-2.5 py-1 font-mono text-[10px] font-bold transition-colors ${
-                                    active
-                                      ? "bg-[#FACC15] text-[#0A0A0A]"
-                                      : "bg-[#F4F1EA] text-[#404040] hover:bg-white"
-                                  }`}
-                                >
-                                  {p.label}
-                                </button>
-                              );
-                            })}
+                          <input
+                            type="text"
+                            value={answerVal}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setFollowUpInputs((prev) => ({
+                                ...prev,
+                                [key]: val,
+                              }));
+                            }}
+                            placeholder="e.g. I use it occasionally for 4 hours, or 1500W for 2 hrs daily..."
+                            className="w-full rounded-lg border-2 border-[#0A0A0A] bg-[#FFFDF7] px-3 py-1.5 font-mono text-xs text-[#0A0A0A] placeholder:text-[#404040]/60 focus:outline-none focus:ring-2 focus:ring-[#FACC15]"
+                          />
 
-                            <label className="ml-auto flex items-center gap-1.5 font-mono text-[11px]">
-                              <span>Watts:</span>
-                              <input
-                                type="number"
-                                min={1}
-                                max={50000}
-                                value={item.watts}
-                                onChange={(e) => {
-                                  const w = Math.max(1, Number(e.target.value) || 0);
-                                  setDescriberOverrides((prev) => ({
-                                    ...prev,
-                                    [key]: {
-                                      watts: w,
-                                      dailyHours: prev[key]?.dailyHours ?? item.dailyHours,
-                                    },
-                                  }));
-                                }}
-                                className="w-20 rounded border border-[#0A0A0A] px-2 py-0.5 font-mono text-xs font-bold"
-                              />
-                            </label>
-
-                            <label className="flex items-center gap-1.5 font-mono text-[11px]">
-                              <span>Hrs/day:</span>
-                              <input
-                                type="number"
-                                min={0}
-                                max={24}
-                                step={0.5}
-                                value={item.dailyHours}
-                                onChange={(e) => {
-                                  const h = Math.min(24, Math.max(0, Number(e.target.value) || 0));
-                                  setDescriberOverrides((prev) => ({
-                                    ...prev,
-                                    [key]: {
-                                      watts: prev[key]?.watts ?? item.watts,
-                                      dailyHours: h,
-                                    },
-                                  }));
-                                }}
-                                className="w-16 rounded border border-[#0A0A0A] px-2 py-0.5 font-mono text-xs font-bold"
-                              />
-                            </label>
-                          </div>
+                          {item.aiNote && (
+                            <p className="font-mono text-[11px] font-bold text-[#14532D]">
+                              ✓ {item.aiNote}
+                            </p>
+                          )}
                         </div>
                       );
                     })}
