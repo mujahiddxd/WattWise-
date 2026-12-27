@@ -59,26 +59,34 @@ const OCR_SYSTEM_PROMPT = [
 const OCR_USER_PROMPT =
   "Extract the electricity provider name and billing details from this utility bill document or camera photograph into the requested JSON schema. Return strictly JSON only.";
 
-function getGeminiVisionConfig(): {
+function getGeminiVisionConfigs(): Array<{
   apiKey: string;
   model: string;
   baseUrl: string;
-} | null {
-  const rawKey = process.env.GEMINI_API_KEY?.trim();
-  if (!rawKey) return null;
-  const apiKey = rawKey.split(",")[0]?.trim();
-  if (!apiKey) return null;
+}> {
+  const rawSources = [process.env.GEMINI_API_KEY, process.env.GEMINI_API_KEYS];
+  const seen = new Set<string>();
+  const keys: string[] = [];
+  for (const raw of rawSources) {
+    if (!raw) continue;
+    for (const part of raw.split(",")) {
+      const apiKey = part.trim().replace(/^["']|["']$/g, "");
+      if (apiKey && !seen.has(apiKey)) {
+        seen.add(apiKey);
+        keys.push(apiKey);
+      }
+    }
+  }
 
-  return {
-    apiKey,
-    model:
-      process.env.GEMINI_VISION_MODEL?.trim() ||
-      process.env.GEMINI_MODEL?.trim() ||
-      "gemini-3.5-flash-lite",
-    baseUrl:
-      process.env.GEMINI_BASE_URL?.trim() ||
-      "https://generativelanguage.googleapis.com/v1beta/openai",
-  };
+  const model =
+    process.env.GEMINI_VISION_MODEL?.trim() ||
+    process.env.GEMINI_MODEL?.trim() ||
+    "gemini-3.5-flash-lite";
+  const baseUrl =
+    process.env.GEMINI_BASE_URL?.trim() ||
+    "https://generativelanguage.googleapis.com/v1beta/openai";
+
+  return keys.map((apiKey) => ({ apiKey, model, baseUrl }));
 }
 
 export async function POST(req: Request) {
@@ -114,8 +122,8 @@ export async function POST(req: Request) {
     );
   }
 
-  const gemini = getGeminiVisionConfig();
-  if (!gemini) {
+  const geminiConfigs = getGeminiVisionConfigs();
+  if (geminiConfigs.length === 0) {
     return NextResponse.json(
       {
         error:
@@ -130,11 +138,18 @@ export async function POST(req: Request) {
   const base64 = Buffer.from(arrayBuffer).toString("base64");
   const dataUrl = `data:${fileCheck.normalizedMimeType};base64,${base64}`;
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 45_000);
-
+  const deadline = Date.now() + 45_000;
   let rawModelText: string | undefined;
-  try {
+  let lastStatus: number | null = null;
+  let lastDetail = "";
+  let lastErr: unknown = null;
+
+  const maxAttempts = Math.min(geminiConfigs.length, 8);
+  for (let i = 0; i < maxAttempts; i++) {
+    const remaining = deadline - Date.now();
+    if (remaining < 1500) break;
+
+    const gemini = geminiConfigs[i];
     const endpoint = `${gemini.baseUrl.replace(/\/+$/, "")}/chat/completions`;
     const baseBody = {
       model: gemini.model,
@@ -151,62 +166,79 @@ export async function POST(req: Request) {
       ],
     };
 
-    const callVision = (useJsonFormat: boolean) =>
-      fetch(endpoint, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${gemini.apiKey}`,
-        },
-        signal: controller.signal,
-        body: JSON.stringify(
-          useJsonFormat
-            ? { ...baseBody, response_format: { type: "json_object" } }
-            : baseBody
-        ),
-      });
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), Math.min(remaining, 18_000));
+    try {
+      const callVision = (useJsonFormat: boolean) =>
+        fetch(endpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${gemini.apiKey}`,
+          },
+          signal: controller.signal,
+          body: JSON.stringify(
+            useJsonFormat
+              ? { ...baseBody, response_format: { type: "json_object" } }
+              : baseBody
+          ),
+        });
 
-    let upstreamRes = await callVision(true);
-    let errBody = "";
+      let upstreamRes = await callVision(true);
+      let errBody = "";
 
-    if (!upstreamRes.ok && upstreamRes.status === 400) {
-      errBody = await upstreamRes.text().catch(() => "");
-      if (/response_format|json_object/i.test(errBody)) {
-        upstreamRes = await callVision(false);
-        errBody = "";
+      if (!upstreamRes.ok && upstreamRes.status === 400) {
+        errBody = await upstreamRes.text().catch(() => "");
+        if (/response_format|json_object/i.test(errBody)) {
+          upstreamRes = await callVision(false);
+          errBody = "";
+        }
       }
-    }
 
-    if (!upstreamRes.ok) {
-      if (!errBody) errBody = await upstreamRes.text().catch(() => "");
-      const detail = errBody.slice(0, 240);
+      if (!upstreamRes.ok) {
+        lastStatus = upstreamRes.status;
+        if (!errBody) errBody = await upstreamRes.text().catch(() => "");
+        lastDetail = errBody.slice(0, 240);
+        continue; // Fail over to next backup Gemini key
+      }
+
+      const payload = (await upstreamRes.json()) as {
+        choices?: Array<{ message?: { content?: string } }>;
+      };
+      const content = payload.choices?.[0]?.message?.content;
+      if (content) {
+        rawModelText = content;
+        break;
+      }
+    } catch (err) {
+      lastErr = err;
+      continue;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  if (!rawModelText) {
+    if (lastStatus !== null) {
       return NextResponse.json(
         {
-          error: `Gemini Vision OCR request failed (HTTP ${upstreamRes.status}). Please retry, enter manually, or upload a CSV.`,
+          error: `Gemini Vision OCR failed across backup keys (last HTTP ${lastStatus}). Please retry, enter manually, or upload a CSV.`,
           code: "OCR_PROVIDER_ERROR",
-          detail: detail || undefined,
+          detail: lastDetail || undefined,
         },
         { status: 502 }
       );
     }
-
-    const payload = (await upstreamRes.json()) as {
-      choices?: Array<{ message?: { content?: string } }>;
-    };
-    rawModelText = payload.choices?.[0]?.message?.content;
-  } catch (err) {
-    const isAbort = err instanceof Error && err.name === "AbortError";
+    const isAbort = lastErr instanceof Error && lastErr.name === "AbortError";
     return NextResponse.json(
       {
         error: isAbort
           ? "Gemini Vision OCR timed out after 45s. Try a clearer/smaller photo, enter manually, or upload a CSV."
-          : `Failed to reach Gemini Vision OCR: ${err instanceof Error ? err.message : "Network error"}. Use manual entry or CSV upload.`,
+          : `Failed to reach Gemini Vision OCR: ${lastErr instanceof Error ? lastErr.message : "Network error"}. Use manual entry or CSV upload.`,
         code: isAbort ? "OCR_TIMEOUT" : "OCR_NETWORK_ERROR",
       },
       { status: 502 }
     );
-  } finally {
-    clearTimeout(timer);
   }
 
   if (!rawModelText || !rawModelText.trim()) {
@@ -252,7 +284,7 @@ export async function POST(req: Request) {
     lowConfidenceFields: normalized.lowConfidenceFields,
     warnings: normalized.warnings,
     provider: "gemini",
-    model: gemini.model,
+    model: geminiConfigs[0].model,
     fileName: file.name,
   });
 }
