@@ -1,12 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
   Check,
   Plus,
   SkipForward,
+  Sparkles,
   Trash2,
   UserCheck,
 } from "lucide-react";
@@ -350,8 +351,69 @@ export function ContextualQuestionnaire({
     return init;
   });
 
-  const detectedFromDescriber = useMemo(() => {
-    if (!situationDescription.trim()) return [];
+  type ParsedDescriberItem = {
+    id: string;
+    name: string;
+    quantity: number;
+    watts?: number;
+    dailyHours?: number;
+    followUpQuestion?: string;
+    presets?: Array<{ label: string; watts: number }>;
+  };
+
+  const [aiDescriberResult, setAiDescriberResult] = useState<{
+    text: string;
+    items: ParsedDescriberItem[];
+  } | null>(null);
+  const [isParsingDescriber, setIsParsingDescriber] = useState(false);
+
+  useEffect(() => {
+    const trimmed = situationDescription.trim();
+    if (trimmed.length < 3) {
+      setAiDescriberResult(null);
+      setIsParsingDescriber(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      setIsParsingDescriber(true);
+      try {
+        const res = await fetch("/api/parse-equipment", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: trimmed }),
+          signal: controller.signal,
+        });
+        if (!res.ok) return;
+        const data = (await res.json()) as {
+          source?: string;
+          items?: ParsedDescriberItem[];
+        };
+        if (Array.isArray(data.items) && !controller.signal.aborted) {
+          setAiDescriberResult({ text: trimmed, items: data.items });
+        }
+      } catch {
+        // Ignore abort / network errors; local fallback remains active
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsParsingDescriber(false);
+        }
+      }
+    }, 600);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [situationDescription]);
+
+  const detectedFromDescriber = useMemo<ParsedDescriberItem[]>(() => {
+    const trimmed = situationDescription.trim();
+    if (!trimmed) return [];
+    if (aiDescriberResult && aiDescriberResult.text === trimmed && aiDescriberResult.items.length > 0) {
+      return aiDescriberResult.items;
+    }
     return extractEquipmentFromQuestionnaire({
       propertyType: "other",
       periodChanges: ["not_sure"],
@@ -360,7 +422,7 @@ export function ContextualQuestionnaire({
       maintenanceStatus: "unknown",
       situationDescription,
     });
-  }, [situationDescription]);
+  }, [situationDescription, aiDescriberResult]);
 
   const resolvedDescriberAppliances = useMemo(
     () =>
@@ -723,6 +785,13 @@ export function ContextualQuestionnaire({
                 className="w-full rounded-xl border-2 border-[#0A0A0A] bg-white px-3.5 py-2.5 font-mono text-xs text-[#0A0A0A] shadow-[3px_3px_0px_#0A0A0A] placeholder:text-[#404040]/60 focus:outline-none focus:ring-2 focus:ring-[#FACC15]"
               />
 
+              {isParsingDescriber && (
+                <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold text-[#404040]">
+                  <Sparkles className="h-3.5 w-3.5 animate-pulse text-[#F59E0B]" />
+                  AI is identifying equipment & wattage from your description...
+                </p>
+              )}
+
               {resolvedDescriberAppliances.length > 0 && liveDescriberCheck && (
                 <div className="space-y-3 rounded-xl border-2 border-[#0A0A0A] bg-[#FFFDF7] p-4 shadow-[3px_3px_0px_#0A0A0A]">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -751,7 +820,14 @@ export function ContextualQuestionnaire({
                   <div className="space-y-3">
                     {resolvedDescriberAppliances.map((item) => {
                       const key = item.name.trim().toLowerCase();
-                      const followUp = getFollowUpPresets(item.name);
+                      const fallbackFollowUp = getFollowUpPresets(item.name);
+                      const followUp = {
+                        question: item.followUpQuestion ?? fallbackFollowUp.question,
+                        presets:
+                          item.presets && item.presets.length > 0
+                            ? item.presets
+                            : fallbackFollowUp.presets,
+                      };
                       const estMonthlyCost = Math.round(
                         ((item.quantity * item.watts * item.dailyHours) / 1000) *
                           (latestBill?.billingDays ?? 30) *

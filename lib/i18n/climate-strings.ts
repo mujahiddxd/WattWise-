@@ -8,6 +8,18 @@ export interface ClimateCopy {
   resetFactor: string;
   monthlyAvoided: string;
   annualAvoided: string;
+  carKmEquiv: (km: number) => string;
+  treesEquiv: (trees: number) => string;
+  zeroStateTitle: string;
+  zeroStateBody: (exampleKwh: number, kgMo: number, treesYr: number, kmMo: number) => string;
+  moreUsedLabel: string;
+  lessUsedLabel: string;
+  sameUsedLabel: string;
+  clickToConnectHint: string;
+  noPlanTargetVerdict: string;
+  gridFactorSummary: (factor: number) => string;
+  editFactor: string;
+  doneFactor: string;
   sourceNote: string;
   disclaimer: string;
   tags: Record<ConservationTagKey, string>;
@@ -19,8 +31,13 @@ export interface ClimateCopy {
   steps: [string, string, string, string];
   baselineSelect: string;
   nextBillSelect: string;
+  billingDaysDiffHint: (baseLabel: string, baseDays: number, nextLabel: string, nextDays: number) => string;
   projectedLabel: string;
   measuredLabel: string;
+  verdictReducedMet: (actualDaily: number, targetDaily: number) => string;
+  verdictReducedPartial: (actualDaily: number, targetDaily: number) => string;
+  verdictIncreased: (actualDaily: number, targetDaily: number) => string;
+  verdictUnchanged: (targetDaily: number) => string;
   statusReduced: string;
   statusIncreased: string;
   statusUnchanged: string;
@@ -40,30 +57,56 @@ export interface ClimateCopy {
 export const CLIMATE_STRINGS: Record<SupportedLanguage, ClimateCopy> = {
   en: {
     sectionTitle: "Climate Impact & Verification",
-    proxyBadge: "Scope 2 Proxy · Not Verified Offsets",
+    proxyBadge: "Estimate Only · Not Certified Credits",
     factorLabel: "Grid Factor (kg CO₂ / kWh)",
     resetFactor: "Reset (0.675)",
     monthlyAvoided: "Est. CO₂ Avoided / Month",
     annualAvoided: "Est. CO₂ Avoided / Year",
+    carKmEquiv: (km) => `≈ ${km.toLocaleString("en-IN")} km of car driving avoided`,
+    treesEquiv: (trees) => `≈ ${trees.toLocaleString("en-IN")} trees' yearly absorption`,
+    zeroStateTitle: "Example Impact (No Savings Action Selected Yet)",
+    zeroStateBody: (exampleKwh, kgMo, treesYr, kmMo) =>
+      `Saving ${exampleKwh} kWh/mo avoids ${kgMo} kg CO₂/mo (≈ ${treesYr} trees/year or ${kmMo.toLocaleString("en-IN")} km of driving). Toggle a savings action above to calculate your real impact.`,
+    moreUsedLabel: "MORE USED",
+    lessUsedLabel: "LESS USED",
+    sameUsedLabel: "NO CHANGE",
+    clickToConnectHint: "Click any month on the left & right to connect the comparison wire.",
+    noPlanTargetVerdict: "Tip: Toggle a savings action above to compare your plan target against this measured bill change.",
+    gridFactorSummary: (factor) => `Grid Factor: ${factor} kg CO₂/kWh (CEA India FY 2025–26)`,
+    editFactor: "Edit",
+    doneFactor: "Done",
     sourceNote: "Default: CEA CO₂ Baseline Database v22.0 (FY 2025–26 All-India weighted avg: 0.675 kg/kWh; FY 2024–25: 0.710). Editable.",
-    disclaimer: "Estimated avoided grid emissions only — never claimed as certified carbon offsets until subsequent meter bills confirm the kWh reduction.",
+    disclaimer: "Estimate only — real savings are confirmed only after your next electricity bill arrives.",
     tags: {
       zero_cost_habit: "₹0 Habit",
       schedule_fix: "Schedule Fix",
       bee_upgrade: "BEE / BLDC Upgrade",
       peak_shift: "Peak Shift",
     },
-    beeTitle: "Research Anchor: BEE Energy Efficiency in Buildings",
+    beeTitle: "Govt. Benchmark: BEE Energy Efficiency",
     beeBody: (pct) =>
-      `Bureau of Energy Efficiency (Ministry of Power, Govt. of India) provides building-sector efficiency context. The ~${pct}% per +1°C AC setpoint factor used in simulations is an editable modelling assumption — not a guaranteed saving.`,
+      `Based on India's Bureau of Energy Efficiency (BEE): raising AC temp by +1°C typically saves ~${pct}% cooling energy (editable assumption).`,
     beeLinkLabel: "Open Official BEE Page",
     verifyTitle: "Next-Bill Verification (Projected vs Measured)",
-    verifyBadge: "Billing-Day Normalized",
+    verifyBadge: "Fair Daily Comparison",
     steps: ["1. Baseline", "2. Action", "3. Next Bill", "4. Measured"],
     baselineSelect: "Baseline Period",
     nextBillSelect: "Comparison / Next Bill",
+    billingDaysDiffHint: (baseLabel, baseDays, nextLabel, nextDays) => {
+      const diff = Math.abs(nextDays - baseDays);
+      const relation = nextDays > baseDays ? "longer" : "shorter";
+      return `${nextLabel} (${nextDays}d) is ${diff} day${diff === 1 ? "" : "s"} ${relation} than ${baseLabel} (${baseDays}d), so we compare daily averages.`;
+    },
     projectedLabel: "Projected Cut (Plan)",
     measuredLabel: "Measured Daily Change",
+    verdictReducedMet: (actualDaily, targetDaily) =>
+      `Verdict: Goal met — daily usage dropped by ${actualDaily} kWh/day (target was -${targetDaily} kWh/day).`,
+    verdictReducedPartial: (actualDaily, targetDaily) =>
+      `Verdict: Usage dropped by ${actualDaily} kWh/day, partially meeting your -${targetDaily} kWh/day target.`,
+    verdictIncreased: (actualDaily, targetDaily) =>
+      `Verdict: Target was -${targetDaily} kWh/day, but usage rose +${actualDaily} kWh/day — check weather or occupancy.`,
+    verdictUnchanged: (targetDaily) =>
+      `Verdict: Target was -${targetDaily} kWh/day, and usage stayed flat — check if actions were applied.`,
     statusReduced: "Measured drop vs baseline",
     statusIncreased: "Usage rose vs baseline",
     statusUnchanged: "Virtually unchanged",
@@ -94,25 +137,48 @@ export const CLIMATE_STRINGS: Record<SupportedLanguage, ClimateCopy> = {
     resetFactor: "रीसेट (0.675)",
     monthlyAvoided: "अनुमानित CO₂ बचत / माह",
     annualAvoided: "अनुमानित CO₂ बचत / वर्ष",
+    carKmEquiv: (km) => `≈ ${km.toLocaleString("en-IN")} किमी कार ड्राइविंग के बराबर`,
+    treesEquiv: (trees) => `≈ ${trees.toLocaleString("en-IN")} पेड़ों का वार्षिक अवशोषण`,
+    zeroStateTitle: "उदाहरण प्रभाव (अभी कोई बचत उपाय नहीं चुना गया)",
+    zeroStateBody: (exampleKwh, kgMo, treesYr, kmMo) =>
+      `${exampleKwh} kWh/माह बचाने से ${kgMo} kg CO₂/माह कम होता है (≈ ${treesYr} पेड़/वर्ष या ${kmMo.toLocaleString("en-IN")} किमी ड्राइविंग)। अपना प्रभाव देखने के लिए ऊपर कोई बचत उपाय चुनें।`,
+    moreUsedLabel: "ज़्यादा उपयोग",
+    lessUsedLabel: "कम उपयोग",
+    sameUsedLabel: "कोई बदलाव नहीं",
+    clickToConnectHint: "तुलना वायर जोड़ने के लिए बाईं और दाईं ओर किसी भी महीने पर क्लिक करें।",
+    noPlanTargetVerdict: "सुझाव: इस बिल बदलाव से अपनी योजना की तुलना करने के लिए ऊपर कोई बचत उपाय चुनें।",
+    gridFactorSummary: (factor) => `ग्रिड कारक: ${factor} kg CO₂/kWh (CEA भारत FY 2025–26)`,
+    editFactor: "बदलें",
+    doneFactor: "हो गया",
     sourceNote: "डिफ़ॉल्ट: CEA CO₂ डेटाबेस v22.0 (FY 2025–26 भारत औसत: 0.675 kg/kWh; FY 2024–25: 0.710)। संपादन योग्य।",
-    disclaimer: "यह केवल अनुमानित ग्रिड उत्सर्जन कमी है — अगले बिल से पुष्टि होने तक इसे सत्यापित कार्बन बचत नहीं माना जाएगा।",
+    disclaimer: "केवल अनुमान — वास्तविक बचत की पुष्टि अगले बिजली बिल के आने पर ही होती है।",
     tags: {
       zero_cost_habit: "₹0 आदत बदलाव",
       schedule_fix: "शेड्यूल सुधार",
       bee_upgrade: "BEE / BLDC अपग्रेड",
       peak_shift: "पीक लोड शिफ्ट",
     },
-    beeTitle: "शोध आधार: BEE भवन ऊर्जा दक्षता",
+    beeTitle: "सरकारी मानक: BEE ऊर्जा दक्षता",
     beeBody: (pct) =>
-      `भारत सरकार का ऊर्जा दक्षता ब्यूरो (BEE) भवन ऊर्जा बचत का मार्गदर्शन देता है। सिम्युलेशन में प्रयुक्त ~${pct}% प्रति +1°C AC अनुमान संपादन योग्य है — गारंटीकृत बचत नहीं।`,
+      `भारत के ऊर्जा दक्षता ब्यूरो (BEE) के अनुसार: AC तापमान +1°C बढ़ाने से लगभग ~${pct}% कूलिंग ऊर्जा बचती है (संपादन योग्य अनुमान)।`,
     beeLinkLabel: "आधिकारिक BEE पेज खोलें",
     verifyTitle: "अगले बिल से सत्यापन (अनुमान बनाम वास्तविक)",
-    verifyBadge: "बिल दिनों के अनुसार समान तुलना",
+    verifyBadge: "समान दैनिक तुलना",
     steps: ["1. बेसलाइन", "2. उपाय", "3. अगला बिल", "4. वास्तविक माप"],
     baselineSelect: "बेसलाइन अवधि",
     nextBillSelect: "तुलना / अगला बिल",
+    billingDaysDiffHint: (baseLabel, baseDays, nextLabel, nextDays) =>
+      `${nextLabel} (${nextDays} दिन) और ${baseLabel} (${baseDays} दिन) की अवधि अलग है, इसलिए दैनिक औसत की तुलना की गई है।`,
     projectedLabel: "अनुमानित कटौती (योजना)",
     measuredLabel: "वास्तविक दैनिक बदलाव",
+    verdictReducedMet: (actualDaily, targetDaily) =>
+      `निष्कर्ष: लक्ष्य पूरा हुआ — दैनिक खपत ${actualDaily} kWh/दिन घटी (लक्ष्य -${targetDaily} kWh/दिन)।`,
+    verdictReducedPartial: (actualDaily, targetDaily) =>
+      `निष्कर्ष: खपत ${actualDaily} kWh/दिन घटी (लक्ष्य -${targetDaily} kWh/दिन का आंशिक हिस्सा)।`,
+    verdictIncreased: (actualDaily, targetDaily) =>
+      `निष्कर्ष: लक्ष्य -${targetDaily} kWh/दिन था, पर खपत +${actualDaily} kWh/दिन बढ़ी — मौसम या उपयोग जांचें।`,
+    verdictUnchanged: (targetDaily) =>
+      `निष्कर्ष: लक्ष्य -${targetDaily} kWh/दिन था, पर खपत स्थिर रही।`,
     statusReduced: "बेसलाइन से वास्तविक कमी",
     statusIncreased: "बेसलाइन से उपयोग बढ़ा",
     statusUnchanged: "लगभग अपरिवर्तित",
@@ -143,25 +209,48 @@ export const CLIMATE_STRINGS: Record<SupportedLanguage, ClimateCopy> = {
     resetFactor: "रीसेट (0.675)",
     monthlyAvoided: "अंदाजित CO₂ बचत / महिना",
     annualAvoided: "अंदाजित CO₂ बचत / वर्ष",
+    carKmEquiv: (km) => `≈ ${km.toLocaleString("en-IN")} किमी कार प्रवासाएवढी बचत`,
+    treesEquiv: (trees) => `≈ ${trees.toLocaleString("en-IN")} झाडांचे वार्षिक शोषण`,
+    zeroStateTitle: "उदाहरण परिणाम (अद्याप कोणताही बचत उपाय निवडलेला नाही)",
+    zeroStateBody: (exampleKwh, kgMo, treesYr, kmMo) =>
+      `${exampleKwh} kWh/महिना वाचवल्यास ${kgMo} kg CO₂/महिना वाचतो (≈ ${treesYr} झाडे/वर्ष किंवा ${kmMo.toLocaleString("en-IN")} किमी प्रवास). तुमचा प्रत्यक्ष परिणाम पाहण्यासाठी वरील बचत उपाय निवडा.`,
+    moreUsedLabel: "जास्त वापर",
+    lessUsedLabel: "कमी वापर",
+    sameUsedLabel: "बदल नाही",
+    clickToConnectHint: "तुलना वायर जोडण्यासाठी डावीकडील आणि उजवीकडील कोणत्याही महिन्यावर क्लिक करा.",
+    noPlanTargetVerdict: "टीप: या बिलातील बदलाशी तुमच्या योजनेची तुलना करण्यासाठी वरील बचत उपाय निवडा.",
+    gridFactorSummary: (factor) => `ग्रिड घटक: ${factor} kg CO₂/kWh (CEA भारत FY 2025–26)`,
+    editFactor: "बदला",
+    doneFactor: "पूर्ण",
     sourceNote: "डीफॉल्ट: CEA CO₂ डेटाबेस v22.0 (FY 2025–26 भारत सरासरी: 0.675 kg/kWh). बदलता येते.",
-    disclaimer: "हे केवळ अंदाजित ग्रिड उत्सर्जन आहे — पुढील बिलाने पुष्टी होईपर्यंत प्रत्यक्ष बचत मानली जाणार नाही.",
+    disclaimer: "फक्त अंदाज — पुढील वीज बिल आल्यानंतरच खरी बचत निश्चित होते.",
     tags: {
       zero_cost_habit: "₹0 सवय बदल",
       schedule_fix: "वेळापत्रक सुधारणा",
       bee_upgrade: "BEE / BLDC अपग्रेड",
       peak_shift: "पीक लोड शिफ्ट",
     },
-    beeTitle: "संशोधन आधार: BEE इमारत ऊर्जा कार्यक्षमता",
+    beeTitle: "सरकारी मानक: BEE ऊर्जा कार्यक्षमता",
     beeBody: (pct) =>
-      `भारत सरकारचा BEE इमारत ऊर्जा कार्यक्षमतेचा संदर्भ देतो. सिम्युलेशनमधील ~${pct}% प्रति +1°C AC घटक हे संपादित करता येणारे गृहीतक आहे — हमी दिलेली बचत नाही.`,
+      `भारताच्या BEE नुसार: AC तापमान +1°C वाढवल्यास साधारण ~${pct}% कूलिंग ऊर्जा वाचते (संपादनयोग्य गृहीतक).`,
     beeLinkLabel: "अधिकृत BEE पृष्ठ उघडा",
     verifyTitle: "पुढील बिल पडताळणी (अंदाज विरुद्ध प्रत्यक्ष)",
-    verifyBadge: "बिल दिवसांनुसार तुलना",
+    verifyBadge: "समान दैनंदिन तुलना",
     steps: ["1. मूळ बेसलाइन", "2. उपाय", "3. पुढील बिल", "4. प्रत्यक्ष मोजमाप"],
     baselineSelect: "बेसलाइन कालावधी",
     nextBillSelect: "तुलना / पुढील बिल",
+    billingDaysDiffHint: (baseLabel, baseDays, nextLabel, nextDays) =>
+      `${nextLabel} (${nextDays} दिवस) आणि ${baseLabel} (${baseDays} दिवस) चा कालावधी वेगळा असल्याने दैनंदिन सरासरीची तुलना केली आहे.`,
     projectedLabel: "अंदाजित कपात (योजना)",
     measuredLabel: "प्रत्यक्ष दैनंदिन बदल",
+    verdictReducedMet: (actualDaily, targetDaily) =>
+      `निष्कर्ष: लक्ष्य पूर्ण — दैनंदिन वापर ${actualDaily} kWh/दिवस कमी झाला (लक्ष्य -${targetDaily} kWh/दिवस).`,
+    verdictReducedPartial: (actualDaily, targetDaily) =>
+      `निष्कर्ष: वापर ${actualDaily} kWh/दिवस कमी झाला (लक्ष्य -${targetDaily} kWh/दिवस चा काही भाग).`,
+    verdictIncreased: (actualDaily, targetDaily) =>
+      `निष्कर्ष: लक्ष्य -${targetDaily} kWh/दिवस होते, पण वापर +${actualDaily} kWh/दिवस वाढला — हवामान किंवा वापर तपासा.`,
+    verdictUnchanged: (targetDaily) =>
+      `निष्कर्ष: लक्ष्य -${targetDaily} kWh/दिवस होते, पण वापर स्थिर राहिला.`,
     statusReduced: "बेसलाइनपेक्षा प्रत्यक्ष घट",
     statusIncreased: "बेसलाइनपेक्षा वापर वाढला",
     statusUnchanged: "जवळपास स्थिर",
@@ -192,25 +281,48 @@ export const CLIMATE_STRINGS: Record<SupportedLanguage, ClimateCopy> = {
     resetFactor: "மீட்டமை (0.675)",
     monthlyAvoided: "மதிப்பிடப்பட்ட CO₂ சேமிப்பு / மாதம்",
     annualAvoided: "மதிப்பிடப்பட்ட CO₂ சேமிப்பு / ஆண்டு",
+    carKmEquiv: (km) => `≈ ${km.toLocaleString("en-IN")} கி.மீ கார் பயணத்திற்கு சமம்`,
+    treesEquiv: (trees) => `≈ ${trees.toLocaleString("en-IN")} மரங்களின் வருடாந்திர உறிஞ்சுதல்`,
+    zeroStateTitle: "எடுத்துக்காட்டு தாக்கம் (சேமிப்பு நடவடிக்கை இன்னும் தேர்ந்தெடுக்கப்படவில்லை)",
+    zeroStateBody: (exampleKwh, kgMo, treesYr, kmMo) =>
+      `மாதம் ${exampleKwh} kWh சேமித்தால் ${kgMo} kg CO₂/மாதம் தவிர்க்கப்படும் (≈ ${treesYr} மரங்கள்/ஆண்டு அல்லது ${kmMo.toLocaleString("en-IN")} கி.மீ பயணம்). உங்கள் உண்மையான தாக்கத்தைக் கணக்கிட மேலே ஒரு சேமிப்பு நடவடிக்கையைத் தேர்ந்தெடுக்கவும்.`,
+    moreUsedLabel: "அதிக பயன்பாடு",
+    lessUsedLabel: "குறைந்த பயன்பாடு",
+    sameUsedLabel: "மாற்றம் இல்லை",
+    clickToConnectHint: "ஒப்பீட்டு வயரை இணைக்க இடது மற்றும் வலது பக்கத்தில் உள்ள மாதங்களை கிளிக் செய்யவும்.",
+    noPlanTargetVerdict: "குறிப்பு: உங்கள் திட்ட இலக்கை இந்த பில் மாற்றத்துடன் ஒப்பிட மேலே ஒரு சேமிப்பு நடவடிக்கையைத் தேர்ந்தெடுக்கவும்.",
+    gridFactorSummary: (factor) => `மின் காரணி: ${factor} kg CO₂/kWh (CEA இந்தியா FY 2025–26)`,
+    editFactor: "திருத்து",
+    doneFactor: "முடிந்தது",
     sourceNote: "இயல்புநிலை: CEA CO₂ தரவுத்தளம் v22.0 (FY 2025–26 இந்திய சராசரி: 0.675 kg/kWh). திருத்தக்கூடியது.",
-    disclaimer: "இது மதிப்பிடப்பட்ட மின் கட்டமைப்பு உமிழ்வு மட்டுமே — அடுத்த மாத பில் உறுதிப்படுத்தும் வரை அளவிடப்பட்ட சேமிப்பாக கருதப்படாது.",
+    disclaimer: "மதிப்பீடு மட்டுமே — அடுத்த மின்சார பில் வந்த பிறகே உண்மையான சேமிப்பு உறுதி செய்யப்படும்.",
     tags: {
       zero_cost_habit: "₹0 பழக்க மாற்றம்",
       schedule_fix: "அட்டவணை திருத்தம்",
       bee_upgrade: "BEE / BLDC மேம்பாடு",
       peak_shift: "உச்ச நேர மாற்றம்",
     },
-    beeTitle: "ஆராய்ச்சி அடிப்படை: BEE கட்டிட ஆற்றல் திறன்",
+    beeTitle: "அரசு அளவுகோல்: BEE ஆற்றல் திறன்",
     beeBody: (pct) =>
-      `இந்திய அரசின் BEE கட்டிட ஆற்றல் திறன் வழிகாட்டுதலை வழங்குகிறது. உருவகப்படுத்துதலில் உள்ள ~${pct}% (+1°C AC) என்பது திருத்தக்கூடிய அனுமானம் — உத்தரவாத சேமிப்பு அல்ல.`,
+      `இந்திய BEE தரவுப்படி: AC வெப்பநிலையை +1°C உயர்த்துவது ~${pct}% குளிரூட்டும் ஆற்றலை சேமிக்கும் (திருத்தக்கூடிய அனுமானம்).`,
     beeLinkLabel: "அதிகாரப்பூர்வ BEE பக்கம்",
     verifyTitle: "அடுத்த பில் சரிபார்ப்பு (மதிப்பீடு vs அளவிடப்பட்டது)",
-    verifyBadge: "பில் நாட்கள் அடிப்படையில்",
+    verifyBadge: "சமமான தினசரி ஒப்பீடு",
     steps: ["1. அடிப்படை", "2. நடவடிக்கை", "3. அடுத்த பில்", "4. அளவிடப்பட்டது"],
     baselineSelect: "அடிப்படை காலம்",
     nextBillSelect: "ஒப்பீடு / அடுத்த பில்",
+    billingDaysDiffHint: (baseLabel, baseDays, nextLabel, nextDays) =>
+      `${nextLabel} (${nextDays} நாட்கள்) மற்றும் ${baseLabel} (${baseDays} நாட்கள்) வேறுபடுவதால் தினசரி சராசரி ஒப்பிடப்படுகிறது.`,
     projectedLabel: "மதிப்பிடப்பட்ட குறைப்பு",
     measuredLabel: "அளவிடப்பட்ட தினசரி மாற்றம்",
+    verdictReducedMet: (actualDaily, targetDaily) =>
+      `முடிவு: இலக்கு எட்டப்பட்டது — தினசரி பயன்பாடு ${actualDaily} kWh/நாள் குறைந்துள்ளது (இலக்கு -${targetDaily} kWh/நாள்).`,
+    verdictReducedPartial: (actualDaily, targetDaily) =>
+      `முடிவு: பயன்பாடு ${actualDaily} kWh/நாள் குறைந்துள்ளது (இலக்கு -${targetDaily} kWh/நாளின் ஒரு பகுதி).`,
+    verdictIncreased: (actualDaily, targetDaily) =>
+      `முடிவு: இலக்கு -${targetDaily} kWh/நாள், ஆனால் பயன்பாடு +${actualDaily} kWh/நாள் உயர்ந்துள்ளது.`,
+    verdictUnchanged: (targetDaily) =>
+      `முடிவு: இலக்கு -${targetDaily} kWh/நாள், ஆனால் பயன்பாடு மாறாமல் உள்ளது.`,
     statusReduced: "அடிப்படையை விட குறைந்துள்ளது",
     statusIncreased: "அடிப்படையை விட அதிகரித்துள்ளது",
     statusUnchanged: "பெரிதும் மாறவில்லை",

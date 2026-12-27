@@ -198,6 +198,7 @@ export function extractEquipmentFromQuestionnaire(
     const stopNextWords = new Set([
       "and", "or", "for", "with", "from", "to", "in", "on", "at", "per",
       "running", "used", "using", "last", "this", "daily", "every", "all",
+      "as", "well", "too", "also", "added", "add", "more", "extra", "new",
     ]);
     const mentionRegex = /\b(\d{1,4})\s+([a-zA-Z][a-zA-Z0-9-]*(?:\s+[a-zA-Z][a-zA-Z0-9-]*){0,2})/g;
     let m: RegExpExecArray | null;
