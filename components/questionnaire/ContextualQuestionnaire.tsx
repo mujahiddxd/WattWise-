@@ -374,9 +374,11 @@ export function ContextualQuestionnaire({
   const [isParsingDescriber, setIsParsingDescriber] = useState(false);
   const syncedDescriberNamesRef = useRef<Set<string>>(new Set());
 
+  const trimmedSituation = situationDescription.trim();
+  const followUpsKey = JSON.stringify(followUpInputs);
+
   useEffect(() => {
-    const trimmed = situationDescription.trim();
-    if (trimmed.length < 3) {
+    if (trimmedSituation.length < 3) {
       setAiDescriberResult(null);
       setIsParsingDescriber(false);
       return;
@@ -389,7 +391,10 @@ export function ContextualQuestionnaire({
         const res = await fetch("/api/parse-equipment", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: trimmed, followUps: followUpInputs }),
+          body: JSON.stringify({
+            text: trimmedSituation,
+            followUps: JSON.parse(followUpsKey) as Record<string, string>,
+          }),
           signal: controller.signal,
         });
         if (!res.ok) return;
@@ -399,7 +404,7 @@ export function ContextualQuestionnaire({
         };
         if (Array.isArray(data.items) && !controller.signal.aborted) {
           setAiDescriberResult({
-            text: trimmed,
+            text: trimmedSituation,
             source: data.source ?? "ai",
             items: data.items,
           });
@@ -417,7 +422,7 @@ export function ContextualQuestionnaire({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [situationDescription, followUpInputs]);
+  }, [trimmedSituation, followUpsKey]);
 
   const detectedFromDescriber = useMemo<ParsedDescriberItem[]>(() => {
     const trimmed = situationDescription.trim();
