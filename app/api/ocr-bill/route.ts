@@ -2,25 +2,31 @@ import { NextResponse } from "next/server";
 import {
   extractJsonFromModelText,
   normalizeOcrBillPayload,
+  preprocessProviderOcrPayload,
   validateUploadFileMeta,
 } from "@/lib/ocr/bill-ocr-schema";
 
 export const dynamic = "force-dynamic";
 
 const OCR_SYSTEM_PROMPT = [
-  "You are a precise multilingual electricity bill OCR extraction engine.",
-  "The uploaded electricity bill may be in English, Hindi, Marathi, Tamil, Telugu, Kannada, Bengali, Gujarati, or another regional language.",
-  "Read any regional or bilingual labels accurately and extract ONLY values visible in the uploaded electricity bill image or PDF into the English JSON keys below.",
-  "Never fabricate numbers. If an optional field (fixed_charge, electricity_duty, consumer_number, meter_id, previous_reading_kwh, current_reading_kwh, sanctioned_load_kw, max_demand_kw, due_date) is not present on the bill, omit it or set it to null with a low confidence.",
-  "Respond with a single raw JSON object (no markdown fences, no commentary) matching this exact schema:",
+  "You are a universal, multilingual electricity bill OCR extraction engine built to read PDFs, scans, thermal spot-billing slips, and smartphone/webcam camera photographs from ANY electricity provider worldwide.",
+  "Supported Indian & global utilities include (but are not limited to): MSEDCL / Mahavitaran, Adani Electricity Mumbai, Tata Power, BEST, BESCOM / HESCOM / MESCOM / GESCOM / CESC, BSES Rajdhani / BSES Yamuna, TPDDL, UPPCL / MVVNL / PVVNL / DVVNL / PuVVNL, TANGEDCO, KSEB, Torrent Power, WBSEDCL, PSPCL, APDCL, JVVNL / AVVNL / JDVVNL, UGVCL / DGVCL / PGVCL / MGVCL, DHBVN / UHBVN, NBPDCL / SBPDCL, TSSPDCL / TSNPDCL / APSPDCL / APEPDCL, CSPDCL, MPMKVVCL / MPPKVVCL, and international utilities.",
+  "Handle real-world camera photos gracefully: perspective skew, folded paper, shadows, dot-matrix/faint thermal print, bilingual headers (English, Hindi, Marathi, Tamil, Telugu, Kannada, Bengali, Gujarati, Malayalam, Punjabi).",
+  "Map regional bill terms cleanly: Consumer/Account/CA/K/Service/IVRS No -> consumer_number; Meter No/Sl No -> meter_id; Billed Units/Consumption/Net kWh (prefer kWh, apply Multiplying Factor MF if printed separately) -> total_kwh; Net Payable/Total Amount/Bill Amount -> total_bill_inr; Fixed/Demand Charge -> fixed_charge; Electricity Duty/Tax -> electricity_duty; Sanctioned/Connected Load (kW or kVA) -> sanctioned_load_kw; Recorded/Max Demand -> max_demand_kw.",
+  "Format dates as YYYY-MM-DD (convert DD/MM/YYYY, DD-MM-YYYY, or DD-MMM-YYYY accurately) and output plain numbers without currency symbols (₹/Rs) or commas.",
+  "Also extract the printed per-unit energy/meter rate (unit_rate_per_kwh in ₹/kWh) and any Previous Months Consumption History table/chart printed on the bill into previous_months (oldest-to-newest array of { bill_label, total_kwh, total_bill_inr? }) when visible.",
+  "If only Bill Date / Current Reading Date is clearly visible and billing start_date or tariff_category is cropped or absent, infer start_date or set null with a low confidence score (< 0.5) — NEVER invent fake usage or bill amounts.",
+  "Respond with a single raw JSON object (no markdown fences, no commentary) matching this schema:",
   JSON.stringify({
+    provider_name: "e.g. MSEDCL / Mahavitaran or null",
+    unit_rate_per_kwh: "number or null",
     bill_label: "e.g. August 2026",
     start_date: "YYYY-MM-DD",
     end_date: "YYYY-MM-DD",
     billing_days: 30,
     total_kwh: 1234.5,
     total_bill_inr: 12345.67,
-    tariff_category: "e.g. Commercial LT",
+    tariff_category: "e.g. Commercial LT / LT-II(A)",
     fixed_charge: "number or null",
     electricity_duty: "number or null",
     consumer_number: "string or null",
@@ -30,7 +36,12 @@ const OCR_SYSTEM_PROMPT = [
     sanctioned_load_kw: "number or null",
     max_demand_kw: "number or null",
     due_date: "YYYY-MM-DD or null",
+    previous_months: [
+      { bill_label: "July 2026", total_kwh: 980, total_bill_inr: null },
+    ],
     confidence: {
+      provider_name: 0.9,
+      unit_rate_per_kwh: 0.85,
       bill_label: 0.95,
       start_date: 0.95,
       end_date: 0.95,
@@ -46,7 +57,7 @@ const OCR_SYSTEM_PROMPT = [
 ].join("\n");
 
 const OCR_USER_PROMPT =
-  "Extract the electricity billing period details from this bill into the requested JSON schema. Return strictly JSON only.";
+  "Extract the electricity provider name and billing details from this utility bill document or camera photograph into the requested JSON schema. Return strictly JSON only.";
 
 function getGeminiVisionConfig(): {
   apiKey: string;
@@ -95,7 +106,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const fileCheck = validateUploadFileMeta(file.type, file.size);
+  const fileCheck = validateUploadFileMeta(file.type, file.size, file.name);
   if (!fileCheck.valid) {
     return NextResponse.json(
       { error: fileCheck.error, code: "UNSUPPORTED_FILE" },
@@ -120,37 +131,54 @@ export async function POST(req: Request) {
   const dataUrl = `data:${fileCheck.normalizedMimeType};base64,${base64}`;
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 30_000);
+  const timer = setTimeout(() => controller.abort(), 45_000);
 
   let rawModelText: string | undefined;
   try {
     const endpoint = `${gemini.baseUrl.replace(/\/+$/, "")}/chat/completions`;
-    const upstreamRes = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${gemini.apiKey}`,
-      },
-      signal: controller.signal,
-      body: JSON.stringify({
-        model: gemini.model,
-        temperature: 0,
-        response_format: { type: "json_object" },
-        messages: [
-          { role: "system", content: OCR_SYSTEM_PROMPT },
-          {
-            role: "user",
-            content: [
-              { type: "text", text: OCR_USER_PROMPT },
-              { type: "image_url", image_url: { url: dataUrl } },
-            ],
-          },
-        ],
-      }),
-    });
+    const baseBody = {
+      model: gemini.model,
+      temperature: 0,
+      messages: [
+        { role: "system", content: OCR_SYSTEM_PROMPT },
+        {
+          role: "user",
+          content: [
+            { type: "text", text: OCR_USER_PROMPT },
+            { type: "image_url", image_url: { url: dataUrl } },
+          ],
+        },
+      ],
+    };
+
+    const callVision = (useJsonFormat: boolean) =>
+      fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${gemini.apiKey}`,
+        },
+        signal: controller.signal,
+        body: JSON.stringify(
+          useJsonFormat
+            ? { ...baseBody, response_format: { type: "json_object" } }
+            : baseBody
+        ),
+      });
+
+    let upstreamRes = await callVision(true);
+    let errBody = "";
+
+    if (!upstreamRes.ok && upstreamRes.status === 400) {
+      errBody = await upstreamRes.text().catch(() => "");
+      if (/response_format|json_object/i.test(errBody)) {
+        upstreamRes = await callVision(false);
+        errBody = "";
+      }
+    }
 
     if (!upstreamRes.ok) {
-      const errBody = await upstreamRes.text().catch(() => "");
+      if (!errBody) errBody = await upstreamRes.text().catch(() => "");
       const detail = errBody.slice(0, 240);
       return NextResponse.json(
         {
@@ -171,7 +199,7 @@ export async function POST(req: Request) {
     return NextResponse.json(
       {
         error: isAbort
-          ? "Gemini Vision OCR timed out after 30s. Try a clearer/smaller file, enter manually, or upload a CSV."
+          ? "Gemini Vision OCR timed out after 45s. Try a clearer/smaller photo, enter manually, or upload a CSV."
           : `Failed to reach Gemini Vision OCR: ${err instanceof Error ? err.message : "Network error"}. Use manual entry or CSV upload.`,
         code: isAbort ? "OCR_TIMEOUT" : "OCR_NETWORK_ERROR",
       },
@@ -206,7 +234,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const normalized = normalizeOcrBillPayload(parsedJson);
+  const normalized = normalizeOcrBillPayload(preprocessProviderOcrPayload(parsedJson));
   if (!normalized.ok) {
     return NextResponse.json(
       {

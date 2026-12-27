@@ -1,33 +1,16 @@
 "use client";
 
-import { Component, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Canvas } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer, Sky } from "@react-three/drei";
 import { ACESFilmicToneMapping } from "three";
 import type { SimulatedRoomSummary } from "@/lib/simulation/hotel-sim";
+import {
+  useWebGlSupport,
+  WebGlErrorBoundary,
+} from "@/components/digital-twin/shared/WebGlGuard";
 import { HotelBuilding3D } from "./HotelBuilding3D";
 import { CameraController } from "./CameraController";
-
-class WebGlErrorBoundary extends Component<
-  { fallback: ReactNode; children: ReactNode },
-  { hasError: boolean }
-> {
-  constructor(props: { fallback: ReactNode; children: ReactNode }) {
-    super(props);
-    this.state = { hasError: false };
-  }
-
-  static getDerivedStateFromError() {
-    return { hasError: true };
-  }
-
-  render() {
-    if (this.state.hasError) {
-      return this.props.fallback;
-    }
-    return this.props.children;
-  }
-}
 
 interface HotelSceneProps {
   roomSummaries: SimulatedRoomSummary[];
@@ -54,6 +37,21 @@ export function HotelScene({
   onSelectRoom,
   fallback2D,
 }: HotelSceneProps) {
+  const webglSupported = useWebGlSupport();
+  const [contextLost, setContextLost] = useState(false);
+
+  if (webglSupported === false || contextLost) {
+    return <>{fallback2D}</>;
+  }
+
+  if (webglSupported === null) {
+    return (
+      <div className="flex h-[580px] w-full items-center justify-center bg-[#DCE8F5] font-mono text-xs font-bold uppercase text-[#0A0A0A]">
+        Initializing 3D Blueprint...
+      </div>
+    );
+  }
+
   return (
     <WebGlErrorBoundary fallback={fallback2D}>
       <div className="h-[580px] w-full bg-[#DCE8F5]">
@@ -65,6 +63,16 @@ export function HotelScene({
             antialias: true,
             toneMapping: ACESFilmicToneMapping,
             toneMappingExposure: 1.02,
+          }}
+          onCreated={({ gl }) => {
+            gl.domElement.addEventListener(
+              "webglcontextlost",
+              (e) => {
+                e.preventDefault();
+                setContextLost(true);
+              },
+              { once: true }
+            );
           }}
         >
           <Sky sunPosition={[20, 14, 16]} turbidity={3.5} rayleigh={0.75} />

@@ -134,22 +134,47 @@ export function detectAnomalies(input: AnomalyDetectionInput): DetectedAnomaly[]
   }
 
   // -------------------------------------------------------------------------
-  // 2. Normalized daily consumption elevation
+  // 2. Normalized daily consumption elevation (vs previous month OR full multi-month baseline)
   // -------------------------------------------------------------------------
+  const targetIdx = normalizedBills.findIndex((b) => b.id === targetBill.id);
+  const priorBills = targetIdx > 0 ? normalizedBills.slice(0, targetIdx) : baselineBills;
+  const priorTotalKwh = priorBills.reduce((s, b) => s + b.totalKwh, 0);
+  const priorTotalDays = priorBills.reduce((s, b) => s + b.billingDays, 0);
+  const multiMonthDailyExact =
+    priorTotalDays > 0 ? priorTotalKwh / priorTotalDays : previousBill.totalKwh / previousBill.billingDays;
+
   const prevDailyExact = previousBill.totalKwh / previousBill.billingDays;
   const targetDailyExact = targetBill.totalKwh / targetBill.billingDays;
   const dailyPctChange = calculatePercentageChange(prevDailyExact, targetDailyExact) ?? 0;
-  if (dailyPctChange >= dailyJumpThreshold) {
-    const excessKwh = (targetDailyExact - prevDailyExact) * targetBill.billingDays;
-    const excessInr = excessKwh * ratePerKwh;
+  const multiMonthPctChange =
+    priorBills.length >= 2
+      ? (calculatePercentageChange(multiMonthDailyExact, targetDailyExact) ?? 0)
+      : dailyPctChange;
+
+  const useMultiMonthBaseline =
+    dailyPctChange < dailyJumpThreshold && multiMonthPctChange >= dailyJumpThreshold;
+
+  if (dailyPctChange >= dailyJumpThreshold || useMultiMonthBaseline) {
+    const compareDailyExact = useMultiMonthBaseline ? multiMonthDailyExact : prevDailyExact;
+    const comparePctChange = useMultiMonthBaseline ? multiMonthPctChange : dailyPctChange;
+    const compareLabel = useMultiMonthBaseline
+      ? `${priorBills.length}-month baseline`
+      : previousBill.billLabel;
+    const priorWeightedRate =
+      priorTotalKwh > 0
+        ? priorBills.reduce((s, b) => s + b.totalBillInr, 0) / priorTotalKwh
+        : ratePerKwh;
+    const appliedRate = useMultiMonthBaseline ? priorWeightedRate : ratePerKwh;
+    const excessKwh = (targetDailyExact - compareDailyExact) * targetBill.billingDays;
+    const excessInr = excessKwh * appliedRate;
     const ex = registry.register({
       stableKey: `anomaly:daily-consumption:${targetBill.id}`,
-      title: `Elevated Daily Consumption (${roundTo(targetDailyExact, 2)} vs ${roundTo(prevDailyExact, 2)} kWh/day)`,
+      title: `Elevated Daily Consumption (${roundTo(targetDailyExact, 2)} vs ${roundTo(compareDailyExact, 2)} kWh/day)`,
       sourceType: "calculation",
       value: roundTo(targetDailyExact, 2),
       unit: "kWh/day",
       billLabel: targetBill.billLabel,
-      formula: `(${roundTo(targetDailyExact, 2)} - ${roundTo(prevDailyExact, 2)}) / ${roundTo(prevDailyExact, 2)} × 100 = +${dailyPctChange}%`,
+      formula: `(${roundTo(targetDailyExact, 2)} - ${roundTo(compareDailyExact, 2)}) / ${roundTo(compareDailyExact, 2)} × 100 = +${comparePctChange}% vs ${compareLabel}`,
       syntheticData: targetBill.syntheticData,
       ...(targetBill.ingestionSource
         ? { ingestionSource: targetBill.ingestionSource }
@@ -162,8 +187,9 @@ export function detectAnomalies(input: AnomalyDetectionInput): DetectedAnomaly[]
         ...(targetBill.ingestionSource
           ? { ingestionSource: targetBill.ingestionSource }
           : {}),
-        previousBillLabel: previousBill.billLabel,
-        previousDailyKwh: roundTo(prevDailyExact, 2),
+        previousBillLabel: compareLabel,
+        previousDailyKwh: roundTo(compareDailyExact, 2),
+        multiMonthBaselineDailyKwh: roundTo(multiMonthDailyExact, 2),
         currentBillLabel: targetBill.billLabel,
         currentDailyKwh: roundTo(targetDailyExact, 2),
         excessKwh: roundTo(excessKwh, 2),
@@ -171,17 +197,22 @@ export function detectAnomalies(input: AnomalyDetectionInput): DetectedAnomaly[]
       },
     });
 
+    const multiMonthNote =
+      priorBills.length >= 2 && !useMultiMonthBaseline
+        ? ` (${priorBills.length}-month avg: ${roundTo(multiMonthDailyExact, 2)} kWh/day)`
+        : "";
+
     anomalies.push({
       id: `anom-daily-consumption-${targetBill.id}`,
       type: "elevated_daily_consumption",
       title: "Elevated Normalized Daily Consumption",
       severity: "critical",
       billLabel: targetBill.billLabel,
-      summary: `After normalizing for billing days, daily usage jumped from ${roundTo(prevDailyExact, 2)} to ${roundTo(targetDailyExact, 2)} kWh/day (+${dailyPctChange}%), adding ₹${roundTo(excessInr, 0).toLocaleString("en-IN")}.`,
+      summary: `After normalizing for billing days, daily usage jumped from ${roundTo(compareDailyExact, 2)} to ${roundTo(targetDailyExact, 2)} kWh/day (+${comparePctChange}% vs ${compareLabel}${multiMonthNote}), adding ₹${roundTo(excessInr, 0).toLocaleString("en-IN")}.`,
       measuredValue: roundTo(targetDailyExact, 2),
-      baselineValue: roundTo(prevDailyExact, 2),
+      baselineValue: roundTo(compareDailyExact, 2),
       unit: "kWh/day",
-      pctChange: dailyPctChange,
+      pctChange: comparePctChange,
       estimatedImpactKwh: roundTo(excessKwh, 2),
       estimatedImpactInr: roundTo(excessInr, 2),
       evidenceIds: [ex.id],

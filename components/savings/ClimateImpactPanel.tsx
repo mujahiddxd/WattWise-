@@ -1,0 +1,618 @@
+"use client";
+
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  Leaf,
+  ExternalLink,
+  CheckCircle2,
+  ArrowRight,
+  TrendingDown,
+  TrendingUp,
+  Minus,
+  Check,
+  Car,
+  Trees,
+  Zap,
+} from "lucide-react";
+import {
+  BEE_BUILDINGS_URL,
+  DEFAULT_CEA_EMISSION_FACTOR_KG_PER_KWH,
+  computeNextBillVerification,
+  estimateCarbonImpact,
+} from "@/lib/calculations/climate";
+import { CLIMATE_STRINGS } from "@/lib/i18n/climate-strings";
+import { useInvestigationStore } from "@/store/investigationStore";
+import { useSimulationStore } from "@/store/simulationStore";
+import type { NormalizedBillRecord } from "@/types";
+
+interface ClimateImpactPanelProps {
+  bills: NormalizedBillRecord[];
+  projectedMonthlyKwhReduction: number;
+}
+
+export function ClimateImpactPanel({
+  bills,
+  projectedMonthlyKwhReduction,
+}: ClimateImpactPanelProps) {
+  const language = useInvestigationStore((s) => s.language);
+  const copy = CLIMATE_STRINGS[language];
+
+  const emissionFactor = DEFAULT_CEA_EMISSION_FACTOR_KG_PER_KWH;
+  const beeSetpointPctPerDegree = useSimulationStore((s) => s.beeSetpointPctPerDegree);
+
+  const [baselineId, setBaselineId] = useState<string>("");
+  const [nextBillId, setNextBillId] = useState<string>("");
+
+  const boardRef = useRef<HTMLDivElement | null>(null);
+  const leftCardRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const rightCardRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [wireCoords, setWireCoords] = useState<{
+    y1: number;
+    y2: number;
+    height: number;
+  } | null>(null);
+
+  const updateWireCoords = useCallback(() => {
+    const board = boardRef.current;
+    const leftEl = baselineId ? leftCardRefs.current[baselineId] : null;
+    const rightEl = nextBillId ? rightCardRefs.current[nextBillId] : null;
+    if (!board || !leftEl || !rightEl) {
+      setWireCoords(null);
+      return;
+    }
+    const boardRect = board.getBoundingClientRect();
+    const leftRect = leftEl.getBoundingClientRect();
+    const rightRect = rightEl.getBoundingClientRect();
+    const clampY = (y: number) => Math.max(12, Math.min(boardRect.height - 12, y));
+    setWireCoords({
+      y1: clampY(leftRect.top - boardRect.top + leftRect.height / 2),
+      y2: clampY(rightRect.top - boardRect.top + rightRect.height / 2),
+      height: Math.max(boardRect.height, 120),
+    });
+  }, [baselineId, nextBillId]);
+
+  useEffect(() => {
+    if (bills.length >= 2) {
+      if (!baselineId || !bills.some((b) => b.id === baselineId)) {
+        setBaselineId(bills[bills.length - 2].id);
+      }
+      if (!nextBillId || !bills.some((b) => b.id === nextBillId)) {
+        setNextBillId(bills[bills.length - 1].id);
+      }
+    }
+  }, [bills, baselineId, nextBillId]);
+
+  const monthlyCarbon = useMemo(
+    () => estimateCarbonImpact(projectedMonthlyKwhReduction, emissionFactor),
+    [projectedMonthlyKwhReduction, emissionFactor]
+  );
+  const annualCarbon = useMemo(
+    () => estimateCarbonImpact(projectedMonthlyKwhReduction * 12, emissionFactor),
+    [projectedMonthlyKwhReduction, emissionFactor]
+  );
+
+  // ~0.15 kg CO2/km average passenger car; ~21 kg CO2/yr per mature tree
+  const monthlyCarKm = Math.round(monthlyCarbon.kgCo2 / 0.15);
+  const annualTrees = Math.round(annualCarbon.kgCo2 / 21);
+  const hasSavingsPlan = projectedMonthlyKwhReduction > 0;
+
+  // Real-math example shown when no savings action is toggled yet
+  const exampleMonthlyKwh = 100;
+  const exampleMonthlyCarbon = useMemo(
+    () => estimateCarbonImpact(exampleMonthlyKwh, emissionFactor),
+    [emissionFactor]
+  );
+  const exampleAnnualCarbon = useMemo(
+    () => estimateCarbonImpact(exampleMonthlyKwh * 12, emissionFactor),
+    [emissionFactor]
+  );
+  const exampleTrees = Math.max(1, Math.round(exampleAnnualCarbon.kgCo2 / 21));
+  const exampleCarKm = Math.round(exampleMonthlyCarbon.kgCo2 / 0.15);
+
+  const baselineBill = bills.find((b) => b.id === baselineId);
+  const nextBill = bills.find((b) => b.id === nextBillId);
+  const verification = useMemo(() => {
+    if (!baselineBill || !nextBill || baselineBill.id === nextBill.id) return null;
+    return computeNextBillVerification({
+      baselineBill,
+      verificationBill: nextBill,
+      projectedMonthlyKwhReduction,
+      emissionFactorKgPerKwh: emissionFactor,
+    });
+  }, [baselineBill, nextBill, projectedMonthlyKwhReduction, emissionFactor]);
+
+  useLayoutEffect(() => {
+    updateWireCoords();
+  }, [updateWireCoords, bills.length, verification]);
+
+  useEffect(() => {
+    window.addEventListener("resize", updateWireCoords);
+    return () => window.removeEventListener("resize", updateWireCoords);
+  }, [updateWireCoords]);
+
+  return (
+    <section className="card-brutal-hero overflow-hidden bg-white">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-[#0A0A0A] bg-[#22C55E] px-5 py-3">
+        <div className="flex items-center gap-2">
+          <Leaf className="h-5 w-5 text-[#0A0A0A]" />
+          <h2 className="font-display text-base font-bold uppercase tracking-tight text-[#0A0A0A]">
+            {copy.sectionTitle}
+          </h2>
+        </div>
+        <span className="border-2 border-[#0A0A0A] bg-white px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-[#0A0A0A]">
+          {copy.proxyBadge}
+        </span>
+      </div>
+
+      <div className="space-y-5 p-5">
+        {/* 1. Impact-First CO₂ Cards (or Visual Example when 0 actions selected) */}
+        <div>
+          {hasSavingsPlan ? (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="flex flex-col justify-between border-2 border-[#0A0A0A] bg-[#F0FDF4] p-4">
+                  <p className="font-mono text-[11px] font-bold uppercase text-[#262626]">
+                    {copy.monthlyAvoided}
+                  </p>
+                  <p className="mt-1 tabular-nums-mono text-3xl font-bold text-[#0A0A0A]">
+                    {monthlyCarbon.kgCo2.toLocaleString("en-IN")} kg
+                  </p>
+                  <div className="mt-2 space-y-1 font-mono text-[11px] text-[#262626]">
+                    <p>
+                      {monthlyCarbon.kwh.toLocaleString("en-IN")} kWh/mo × {emissionFactor}
+                    </p>
+                    <p className="inline-flex items-center gap-1.5 font-bold text-[#14532D]">
+                      <Car className="h-3.5 w-3.5 shrink-0" />
+                      {copy.carKmEquiv(monthlyCarKm)}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-col justify-between border-2 border-[#0A0A0A] bg-[#F0FDF4] p-4">
+                  <p className="font-mono text-[11px] font-bold uppercase text-[#262626]">
+                    {copy.annualAvoided}
+                  </p>
+                  <p className="mt-1 tabular-nums-mono text-3xl font-bold text-[#0A0A0A]">
+                    {annualCarbon.tonnesCo2}{" "}
+                    <span className="text-lg font-bold">tonnes CO₂</span>
+                  </p>
+                  <div className="mt-2 space-y-1.5 font-mono text-[11px] text-[#262626]">
+                    <p>{annualCarbon.kgCo2.toLocaleString("en-IN")} kg CO₂/yr</p>
+                    <div className="flex flex-wrap items-center gap-1.5 font-bold text-[#14532D]">
+                      <span className="inline-flex items-center gap-0.5">
+                        {Array.from({ length: Math.min(6, Math.max(1, annualTrees)) }).map((_, i) => (
+                          <Trees key={i} className="h-3.5 w-3.5 shrink-0 text-[#15803D]" />
+                        ))}
+                      </span>
+                      <span>{copy.treesEquiv(annualTrees)}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="flex h-full flex-col justify-between border-2 border-dashed border-[#0A0A0A] bg-[#F0FDF4] p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-display text-xs font-bold uppercase tracking-tight text-[#0A0A0A]">
+                    {copy.zeroStateTitle}
+                  </p>
+                  <div className="flex items-center gap-1">
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <Trees key={i} className="h-4 w-4 text-[#15803D]" />
+                    ))}
+                    <span className="ml-1 font-mono text-[11px] font-bold text-[#14532D]">
+                      ≈ {exampleTrees} trees/yr
+                    </span>
+                  </div>
+                </div>
+                <p className="mt-2 font-mono text-xs font-medium leading-relaxed text-[#0A0A0A]">
+                  {copy.zeroStateBody(
+                    exampleMonthlyKwh,
+                    exampleMonthlyCarbon.kgCo2,
+                    exampleTrees,
+                    exampleCarKm
+                  )}
+                </p>
+              </div>
+            )}
+          </div>
+
+        <p className="border-2 border-[#0A0A0A] bg-[#FFF3C4] px-3 py-2 font-mono text-[11px] font-bold text-[#0A0A0A]">
+          {copy.disclaimer}
+        </p>
+
+        {/* 2. Next-Bill Verification Loop (Baseline -> Action -> Next Bill -> Measured) */}
+        <div className="space-y-3 border-2 border-[#0A0A0A] bg-[#F4F1EA] p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-display text-sm font-bold uppercase tracking-tight text-[#0A0A0A]">
+              {copy.verifyTitle}
+            </h3>
+            <span className="border border-[#0A0A0A] bg-white px-2 py-0.5 font-mono text-[10px] font-bold uppercase">
+              {copy.verifyBadge}
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px] font-bold uppercase">
+            {copy.steps.map((label, idx) => {
+              const isDone = (idx <= 2 && bills.length >= 2) || (idx === 3 && Boolean(verification));
+              const isCurrentMeasured = idx === 3 && Boolean(verification);
+              return (
+                <span key={label} className="inline-flex items-center gap-1.5">
+                  <span
+                    className={`inline-flex items-center gap-1 border border-[#0A0A0A] px-2 py-0.5 ${
+                      isCurrentMeasured
+                        ? verification?.status === "reduced"
+                          ? "bg-[#22C55E]"
+                          : verification?.status === "increased"
+                            ? "bg-[#FF4D4D]/25"
+                            : "bg-[#FACC15]"
+                        : isDone
+                          ? "bg-[#FACC15]"
+                          : "bg-white"
+                    }`}
+                  >
+                    {isDone && <Check className="h-2.5 w-2.5 shrink-0" />}
+                    {label}
+                  </span>
+                  {idx < 3 && <ArrowRight className="h-3 w-3 text-[#404040]" />}
+                </span>
+              );
+            })}
+          </div>
+
+          {bills.length < 2 ? (
+            <p className="font-mono text-xs font-medium text-[#262626]">{copy.needTwoBills}</p>
+          ) : (
+            <div className="space-y-3">
+              <p className="font-mono text-[11px] font-bold text-[#262626]">
+                {copy.clickToConnectHint}
+              </p>
+
+              {/* Match-the-Column Interactive Month Comparison with Live SVG Wire */}
+              <div
+                ref={boardRef}
+                className="relative grid grid-cols-1 gap-3 md:grid-cols-[1fr_190px_1fr] md:items-stretch md:gap-0"
+              >
+                {/* Left Column: Baseline Month */}
+                <div className="z-10 space-y-2">
+                  <p className="font-mono text-[11px] font-bold uppercase text-[#0A0A0A]">
+                    {copy.baselineSelect}
+                  </p>
+                  <div className="space-y-1.5">
+                    {bills.map((b) => {
+                      const isSelected = b.id === baselineId;
+                      return (
+                        <button
+                          key={b.id}
+                          ref={(el) => {
+                            leftCardRefs.current[b.id] = el;
+                          }}
+                          type="button"
+                          onClick={() => {
+                            setBaselineId(b.id);
+                            if (b.id === nextBillId) {
+                              const alt = bills.find((x) => x.id !== b.id);
+                              if (alt) setNextBillId(alt.id);
+                            }
+                          }}
+                          className={`relative flex w-full items-center justify-between gap-2 border-2 border-[#0A0A0A] px-3 py-2 text-left transition-colors ${
+                            isSelected
+                              ? "bg-[#FACC15] shadow-[2px_2px_0px_#0A0A0A]"
+                              : "bg-white hover:bg-[#FFFDF7]"
+                          }`}
+                        >
+                          <div className="min-w-0">
+                            <p className="truncate font-mono text-xs font-bold text-[#0A0A0A]">
+                              {b.billLabel}
+                            </p>
+                            <p className="font-mono text-[11px] font-medium text-[#262626]">
+                              {b.dailyKwh} kWh/d · {b.billingDays}d
+                            </p>
+                          </div>
+                          <span
+                            className={`h-3 w-3 shrink-0 rounded-full border-2 border-[#0A0A0A] ${
+                              isSelected ? "bg-[#0A0A0A]" : "bg-white"
+                            }`}
+                            aria-hidden="true"
+                          />
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Center Column (Desktop): Dynamic SVG Wire + Energy Delta Pill */}
+                <div className="relative hidden md:flex md:items-center md:justify-center">
+                  {wireCoords && verification && (
+                    <svg
+                      className="pointer-events-none absolute inset-0 h-full w-full overflow-hidden"
+                      viewBox={`0 0 190 ${wireCoords.height}`}
+                      preserveAspectRatio="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d={`M 0 ${wireCoords.y1} C 85 ${wireCoords.y1}, 105 ${wireCoords.y2}, 190 ${wireCoords.y2}`}
+                        fill="none"
+                        stroke={
+                          verification.status === "reduced"
+                            ? "#16A34A"
+                            : verification.status === "increased"
+                              ? "#DC2626"
+                              : "#404040"
+                        }
+                        strokeWidth={3.5}
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  )}
+
+                  {verification && (
+                    <div
+                      className={`z-10 mx-2 border-2 border-[#0A0A0A] px-2.5 py-2 text-center shadow-[2px_2px_0px_#0A0A0A] ${
+                        verification.status === "reduced"
+                          ? "bg-[#DCFCE7]"
+                          : verification.status === "increased"
+                            ? "bg-[#FEE2E2]"
+                            : "bg-white"
+                      }`}
+                    >
+                      <div className="inline-flex items-center gap-1 font-mono text-[10px] font-bold uppercase text-[#0A0A0A]">
+                        <Zap className="h-3 w-3 shrink-0" />
+                        <span>
+                          {verification.status === "reduced"
+                            ? copy.lessUsedLabel
+                            : verification.status === "increased"
+                              ? copy.moreUsedLabel
+                              : copy.sameUsedLabel}
+                        </span>
+                      </div>
+                      <p
+                        className={`mt-0.5 tabular-nums-mono text-xs font-bold ${
+                          verification.status === "reduced"
+                            ? "text-[#14532D]"
+                            : verification.status === "increased"
+                              ? "text-[#991B1B]"
+                              : "text-[#0A0A0A]"
+                        }`}
+                      >
+                        {verification.measuredDeltaDailyKwh > 0 ? "+" : ""}
+                        {verification.measuredDeltaDailyKwh} kWh/d
+                      </p>
+                      <p className="font-mono text-[10px] font-bold text-[#0A0A0A]">
+                        ({verification.measuredDeltaPct > 0 ? "+" : ""}
+                        {verification.measuredDeltaPct}%)
+                      </p>
+                    </div>
+                  )}
+                </div>
+
+                {/* Mobile Connector */}
+                {verification && (
+                  <div className="flex items-center justify-center md:hidden">
+                    <div
+                      className={`w-full border-2 border-[#0A0A0A] px-3 py-2 text-center ${
+                        verification.status === "reduced"
+                          ? "bg-[#DCFCE7]"
+                          : verification.status === "increased"
+                            ? "bg-[#FEE2E2]"
+                            : "bg-white"
+                      }`}
+                    >
+                      <p className="font-mono text-xs font-bold text-[#0A0A0A]">
+                        {verification.status === "reduced"
+                          ? copy.lessUsedLabel
+                          : verification.status === "increased"
+                            ? copy.moreUsedLabel
+                            : copy.sameUsedLabel}
+                        : {verification.measuredDeltaDailyKwh > 0 ? "+" : ""}
+                        {verification.measuredDeltaDailyKwh} kWh/day (
+                        {verification.measuredDeltaPct > 0 ? "+" : ""}
+                        {verification.measuredDeltaPct}%)
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {/* Right Column: Comparison / Next Bill */}
+                <div className="z-10 space-y-2">
+                  <p className="font-mono text-[11px] font-bold uppercase text-[#0A0A0A]">
+                    {copy.nextBillSelect}
+                  </p>
+                  <div className="space-y-1.5">
+                    {bills.map((b) => {
+                      const isSelected = b.id === nextBillId;
+                      const isSameAsBaseline = b.id === baselineId;
+                      const selectedBg =
+                        verification?.status === "reduced"
+                          ? "bg-[#DCFCE7]"
+                          : verification?.status === "increased"
+                            ? "bg-[#FEE2E2]"
+                            : "bg-[#FACC15]";
+                      return (
+                        <button
+                          key={b.id}
+                          ref={(el) => {
+                            rightCardRefs.current[b.id] = el;
+                          }}
+                          type="button"
+                          disabled={isSameAsBaseline}
+                          onClick={() => setNextBillId(b.id)}
+                          className={`relative flex w-full items-center justify-between gap-2 border-2 border-[#0A0A0A] px-3 py-2 text-left transition-colors ${
+                            isSameAsBaseline
+                              ? "cursor-not-allowed bg-[#E5E5E5] opacity-50"
+                              : isSelected
+                                ? `${selectedBg} shadow-[2px_2px_0px_#0A0A0A]`
+                                : "bg-white hover:bg-[#FFFDF7]"
+                          }`}
+                        >
+                          <span
+                            className={`h-3 w-3 shrink-0 rounded-full border-2 border-[#0A0A0A] ${
+                              isSelected ? "bg-[#0A0A0A]" : "bg-white"
+                            }`}
+                            aria-hidden="true"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate font-mono text-xs font-bold text-[#0A0A0A]">
+                              {b.billLabel}
+                            </p>
+                            <p className="font-mono text-[11px] font-medium text-[#262626]">
+                              {b.dailyKwh} kWh/d · {b.billingDays}d
+                            </p>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              {verification && verification.baselineDays !== verification.verificationDays && (
+                <p className="font-mono text-[11px] font-medium text-[#262626]">
+                  {copy.billingDaysDiffHint(
+                    verification.baselineBillLabel,
+                    verification.baselineDays,
+                    verification.verificationBillLabel,
+                    verification.verificationDays
+                  )}
+                </p>
+              )}
+
+              {verification && (
+                <>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    <div className="border-2 border-[#0A0A0A] bg-white p-3">
+                      <p className="font-mono text-[11px] font-bold uppercase text-[#262626]">
+                        {copy.projectedLabel}
+                      </p>
+                      <p className="mt-1 tabular-nums-mono text-lg font-bold text-[#1D4ED8]">
+                        {hasSavingsPlan
+                          ? `-${verification.projectedDailyKwhReduction} kWh/day`
+                          : "No plan selected"}
+                      </p>
+                      <p className="font-mono text-[11px] text-[#262626]">
+                        {copy.monthlyEqLabel}{" "}
+                        <strong>
+                          {hasSavingsPlan
+                            ? `-${verification.projectedMonthlyKwhReduction} kWh`
+                            : "0 kWh"}
+                        </strong>
+                      </p>
+                    </div>
+
+                    <div
+                      className={`border-2 border-[#0A0A0A] p-3 sm:col-span-2 ${
+                        verification.status === "reduced"
+                          ? "bg-[#DCFCE7]"
+                          : verification.status === "increased"
+                            ? "bg-[#FEE2E2]"
+                            : "bg-white"
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="font-mono text-[11px] font-bold uppercase text-[#0A0A0A]">
+                          {copy.measuredLabel}
+                        </p>
+                        <span className="inline-flex items-center gap-1 border border-[#0A0A0A] bg-white px-2 py-0.5 font-mono text-[10px] font-bold text-[#0A0A0A]">
+                          {verification.status === "reduced" ? (
+                            <TrendingDown className="h-3 w-3 text-[#15803D]" />
+                          ) : verification.status === "increased" ? (
+                            <TrendingUp className="h-3 w-3 text-[#B91C1C]" />
+                          ) : (
+                            <Minus className="h-3 w-3 text-[#262626]" />
+                          )}
+                          {verification.status === "reduced"
+                            ? copy.statusReduced
+                            : verification.status === "increased"
+                              ? copy.statusIncreased
+                              : copy.statusUnchanged}
+                        </span>
+                      </div>
+                      <p className="mt-1 tabular-nums-mono text-lg font-bold text-[#0A0A0A]">
+                        {verification.measuredDeltaDailyKwh > 0 ? "+" : ""}
+                        {verification.measuredDeltaDailyKwh} kWh/day (
+                        {verification.measuredDeltaPct > 0 ? "+" : ""}
+                        {verification.measuredDeltaPct}%)
+                      </p>
+                      <p className="font-mono text-[11px] font-medium text-[#0A0A0A]">
+                        {verification.baselineBillLabel}: {verification.baselineDailyKwh} →{" "}
+                        {verification.verificationBillLabel}: {verification.measuredDailyKwh} kWh/day ·{" "}
+                        {copy.monthlyEqLabel}{" "}
+                        <strong>
+                          {verification.measuredMonthlyEquivalentKwhReduction > 0 ? "-" : "+"}
+                          {Math.abs(verification.measuredMonthlyEquivalentKwhReduction)} kWh
+                        </strong>
+                        {verification.avoidedKgCo2Per30d > 0 && (
+                          <>
+                            {" "}
+                            · {copy.co2ProxyLabel}{" "}
+                            <strong>~{verification.avoidedKgCo2Per30d} kg CO₂</strong>
+                          </>
+                        )}
+                      </p>
+                    </div>
+                  </div>
+
+                  <p
+                    className={`border-2 border-[#0A0A0A] px-3 py-2 font-mono text-xs font-bold text-[#0A0A0A] ${
+                      !hasSavingsPlan
+                        ? "bg-[#FFF3C4]"
+                        : verification.status === "reduced"
+                          ? "bg-[#DCFCE7]"
+                          : verification.status === "increased"
+                            ? "bg-[#FEE2E2]"
+                            : "bg-white"
+                    }`}
+                  >
+                    {!hasSavingsPlan
+                      ? copy.noPlanTargetVerdict
+                      : verification.status === "reduced"
+                        ? Math.abs(verification.measuredDeltaDailyKwh) >=
+                          verification.projectedDailyKwhReduction
+                          ? copy.verdictReducedMet(
+                              Math.abs(verification.measuredDeltaDailyKwh),
+                              verification.projectedDailyKwhReduction
+                            )
+                          : copy.verdictReducedPartial(
+                              Math.abs(verification.measuredDeltaDailyKwh),
+                              verification.projectedDailyKwhReduction
+                            )
+                        : verification.status === "increased"
+                          ? copy.verdictIncreased(
+                              verification.measuredDeltaDailyKwh,
+                              verification.projectedDailyKwhReduction
+                            )
+                          : copy.verdictUnchanged(verification.projectedDailyKwhReduction)}
+                  </p>
+                </>
+              )}
+
+              <p className="font-mono text-[11px] font-medium text-[#262626]">{copy.caveat}</p>
+            </div>
+          )}
+        </div>
+
+        {/* 3. Clickable BEE Research Anchor Card */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-2 border-[#0A0A0A] bg-[#EFF6FF] p-3.5">
+          <div className="flex items-start gap-2.5 max-w-2xl">
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#3B82F6]" />
+            <div>
+              <p className="font-display text-xs font-bold uppercase text-[#0A0A0A]">
+                {copy.beeTitle}
+              </p>
+              <p className="mt-0.5 font-mono text-[11px] leading-relaxed text-[#404040]">
+                {copy.beeBody(beeSetpointPctPerDegree)}
+              </p>
+            </div>
+          </div>
+          <a
+            href={BEE_BUILDINGS_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-secondary inline-flex shrink-0 items-center gap-1.5 bg-white px-3 py-2 text-[11px] uppercase hover:bg-[#FACC15]"
+          >
+            {copy.beeLinkLabel}
+            <ExternalLink className="h-3.5 w-3.5" />
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}

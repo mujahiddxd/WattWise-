@@ -106,6 +106,98 @@ export function calculateBill(
 }
 
 /**
+ * Computes the kWh-weighted effective meter rate (INR/kWh) across ALL bills
+ * in a dataset so multi-month price variations & previous-month bills contribute.
+ */
+export function computeWeightedMeterRatePerKwh(
+  bills: ReadonlyArray<NormalizedBillRecord>
+): number | null {
+  if (bills.length === 0) return null;
+  const totalKwh = bills.reduce((sum, b) => sum + b.totalKwh, 0);
+  const totalBillInr = bills.reduce((sum, b) => sum + b.totalBillInr, 0);
+  if (totalKwh > 0) {
+    return roundTo(totalBillInr / totalKwh, 4);
+  }
+  const printedRates = bills
+    .map((b) => b.effectiveRatePerKwh || b.tariffRatePerKwh)
+    .filter((r) => r > 0);
+  if (printedRates.length === 0) return null;
+  return roundTo(
+    printedRates.reduce((s, r) => s + r, 0) / printedRates.length,
+    4
+  );
+}
+
+/**
+ * Derives an editable TariffConfig from ALL bills in the uploaded/active dataset
+ * (weighted meter rate across all months plus actual fixed charge & duty when present).
+ */
+export function deriveTariffConfigFromBills(
+  bills: ReadonlyArray<NormalizedBillRecord>,
+  fallbackConfig: TariffConfig = DEFAULT_DEMO_TARIFF
+): TariffConfig {
+  const weightedRate = computeWeightedMeterRatePerKwh(bills);
+  if (!weightedRate || weightedRate <= 0) {
+    return fallbackConfig;
+  }
+
+  const itemizedBills = bills.filter(
+    (b) =>
+      b.totalKwh > 0 &&
+      (b.fixedChargeInr !== undefined || b.electricityDutyInr !== undefined)
+  );
+
+  if (itemizedBills.length > 0) {
+    const fixedCycleAvg = roundTo(
+      itemizedBills.reduce(
+        (sum, b) => sum + (b.fixedChargeInr ?? 0) * (30 / Math.max(1, b.billingDays)),
+        0
+      ) / itemizedBills.length,
+      2
+    );
+    const kwhSum = itemizedBills.reduce((s, b) => s + b.totalKwh, 0);
+    const netEnergyInrSum = itemizedBills.reduce(
+      (s, b) =>
+        s +
+        Math.max(
+          0,
+          b.totalBillInr - (b.fixedChargeInr ?? 0) - (b.electricityDutyInr ?? 0)
+        ),
+      0
+    );
+    const preDutySum = itemizedBills.reduce(
+      (s, b) => s + Math.max(1, b.totalBillInr - (b.electricityDutyInr ?? 0)),
+      0
+    );
+    const dutySum = itemizedBills.reduce(
+      (s, b) => s + (b.electricityDutyInr ?? 0),
+      0
+    );
+    const energyRate = kwhSum > 0 ? roundTo(netEnergyInrSum / kwhSum, 2) : roundTo(weightedRate, 2);
+    const dutyPct = dutySum > 0 ? roundTo((dutySum / preDutySum) * 100, 1) : 0;
+
+    return {
+      mode: "itemized",
+      flatRatePerKwh: roundTo(weightedRate, 2),
+      energyChargePerKwh: energyRate,
+      fixedChargePerCycleInr: fixedCycleAvg,
+      fuelAdjustmentChargePerKwh: 0,
+      electricityDutyPercent: dutyPct,
+      tariffLabel: `Derived from ${bills.length} Bill(s) (Energy ₹${energyRate}/kWh + Fixed + Duty)`,
+      isEditableAssumption: true,
+    };
+  }
+
+  return {
+    ...fallbackConfig,
+    mode: "flat_demo",
+    flatRatePerKwh: roundTo(weightedRate, 2),
+    tariffLabel: `Derived from ${bills.length} Bill(s) Meter Rate (₹${roundTo(weightedRate, 2)}/kWh, editable)`,
+    isEditableAssumption: true,
+  };
+}
+
+/**
  * Resolves the single active INR/kWh rate shared across Overview, Investigation,
  * Digital Twin, Savings Lab, and Audit Report.
  */
@@ -113,8 +205,9 @@ export function resolveActiveRatePerKwh(params: {
   tariffConfig: TariffConfig;
   currentTariffBreakdown?: TariffBreakdown | null;
   latestBill?: NormalizedBillRecord | null;
+  bills?: ReadonlyArray<NormalizedBillRecord>;
 }): number {
-  const { tariffConfig, currentTariffBreakdown, latestBill } = params;
+  const { tariffConfig, currentTariffBreakdown, latestBill, bills } = params;
   if (
     tariffConfig.mode === "itemized" &&
     currentTariffBreakdown &&
@@ -124,6 +217,10 @@ export function resolveActiveRatePerKwh(params: {
   }
   if (tariffConfig.flatRatePerKwh > 0) {
     return tariffConfig.flatRatePerKwh;
+  }
+  if (bills && bills.length > 0) {
+    const weighted = computeWeightedMeterRatePerKwh(bills);
+    if (weighted && weighted > 0) return weighted;
   }
   if (latestBill && latestBill.effectiveRatePerKwh > 0) {
     return latestBill.effectiveRatePerKwh;

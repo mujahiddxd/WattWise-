@@ -21,6 +21,7 @@ export * from "./anomaly-detection";
 export * from "./reconcile";
 export * from "./hotel-loader";
 export * from "./brand-catalog";
+export { runClientInvestigationEngine } from "./client-engine";
 
 export interface HotelInvestigationEngineOutput {
   investigationId: string;

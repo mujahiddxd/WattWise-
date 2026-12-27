@@ -101,6 +101,8 @@ export function buildHotelConservationActions(params: {
       recoversInvestment: true,
       evidenceIds: unoccAnomaly?.evidenceIds ?? [],
       assumptionNote: `Projected over ${daysPerMonth} days/month at ₹${ratePerKwh}/kWh using modelled synthetic schedules. Not a measured reduction.`,
+      triggerReason: `${Array.from(new Set(unoccRooms)).length} unoccupied room(s) running AC`,
+      effortLevel: "five_min",
     });
   }
 
@@ -144,6 +146,8 @@ export function buildHotelConservationActions(params: {
       recoversInvestment: true,
       evidenceIds: overnightAnomaly?.evidenceIds ?? [],
       assumptionNote: `Projected over ${daysPerMonth} days/month at ₹${ratePerKwh}/kWh by reverting excess LED & fan hours to ${prevBill.billLabel}. Not a measured reduction.`,
+      triggerReason: `Overnight hours rose vs ${prevBill.billLabel}`,
+      effortLevel: "routine",
     });
   }
 
@@ -205,6 +209,107 @@ export function buildHotelConservationActions(params: {
         recoversInvestment: payback.recoversInvestment,
         evidenceIds: overnightAnomaly?.evidenceIds ?? [],
         assumptionNote: `Synthetic power specs (75W vs ${bldcOption.avgOperatingPowerWatts}W) at ₹${ratePerKwh}/kWh over ${daysPerMonth} days/month. Investment assumes ₹${bldcOption.estimatedInvestmentInr.toLocaleString("en-IN")}/unit.`,
+        triggerReason: `${fanEntries.length} highest-runtime 75W fans`,
+        effortLevel: "upgrade",
+      });
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // Action 4 (Phase 1 · ₹0): Occupied room AC setpoint +2°C toward 24°C
+  // Strictly excludes unoccupied anomaly rooms so savings never double-count.
+  // -------------------------------------------------------------------------
+  const occAcRooms: string[] = [];
+  const occAcIds: string[] = [];
+  let occAcDailyKwh = 0;
+
+  for (const sched of currMonth.schedules) {
+    const app = appMap.get(sched.applianceId);
+    if (!app || app.type !== "ac" || !app.roomNumber) continue;
+    const occ = currOcc.roomOccupancy[app.roomNumber];
+    if (occ && occ.occupied === true && sched.dailyOperatingHours > 0) {
+      occAcDailyKwh += calculateApplianceEnergy(
+        app.avgOperatingPowerWatts,
+        sched.dailyOperatingHours,
+        1
+      );
+      occAcRooms.push(app.roomNumber);
+      occAcIds.push(app.id);
+    }
+  }
+
+  if (occAcIds.length > 0 && occAcDailyKwh > 0) {
+    const savedDaily = roundTo(occAcDailyKwh * 0.12, 2); // +2°C × ~6%/°C editable BEE assumption
+    const monthlyKwh = roundTo(savedDaily * daysPerMonth, 2);
+    const monthlyInr = roundTo(monthlyKwh * ratePerKwh, 0);
+    if (monthlyInr > 0) {
+      actions.push({
+        id: "act-occupied-ac-24c",
+        title: `Standardize ${occAcRooms.length} Occupied Room ACs to 24°C with Fans`,
+        category: "schedule_optimization",
+        affectedApplianceIds: occAcIds,
+        affectedRooms: Array.from(new Set(occAcRooms)).sort(),
+        explanation: `Set default guest-room AC remotes ~2°C warmer toward 24°C paired with ceiling fans across ${occAcRooms.length} occupied rooms (excludes unoccupied rooms ${Array.from(new Set(unoccRooms)).join(", ") || "already counted"}).`,
+        estimatedDailyKwhReduction: savedDaily,
+        estimatedMonthlyKwhReduction: monthlyKwh,
+        investmentInr: 0,
+        projectedMonthlySavingsInr: monthlyInr,
+        projectedAnnualSavingsInr: roundTo(monthlyInr * 12, 0),
+        paybackMonths: 0,
+        recoversInvestment: true,
+        evidenceIds: [],
+        assumptionNote: `Editable ~12% cooling estimate (~6%/°C × 2°C toward 24°C) on occupied AC rooms at ₹${ratePerKwh}/kWh. Not a measured reduction.`,
+        triggerReason: `${occAcRooms.length} occupied AC rooms (${roundTo(occAcDailyKwh, 1)} kWh/d)`,
+        effortLevel: "five_min",
+      });
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // Action 5 (Phase 2 · Quick Payback): Batch-heating timers for water heaters
+  // -------------------------------------------------------------------------
+  const geyserAppIds: string[] = [];
+  const geyserRooms: string[] = [];
+  let geyserDailyKwh = 0;
+
+  for (const sched of currMonth.schedules) {
+    const app = appMap.get(sched.applianceId);
+    if (!app || app.type !== "water_heater") continue;
+    if (sched.dailyOperatingHours <= 0) continue;
+    geyserDailyKwh += calculateApplianceEnergy(
+      app.avgOperatingPowerWatts,
+      sched.dailyOperatingHours,
+      1
+    );
+    geyserAppIds.push(app.id);
+    geyserRooms.push(app.roomNumber ?? app.zoneId);
+  }
+
+  if (geyserAppIds.length > 0 && geyserDailyKwh > 0) {
+    const savedDaily = roundTo(geyserDailyKwh * 0.14, 2);
+    const monthlyKwh = roundTo(savedDaily * daysPerMonth, 2);
+    const monthlyInr = roundTo(monthlyKwh * ratePerKwh, 0);
+    const investmentInr = geyserAppIds.length * 350; // low-cost digital plug/din timer proxy
+    const payback = calculatePayback(investmentInr, monthlyInr);
+    if (monthlyInr > 0) {
+      actions.push({
+        id: "act-geyser-timers",
+        title: `Add Batch-Heating Timers on ${geyserAppIds.length} Water Heaters (50–55°C)`,
+        category: "schedule_optimization",
+        affectedApplianceIds: geyserAppIds,
+        affectedRooms: Array.from(new Set(geyserRooms)).sort(),
+        explanation: `Stop geysers from cycling on standby all day. Pre-heat before morning/evening guest demand windows and cap thermostat at 50–55°C.`,
+        estimatedDailyKwhReduction: savedDaily,
+        estimatedMonthlyKwhReduction: monthlyKwh,
+        investmentInr,
+        projectedMonthlySavingsInr: monthlyInr,
+        projectedAnnualSavingsInr: roundTo(monthlyInr * 12, 0),
+        paybackMonths: payback.paybackMonths,
+        recoversInvestment: payback.recoversInvestment,
+        evidenceIds: [],
+        assumptionNote: `Assumes ₹350/timer proxy & ~14% standby heat-loss reduction across ${geyserAppIds.length} geysers at ₹${ratePerKwh}/kWh.`,
+        triggerReason: `${geyserAppIds.length} geysers (${roundTo(geyserDailyKwh, 1)} kWh/d)`,
+        effortLevel: "technician",
       });
     }
   }

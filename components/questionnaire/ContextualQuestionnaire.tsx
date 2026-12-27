@@ -1,12 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
   Check,
   Plus,
   SkipForward,
+  Sparkles,
   Trash2,
   UserCheck,
 } from "lucide-react";
@@ -26,6 +27,12 @@ import {
   DISCOM_NAMES_HI,
   type ConsumerCategory,
 } from "@/lib/utilities/provider-profile";
+import {
+  checkBusinessLoadAgainstBill,
+  estimateEquipmentDefaults,
+  extractEquipmentFromQuestionnaire,
+} from "@/lib/calculations/business-load-check";
+import { formatInr } from "@/lib/calculations/format";
 import type {
   AcSetpointRange,
   ApplianceRecord,
@@ -90,6 +97,81 @@ export function shouldShowAcSetpoint(params: {
   return Number.isFinite(parsed) && parsed > 0;
 }
 
+function getFollowUpPresets(name: string): {
+  question: string;
+  presets: Array<{ label: string; watts: number }>;
+} {
+  if (/\b(gaming|gpu|workstation|pc|pcs|computer|computers|server|laptop)\b/i.test(name)) {
+    return {
+      question: "What PSU / system power draw per PC?",
+      presets: [
+        { label: "250W Office/Basic", watts: 250 },
+        { label: "400W Mid Gaming", watts: 400 },
+        { label: "650W High-End RTX", watts: 650 },
+      ],
+    };
+  }
+  if (/\b(cooler|coolers)\b/i.test(name)) {
+    return {
+      question: "What motor/fan size per cooler?",
+      presets: [
+        { label: "150W Room Cooler", watts: 150 },
+        { label: "220W Desert Cooler", watts: 220 },
+        { label: "350W Commercial", watts: 350 },
+      ],
+    };
+  }
+  if (/\b(ac|acs|air\s*cond|hvac|split|window)\b/i.test(name)) {
+    return {
+      question: "What tonnage / wattage per AC?",
+      presets: [
+        { label: "1000W 1-Ton", watts: 1000 },
+        { label: "1500W 1.5-Ton", watts: 1500 },
+        { label: "2200W 2-Ton", watts: 2200 },
+      ],
+    };
+  }
+  if (/\b(pump|motor|compressor|borewell)\b/i.test(name)) {
+    return {
+      question: "What HP / wattage per motor?",
+      presets: [
+        { label: "375W (0.5 HP)", watts: 375 },
+        { label: "750W (1 HP)", watts: 750 },
+        { label: "1500W (2 HP)", watts: 1500 },
+      ],
+    };
+  }
+  if (/\b(fridge|refrigerator|freezer|deep\s*freeze|cold\s*room|visicooler)\b/i.test(name)) {
+    return {
+      question: "What cooling size / compressor wattage per unit?",
+      presets: [
+        { label: "160W Fridge", watts: 160 },
+        { label: "300W Freezer", watts: 300 },
+        { label: "600W Cold Room", watts: 600 },
+      ],
+    };
+  }
+  if (/\b(oven|geyser|heater|boiler|espresso|coffee|fryer|induction|kettle|iron|dryer)\b/i.test(name)) {
+    return {
+      question: "What heating / element wattage per unit?",
+      presets: [
+        { label: "1000W Small", watts: 1000 },
+        { label: "1500W Standard", watts: 1500 },
+        { label: "2500W Commercial", watts: 2500 },
+      ],
+    };
+  }
+  return {
+    question: `What is the power rating & daily runtime per ${name}?`,
+    presets: [
+      { label: "100W Light", watts: 100 },
+      { label: "300W Medium", watts: 300 },
+      { label: "1000W Heavy", watts: 1000 },
+      { label: "2000W Industrial", watts: 2000 },
+    ],
+  };
+}
+
 function inferPrimaryCategory(
   items: EquipmentUsageEntry[]
 ): QuestionnaireAnswers["primaryHeavyAppliance"] {
@@ -143,6 +225,9 @@ export function ContextualQuestionnaire({
       ? s.tariffConfig.flatRatePerKwh
       : s.tariffConfig.energyChargePerKwh
   );
+  const normalizedBills = useInvestigationStore((s) => s.normalizedBills);
+  const latestBill = normalizedBills[normalizedBills.length - 1];
+  const actualBilledDailyKwh = latestBill?.dailyKwh ?? 0;
 
   const hasAcInInventory = (counts.ac ?? 0) > 0;
 
@@ -252,6 +337,119 @@ export function ContextualQuestionnaire({
     });
   };
 
+  const [describerOverrides, setDescriberOverrides] = useState<
+    Record<string, { watts: number; dailyHours: number }>
+  >(() => {
+    const init: Record<string, { watts: number; dailyHours: number }> = {};
+    for (const a of initialAnswers?.enteredAppliances ?? []) {
+      const def = estimateEquipmentDefaults(a.name);
+      init[a.name.trim().toLowerCase()] = {
+        watts: a.watts ?? def.watts,
+        dailyHours: a.dailyHours ?? def.dailyHours,
+      };
+    }
+    return init;
+  });
+
+  type ParsedDescriberItem = {
+    id: string;
+    name: string;
+    quantity: number;
+    watts?: number;
+    dailyHours?: number;
+    followUpQuestion?: string;
+    presets?: Array<{ label: string; watts: number }>;
+  };
+
+  const [aiDescriberResult, setAiDescriberResult] = useState<{
+    text: string;
+    items: ParsedDescriberItem[];
+  } | null>(null);
+  const [isParsingDescriber, setIsParsingDescriber] = useState(false);
+
+  useEffect(() => {
+    const trimmed = situationDescription.trim();
+    if (trimmed.length < 3) {
+      setAiDescriberResult(null);
+      setIsParsingDescriber(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      setIsParsingDescriber(true);
+      try {
+        const res = await fetch("/api/parse-equipment", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: trimmed }),
+          signal: controller.signal,
+        });
+        if (!res.ok) return;
+        const data = (await res.json()) as {
+          source?: string;
+          items?: ParsedDescriberItem[];
+        };
+        if (Array.isArray(data.items) && !controller.signal.aborted) {
+          setAiDescriberResult({ text: trimmed, items: data.items });
+        }
+      } catch {
+        // Ignore abort / network errors; local fallback remains active
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsParsingDescriber(false);
+        }
+      }
+    }, 600);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [situationDescription]);
+
+  const detectedFromDescriber = useMemo<ParsedDescriberItem[]>(() => {
+    const trimmed = situationDescription.trim();
+    if (!trimmed) return [];
+    if (aiDescriberResult && aiDescriberResult.text === trimmed && aiDescriberResult.items.length > 0) {
+      return aiDescriberResult.items;
+    }
+    return extractEquipmentFromQuestionnaire({
+      propertyType: "other",
+      periodChanges: ["not_sure"],
+      primaryHeavyAppliance: "none",
+      acSetpointRange: "no_ac",
+      maintenanceStatus: "unknown",
+      situationDescription,
+    });
+  }, [situationDescription, aiDescriberResult]);
+
+  const resolvedDescriberAppliances = useMemo(
+    () =>
+      detectedFromDescriber.map((item) => {
+        const key = item.name.trim().toLowerCase();
+        const def = estimateEquipmentDefaults(item.name);
+        const ov = describerOverrides[key];
+        return {
+          ...item,
+          watts: ov?.watts ?? item.watts ?? def.watts,
+          dailyHours: ov?.dailyHours ?? item.dailyHours ?? def.dailyHours,
+        };
+      }),
+    [detectedFromDescriber, describerOverrides]
+  );
+
+  const liveDescriberCheck = useMemo(() => {
+    if (resolvedDescriberAppliances.length === 0) return null;
+    return checkBusinessLoadAgainstBill({
+      enteredAppliances: resolvedDescriberAppliances,
+      unitCount: roomCountInput.trim() ? Number.parseInt(roomCountInput, 10) : undefined,
+      actualBilledDailyKwh,
+      ratePerKwh,
+      daysPerMonth: latestBill?.billingDays ?? 30,
+    });
+  }, [resolvedDescriberAppliances, roomCountInput, actualBilledDailyKwh, ratePerKwh, latestBill]);
+
   const handleAcCountChange = (val: string) => {
     setAcCountInput(val);
     if (val.trim() === "0") {
@@ -317,6 +515,40 @@ export function ContextualQuestionnaire({
     equipmentItems,
   });
 
+  const goToStep2 = () => {
+    if (resolvedDescriberAppliances.length > 0) {
+      const nextItems = [...equipmentItems];
+      for (const detected of resolvedDescriberAppliances) {
+        const lower = detected.name.trim().toLowerCase();
+        const existingIdx = nextItems.findIndex(
+          (item) =>
+            item.name.trim().toLowerCase() === lower ||
+            (isAcEquipmentName(item.name) && isAcEquipmentName(detected.name))
+        );
+        if (existingIdx >= 0) {
+          nextItems[existingIdx] = {
+            ...nextItems[existingIdx],
+            count: detected.quantity,
+            currentDailyHours: detected.dailyHours,
+          };
+        } else {
+          nextItems.push({
+            name: detected.name,
+            count: detected.quantity,
+            previousDailyHours: Math.max(
+              0,
+              Math.round(detected.dailyHours * 0.7 * 2) / 2
+            ),
+            currentDailyHours: detected.dailyHours,
+          });
+        }
+      }
+      setEquipmentItems(nextItems);
+      syncAcPresenceFromItems(nextItems);
+    }
+    setStep(2);
+  };
+
   const handleSubmit = () => {
     const parsedRoomCount =
       roomCountInput.trim() === "" ? undefined : Number(roomCountInput);
@@ -376,6 +608,9 @@ export function ContextualQuestionnaire({
         ? { situationDescription: trimmedSituation }
         : {}),
       ...(validEquip.length > 0 ? { equipmentItems: validEquip } : {}),
+      ...(resolvedDescriberAppliances.length > 0
+        ? { enteredAppliances: resolvedDescriberAppliances }
+        : {}),
       primaryHeavyAppliance: inferPrimaryCategory(validEquip),
       ...(firstEquip
         ? {
@@ -444,7 +679,7 @@ export function ContextualQuestionnaire({
         </button>
         <button
           type="button"
-          onClick={() => setStep(2)}
+          onClick={goToStep2}
           className={`flex items-center gap-2.5 border-l-[3px] border-[#0A0A0A] px-5 py-3 text-left transition-colors ${
             step === 2
               ? "bg-[#0A0A0A] text-[#FACC15]"
@@ -546,9 +781,152 @@ export function ContextualQuestionnaire({
                 maxLength={500}
                 value={situationDescription}
                 onChange={(e) => setSituationDescription(e.target.value)}
-                placeholder="e.g. We had a 4-day wedding group, kitchen chillers ran overnight, and 2nd floor ACs stayed on longer..."
+                placeholder="e.g. We added 120 gaming PCs, or 25 air coolers, or 2nd floor ACs stayed on longer..."
                 className="w-full rounded-xl border-2 border-[#0A0A0A] bg-white px-3.5 py-2.5 font-mono text-xs text-[#0A0A0A] shadow-[3px_3px_0px_#0A0A0A] placeholder:text-[#404040]/60 focus:outline-none focus:ring-2 focus:ring-[#FACC15]"
               />
+
+              {isParsingDescriber && (
+                <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold text-[#404040]">
+                  <Sparkles className="h-3.5 w-3.5 animate-pulse text-[#F59E0B]" />
+                  AI is identifying equipment & wattage from your description...
+                </p>
+              )}
+
+              {resolvedDescriberAppliances.length > 0 && liveDescriberCheck && (
+                <div className="space-y-3 rounded-xl border-2 border-[#0A0A0A] bg-[#FFFDF7] p-4 shadow-[3px_3px_0px_#0A0A0A]">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-display text-xs font-bold uppercase tracking-tight text-[#0A0A0A]">
+                      Detected Equipment — Quick Follow-Up Questions
+                    </span>
+                    <span
+                      className={`rounded-full border border-[#0A0A0A] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase ${
+                        liveDescriberCheck.status === "over_estimated"
+                          ? "bg-[#FF4D4D] text-white"
+                          : liveDescriberCheck.status === "under_explained"
+                            ? "bg-[#FACC15] text-[#0A0A0A]"
+                            : "bg-[#22C55E] text-[#0A0A0A]"
+                      }`}
+                    >
+                      {liveDescriberCheck.explainedPct}% of bill ({liveDescriberCheck.modeledDailyKwh} vs {liveDescriberCheck.actualBilledDailyKwh} kWh/day)
+                    </span>
+                  </div>
+
+                  {liveDescriberCheck.status === "over_estimated" && (
+                    <p className="rounded-lg border border-[#FF4D4D] bg-[#FEF2F2] px-3 py-2 font-mono text-[11px] font-bold text-[#991B1B]">
+                      {liveDescriberCheck.checkSummary}
+                    </p>
+                  )}
+
+                  <div className="space-y-3">
+                    {resolvedDescriberAppliances.map((item) => {
+                      const key = item.name.trim().toLowerCase();
+                      const fallbackFollowUp = getFollowUpPresets(item.name);
+                      const followUp = {
+                        question: item.followUpQuestion ?? fallbackFollowUp.question,
+                        presets:
+                          item.presets && item.presets.length > 0
+                            ? item.presets
+                            : fallbackFollowUp.presets,
+                      };
+                      const estMonthlyCost = Math.round(
+                        ((item.quantity * item.watts * item.dailyHours) / 1000) *
+                          (latestBill?.billingDays ?? 30) *
+                          ratePerKwh
+                      );
+                      return (
+                        <div
+                          key={item.id}
+                          className="space-y-2 rounded-lg border border-[#0A0A0A]/25 bg-white p-3"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="font-mono text-xs font-bold text-[#0A0A0A]">
+                              {item.quantity}× {item.name}
+                            </span>
+                            <span className="font-mono text-[11px] font-bold text-[#404040]">
+                              ≈ {formatInr(estMonthlyCost)}/mo at {item.watts}W × {item.dailyHours}h/day
+                            </span>
+                          </div>
+
+                          <p className="font-mono text-[11px] font-bold text-[#404040]">
+                            {followUp.question}
+                          </p>
+
+                          <div className="flex flex-wrap items-center gap-2">
+                            {followUp.presets.map((p) => {
+                              const active = item.watts === p.watts;
+                              return (
+                                <button
+                                  key={p.label}
+                                  type="button"
+                                  onClick={() =>
+                                    setDescriberOverrides((prev) => ({
+                                      ...prev,
+                                      [key]: {
+                                        watts: p.watts,
+                                        dailyHours: prev[key]?.dailyHours ?? item.dailyHours,
+                                      },
+                                    }))
+                                  }
+                                  className={`rounded-full border border-[#0A0A0A] px-2.5 py-1 font-mono text-[10px] font-bold transition-colors ${
+                                    active
+                                      ? "bg-[#FACC15] text-[#0A0A0A]"
+                                      : "bg-[#F4F1EA] text-[#404040] hover:bg-white"
+                                  }`}
+                                >
+                                  {p.label}
+                                </button>
+                              );
+                            })}
+
+                            <label className="ml-auto flex items-center gap-1.5 font-mono text-[11px]">
+                              <span>Watts:</span>
+                              <input
+                                type="number"
+                                min={1}
+                                max={50000}
+                                value={item.watts}
+                                onChange={(e) => {
+                                  const w = Math.max(1, Number(e.target.value) || 0);
+                                  setDescriberOverrides((prev) => ({
+                                    ...prev,
+                                    [key]: {
+                                      watts: w,
+                                      dailyHours: prev[key]?.dailyHours ?? item.dailyHours,
+                                    },
+                                  }));
+                                }}
+                                className="w-20 rounded border border-[#0A0A0A] px-2 py-0.5 font-mono text-xs font-bold"
+                              />
+                            </label>
+
+                            <label className="flex items-center gap-1.5 font-mono text-[11px]">
+                              <span>Hrs/day:</span>
+                              <input
+                                type="number"
+                                min={0}
+                                max={24}
+                                step={0.5}
+                                value={item.dailyHours}
+                                onChange={(e) => {
+                                  const h = Math.min(24, Math.max(0, Number(e.target.value) || 0));
+                                  setDescriberOverrides((prev) => ({
+                                    ...prev,
+                                    [key]: {
+                                      watts: prev[key]?.watts ?? item.watts,
+                                      dailyHours: h,
+                                    },
+                                  }));
+                                }}
+                                className="w-16 rounded border border-[#0A0A0A] px-2 py-0.5 font-mono text-xs font-bold"
+                              />
+                            </label>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Quick Context Tags (optional shortcuts, never alter math) */}
@@ -877,7 +1255,7 @@ export function ContextualQuestionnaire({
             {step === 1 ? (
               <button
                 type="button"
-                onClick={() => setStep(2)}
+                onClick={goToStep2}
                 className="btn-volt inline-flex items-center gap-2 px-5 py-2.5 text-sm"
               >
                 Next: Your Equipment

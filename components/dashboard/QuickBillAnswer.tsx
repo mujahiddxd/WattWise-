@@ -14,6 +14,9 @@ import {
 import { formatInr, formatSignedPct } from "@/lib/calculations/format";
 import { useLanguageStore } from "@/store/languageStore";
 import { useInvestigationStore } from "@/store/investigationStore";
+import { useSimulationStore } from "@/store/simulationStore";
+import { estimateCarbonImpact } from "@/lib/calculations/climate";
+import { CLIMATE_STRINGS } from "@/lib/i18n/climate-strings";
 import { UI_COPY } from "@/lib/i18n/translations";
 import { PAGE_STRINGS } from "@/lib/i18n/page-strings";
 import type { AttributionResult, NormalizedBillRecord } from "@/types";
@@ -32,7 +35,14 @@ export function QuickBillAnswer({
   const lang = useLanguageStore((s) => s.lang);
   const qa = PAGE_STRINGS[lang].quickAnswer;
   const language = useInvestigationStore((s) => s.language);
+  const emissionFactor = useSimulationStore((s) => s.emissionFactorKgPerKwh);
   const copy = UI_COPY[language];
+  const climateCopy = CLIMATE_STRINGS[language];
+  const excessUsageKwh =
+    attribution.usageIncreaseImpactInr > 0 && currentBill.effectiveRatePerKwh > 0
+      ? Math.round(attribution.usageIncreaseImpactInr / currentBill.effectiveRatePerKwh)
+      : Math.max(0, Math.round((currentBill.dailyKwh - previousBill.dailyKwh) * currentBill.billingDays));
+  const excessCarbon = estimateCarbonImpact(excessUsageKwh, emissionFactor);
   const totalDiff = attribution.totalBillDifferenceInr;
   const absTotal = Math.max(
     Math.abs(attribution.billingPeriodImpactInr) +
@@ -168,6 +178,16 @@ export function QuickBillAnswer({
                 </div>
               )}
             </div>
+
+            {excessCarbon.kwh > 0 && (
+              <p className="font-mono text-[11px] text-[#404040]">
+                {climateCopy.dashboardExcessCo2(
+                  excessCarbon.kgCo2,
+                  excessCarbon.kwh,
+                  emissionFactor
+                )}
+              </p>
+            )}
           </div>
         )}
 
@@ -226,6 +246,31 @@ export function QuickBillAnswer({
             </div>
           </div>
         </div>
+
+        {/* Full-History & Meter-Rate Strip (all bills + previous months + meter rates) */}
+        {attribution.fullHistorySummary && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-[#0A0A0A] bg-[#F4F1EA] px-4 py-2.5 font-mono text-xs">
+            <span className="font-bold text-[#0A0A0A]">
+              All {attribution.fullHistorySummary.totalMonthsCount} Bills ({attribution.fullHistorySummary.totalDaysCovered}d):{" "}
+              {attribution.fullHistorySummary.totalKwhAllBills.toLocaleString("en-IN")} kWh ·{" "}
+              {formatInr(attribution.fullHistorySummary.totalBillInrAllBills)}
+            </span>
+            <span className="text-[#404040]">
+              Prior {attribution.fullHistorySummary.previousMonthsCount}-mo avg:{" "}
+              <strong>{attribution.fullHistorySummary.previousMonthsAvgDailyKwh} kWh/day</strong> @{" "}
+              <strong>₹{attribution.fullHistorySummary.previousMonthsAvgRatePerKwh.toFixed(2)}/kWh</strong>
+              {" · "}
+              Weighted meter rate:{" "}
+              <strong>₹{attribution.fullHistorySummary.weightedMeterRatePerKwh.toFixed(2)}/kWh</strong>
+              {attribution.fullHistorySummary.totalMeteredDiffKwh !== undefined && (
+                <>
+                  {" · "}Meter diff sum:{" "}
+                  <strong>{attribution.fullHistorySummary.totalMeteredDiffKwh.toLocaleString("en-IN")} kWh</strong>
+                </>
+              )}
+            </span>
+          </div>
+        )}
 
         {/* 4. Action Strip */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#0A0A0A]/15 pt-4">

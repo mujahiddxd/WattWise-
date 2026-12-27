@@ -69,12 +69,21 @@ export function translateActionCopy(
           "अनुमानित डिमांड पेनल्टी बचत (~₹350/अतिरिक्त kW/माह)। सटीक दर अपने बिजली बिल पर जांचें।",
       };
     case "plan-raise-ac-setpoint-24c":
+    case "act-occupied-ac-24c":
       return {
-        title: "AC तापमान को 24°C की ओर बढ़ाएं",
+        title: "AC तापमान को 24°C की ओर बढ़ाएं (पंखे के साथ)",
         explanation:
           "पंखे के साथ AC को 24°C पर चलाने से कंप्रेसर का लोड और बिजली खपत दोनों कम होने का अनुमान है।",
         assumptionNote:
           "BEE मार्गदर्शन पर आधारित संपादन योग्य अनुमान (~6% प्रति +1°C)। यह गारंटीकृत बचत नहीं है।",
+      };
+    case "act-geyser-timers":
+      return {
+        title: "गीज़र पर बैच-हीटिंग टाइमर लगाएं (50–55°C)",
+        explanation:
+          "दिनभर स्टैंडबाय से बचने के लिए सुबह/शाम उपयोग से पहले गीज़र चलाएं और थर्मोस्टेट 50–55°C रखें।",
+        assumptionNote:
+          "₹350/टाइमर अनुमान और ~14% स्टैंडबाय हीट-लॉस बचत। वास्तविक बचत उपयोग पर निर्भर करती है।",
       };
     default: {
       // Handle generic title replacements for other building-level plans cleanly

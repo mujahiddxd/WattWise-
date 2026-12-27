@@ -18,6 +18,12 @@ import {
   summarizeDraftSavingsPlan,
 } from "@/lib/simulation/savings-plan";
 import { formatInr } from "@/lib/calculations/format";
+import {
+  classifyConservationTag,
+  estimateCarbonImpact,
+} from "@/lib/calculations/climate";
+import { CLIMATE_STRINGS } from "@/lib/i18n/climate-strings";
+import { useInvestigationStore } from "@/store/investigationStore";
 import { useSimulationStore } from "@/store/simulationStore";
 import { useLanguageStore } from "@/store/languageStore";
 import { SAVINGS_TWIN_STRINGS } from "@/lib/i18n/savings-twin-strings";
@@ -54,6 +60,9 @@ export function DraftSavingsPlan({
   const customPlanActions = useSimulationStore((s) => s.customPlanActions);
   const addCustomPlanAction = useSimulationStore((s) => s.addCustomPlanAction);
   const removeCustomPlanAction = useSimulationStore((s) => s.removeCustomPlanAction);
+  const emissionFactor = useSimulationStore((s) => s.emissionFactorKgPerKwh);
+  const appLanguage = useInvestigationStore((s) => s.language);
+  const climateCopy = CLIMATE_STRINGS[appLanguage];
   const lang = useLanguageStore((s) => s.lang);
   const pl = SAVINGS_TWIN_STRINGS[lang].plan;
 
@@ -300,6 +309,21 @@ export function DraftSavingsPlan({
                             <Square className="mt-0.5 h-5 w-5 shrink-0 text-[#0A0A0A]" />
                           )}
                           <div className="space-y-1">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="border border-[#0A0A0A] bg-[#F0FDF4] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-[#0A0A0A]">
+                                {climateCopy.tags[classifyConservationTag(act)]}
+                              </span>
+                              {act.effortLevel && (
+                                <span className="border border-[#0A0A0A]/40 bg-[#F4F1EA] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-[#404040]">
+                                  {climateCopy.effortLabels[act.effortLevel]}
+                                </span>
+                              )}
+                              {act.triggerReason && (
+                                <span className="border border-[#0A0A0A]/30 bg-[#FFF3C4] px-1.5 py-0.5 font-mono text-[9px] font-bold text-[#0A0A0A]">
+                                  {climateCopy.whyLabel} {act.triggerReason}
+                                </span>
+                              )}
+                            </div>
                             <p className="font-display text-sm font-bold text-[#0A0A0A]">
                               {actText.title}
                             </p>
@@ -317,6 +341,16 @@ export function DraftSavingsPlan({
                             <p className="font-bold text-[#22C55E]">
                               +{formatInr(act.projectedMonthlySavingsInr)}/mo
                             </p>
+                            {act.estimatedMonthlyKwhReduction > 0 && (
+                              <p className="text-[10px] font-bold text-[#166534]">
+                                {climateCopy.co2PerMonthShort(
+                                  estimateCarbonImpact(
+                                    act.estimatedMonthlyKwhReduction,
+                                    emissionFactor
+                                  ).kgCo2
+                                )}
+                              </p>
+                            )}
                             <p className="text-[10px] text-[#404040]">
                               {act.investmentInr === 0
                                 ? lang === "hi"

@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   OCR_MAX_FILE_SIZE_BYTES,
+  buildHistoryBillsFromOcr,
   extractJsonFromModelText,
+  matchDiscomIdFromProviderName,
   normalizeOcrBillPayload,
   ocrDraftToBillingRecord,
+  preprocessProviderOcrPayload,
   validateUploadFileMeta,
 } from "@/lib/ocr/bill-ocr-schema";
 
@@ -48,6 +51,61 @@ describe("Electricity Bill OCR file validation & JSON extraction", () => {
       valid: true,
       normalizedMimeType: "application/pdf",
     });
+  });
+
+  it("accepts HEIC/HEIF camera images and extension fallback when MIME type is blank", () => {
+    expect(validateUploadFileMeta("image/heic", 4096)).toEqual({
+      valid: true,
+      normalizedMimeType: "image/heic",
+    });
+    expect(validateUploadFileMeta("image/heif", 4096)).toEqual({
+      valid: true,
+      normalizedMimeType: "image/heif",
+    });
+    expect(validateUploadFileMeta("", 4096, "IMG_20260910.JPG")).toEqual({
+      valid: true,
+      normalizedMimeType: "image/jpeg",
+    });
+    expect(
+      validateUploadFileMeta("application/octet-stream", 4096, "bill.heic")
+    ).toEqual({
+      valid: true,
+      normalizedMimeType: "image/heic",
+    });
+  });
+
+  it("coerces diverse provider OCR payloads (commas, currency, DD/MM/YYYY, missing dates/category) cleanly", () => {
+    const rawFromBilledSlip = {
+      provider_name: "MSEDCL (Mahavitaran)",
+      bill_label: "",
+      start_date: null,
+      end_date: "04-Sep-2026",
+      billing_days: null,
+      total_kwh: "1,450 kWh",
+      total_bill_inr: "₹ 16,240.50",
+      tariff_category: null,
+      extra_provider_note: "Zone B",
+      confidence: {
+        end_date: 0.94,
+        total_kwh: 0.91,
+        total_bill_inr: 0.95,
+      },
+    };
+    const res = normalizeOcrBillPayload(preprocessProviderOcrPayload(rawFromBilledSlip));
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res.data.provider_name).toBe("MSEDCL (Mahavitaran)");
+    expect(res.data.bill_label).toBe("September 2026");
+    expect(res.data.end_date).toBe("2026-09-04");
+    expect(res.data.start_date).toBe("2026-08-06");
+    expect(res.data.billing_days).toBe(30);
+    expect(res.data.total_kwh).toBe(1450);
+    expect(res.data.total_bill_inr).toBe(16240.5);
+    expect(res.data.tariff_category).toBe("General / Verify Category");
+    expect(res.lowConfidenceFields).toContain("start_date");
+    expect(res.lowConfidenceFields).toContain("tariff_category");
+    expect(matchDiscomIdFromProviderName("MSEDCL (Mahavitaran)")).toBe("msedcl");
+    expect(matchDiscomIdFromProviderName("BESCOM Bengaluru")).toBe("other");
   });
 
   it("rejects unsupported MIME types, empty files, and oversized files", () => {
@@ -212,6 +270,39 @@ describe("ocrDraftToBillingRecord", () => {
     if (!mismatch.ok) {
       expect(mismatch.fieldErrors.billing_days).toBeDefined();
     }
+  });
+
+  it("extracts printed unit_rate_per_kwh and previous_months consumption history into sequential BillingRecords", () => {
+    const built = ocrDraftToBillingRecord(
+      {
+        bill_label: "September 2026",
+        start_date: "2026-08-05",
+        end_date: "2026-09-04",
+        billing_days: 31,
+        total_kwh: 1200,
+        total_bill_inr: 13200,
+        tariff_category: "Commercial LT",
+        unit_rate_per_kwh: 9.75,
+      },
+      "msedcl-sep.jpg"
+    );
+    expect(built.ok).toBe(true);
+    if (!built.ok) return;
+    expect(built.record.tariffRatePerKwh).toBe(9.75);
+
+    const history = buildHistoryBillsFromOcr({
+      currentRecord: built.record,
+      previousMonths: [
+        { bill_label: "July 2026", total_kwh: 900 },
+        { bill_label: "August 2026", total_kwh: 1000, total_bill_inr: 10500 },
+      ],
+    });
+    expect(history).toHaveLength(2);
+    expect(history[0].billLabel).toBe("July 2026");
+    expect(history[0].endDate < history[1].startDate).toBe(true);
+    expect(history[1].endDate < built.record.startDate).toBe(true);
+    expect(history[0].totalBillInr).toBe(8775); // 900 * 9.75
+    expect(history[1].totalBillInr).toBe(10500);
   });
 });
 

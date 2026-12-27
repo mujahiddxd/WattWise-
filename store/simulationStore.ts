@@ -60,6 +60,9 @@ interface SimulationStoreState {
   // Editable assumption (BEE ~6% cooling savings per 1°C toward 24°C)
   beeSetpointPctPerDegree: number;
 
+  // Editable CEA CO₂ Baseline emission factor (default v22.0 FY 2025-26: 0.675 kg CO₂/kWh)
+  emissionFactorKgPerKwh: number;
+
   // Interactive room-level simulation overrides (NEVER mutate originalHotelDataset)
   roomOverrides: Record<string, RoomSimulationOverride>;
 
@@ -93,6 +96,7 @@ interface SimulationStoreState {
     value: GlobalSimulatorControls[K]
   ) => void;
   setBeeSetpointPctPerDegree: (pct: number) => void;
+  setEmissionFactorKgPerKwh: (factor: number) => void;
   applyActionOverrides: (action: ConservationAction) => void;
   clearActionOverrides: (action: ConservationAction) => void;
   setCustomBuilding: (building: GeneratedCustomBuilding | null) => void;
@@ -122,6 +126,7 @@ export const useSimulationStore = create<SimulationStoreState>((set, get) => ({
   cameraResetTick: 0,
 
   beeSetpointPctPerDegree: 6,
+  emissionFactorKgPerKwh: 0.675,
   roomOverrides: {},
   globalControls: DEFAULT_GLOBAL_CONTROLS,
   customBuilding: null,
@@ -214,6 +219,14 @@ export const useSimulationStore = create<SimulationStoreState>((set, get) => ({
 
   setBeeSetpointPctPerDegree: (pct) =>
     set({ beeSetpointPctPerDegree: Math.max(0, Math.min(12, pct)) }),
+
+  setEmissionFactorKgPerKwh: (factor) =>
+    set({
+      emissionFactorKgPerKwh: Math.max(
+        0,
+        Math.min(2, Number.isFinite(factor) ? factor : 0.675)
+      ),
+    }),
 
   applyActionOverrides: (action) => {
     const next = { ...get().roomOverrides };

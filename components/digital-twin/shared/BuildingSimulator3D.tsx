@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import {
   ContactShadows,
@@ -10,6 +11,10 @@ import {
   Sky,
 } from "@react-three/drei";
 import { ACESFilmicToneMapping } from "three";
+import {
+  useWebGlSupport,
+  WebGlErrorBoundary,
+} from "@/components/digital-twin/shared/WebGlGuard";
 
 interface BuildingSimulator3DProps {
   reductionPct: number;
@@ -45,21 +50,57 @@ export function BuildingSimulator3D({
   reductionPct,
   floors = 3,
 }: BuildingSimulator3DProps) {
+  const webglSupported = useWebGlSupport();
+  const [contextLost, setContextLost] = useState(false);
   const palette = getLoadPalette(reductionPct);
   const clampedFloors = Math.max(1, Math.min(6, floors));
 
+  const fallback2D = (
+    <div className="flex h-[460px] w-full flex-col items-center justify-center gap-3 bg-[#DCE8F5] p-6 text-center">
+      <p className="font-display text-base font-bold uppercase text-[#0A0A0A]">
+        2D Building Load Preview ({clampedFloors} Floors)
+      </p>
+      <p className="font-mono text-xs text-[#404040]">
+        Simulated reduction: -{reductionPct}% · WebGL 3D view unavailable on this browser.
+      </p>
+    </div>
+  );
+
+  if (webglSupported === false || contextLost) {
+    return fallback2D;
+  }
+
+  if (webglSupported === null) {
+    return (
+      <div className="flex h-[460px] w-full items-center justify-center bg-[#DCE8F5] font-mono text-xs font-bold uppercase text-[#0A0A0A]">
+        Initializing 3D Simulator...
+      </div>
+    );
+  }
+
   return (
-    <div className="h-[460px] w-full bg-[#DCE8F5]">
-      <Canvas
-        shadows
-        camera={{ position: [11, 8, 13], fov: 38, near: 0.1, far: 120 }}
-        dpr={[1, 1.5]}
-        gl={{
-          antialias: true,
-          toneMapping: ACESFilmicToneMapping,
-          toneMappingExposure: 1.02,
-        }}
-      >
+    <WebGlErrorBoundary fallback={fallback2D}>
+      <div className="h-[460px] w-full bg-[#DCE8F5]">
+        <Canvas
+          shadows
+          camera={{ position: [11, 8, 13], fov: 38, near: 0.1, far: 120 }}
+          dpr={[1, 1.5]}
+          gl={{
+            antialias: true,
+            toneMapping: ACESFilmicToneMapping,
+            toneMappingExposure: 1.02,
+          }}
+          onCreated={({ gl }) => {
+            gl.domElement.addEventListener(
+              "webglcontextlost",
+              (e) => {
+                e.preventDefault();
+                setContextLost(true);
+              },
+              { once: true }
+            );
+          }}
+        >
         <Sky sunPosition={[16, 12, 14]} turbidity={3.5} rayleigh={0.75} />
 
         <Environment resolution={128}>
@@ -197,7 +238,8 @@ export function BuildingSimulator3D({
           maxDistance={24}
           maxPolarAngle={Math.PI / 2 - 0.06}
         />
-      </Canvas>
-    </div>
+        </Canvas>
+      </div>
+    </WebGlErrorBoundary>
   );
 }

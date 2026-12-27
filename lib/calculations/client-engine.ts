@@ -21,6 +21,8 @@ import {
   DEFAULT_DEMO_TARIFF,
   EDITABLE_ITEMIZED_TARIFF_TEMPLATE,
   calculateBill,
+  computeWeightedMeterRatePerKwh,
+  deriveTariffConfigFromBills,
   resolveActiveRatePerKwh,
 } from "./tariff";
 
@@ -28,6 +30,8 @@ export {
   DEFAULT_DEMO_TARIFF,
   EDITABLE_ITEMIZED_TARIFF_TEMPLATE,
   calculateBill,
+  computeWeightedMeterRatePerKwh,
+  deriveTariffConfigFromBills,
   resolveActiveRatePerKwh,
 };
 
@@ -117,7 +121,7 @@ export function runClientInvestigationEngine(params: {
 
   const attribution =
     previousBill && targetBill
-      ? calculateAttribution(previousBill, targetBill, registry)
+      ? calculateAttribution(previousBill, targetBill, registry, normalizedBills)
       : null;
 
   const anomalies = detectAnomalies({

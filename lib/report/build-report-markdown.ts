@@ -85,11 +85,11 @@ export function buildAuditReportMarkdown(p: AuditReportPayload): string {
   lines.push("");
 
   lines.push("## 2. Electricity Bill History & 3. Normalized Consumption");
-  lines.push("| Period | Dates | Days | Total kWh | kWh/Day | Bill (₹) | Daily Cost (₹) |");
-  lines.push("|---|---|---:|---:|---:|---:|---:|");
+  lines.push("| Period | Dates | Days | Total kWh | kWh/Day | Rate (₹/kWh) | Bill (₹) | Daily Cost (₹) |");
+  lines.push("|---|---|---:|---:|---:|---:|---:|---:|");
   for (const b of p.normalizedBills) {
     lines.push(
-      `| ${b.billLabel} | ${b.startDate} → ${b.endDate} | ${b.billingDays} | ${b.totalKwh.toLocaleString("en-IN")} | ${b.dailyKwh} | ${formatInr(b.totalBillInr)} | ${formatInr(b.dailyCostInr, 2)} |`
+      `| ${b.billLabel} | ${b.startDate} → ${b.endDate} | ${b.billingDays} | ${b.totalKwh.toLocaleString("en-IN")} | ${b.dailyKwh} | ₹${b.effectiveRatePerKwh.toFixed(2)} | ${formatInr(b.totalBillInr)} | ${formatInr(b.dailyCostInr, 2)} |`
     );
   }
   lines.push("");
@@ -117,6 +117,15 @@ export function buildAuditReportMarkdown(p: AuditReportPayload): string {
     lines.push(`  - Higher Daily Consumption: ${formatInr(at.usageIncreaseImpactInr)} ([${at.exhibitIds.usageIncreaseImpact}])`);
     lines.push(`  - Tariff Variance: ${formatInr(at.tariffVarianceImpactInr)} ([${at.exhibitIds.tariffVarianceImpact}])`);
     lines.push(`- **Reconciliation Delta:** ${formatInr(at.reconciliationDeltaInr, 2)} (${at.isReconciled ? "EXACT MATCH" : "CHECK"})`);
+    if (at.fullHistorySummary) {
+      const fh = at.fullHistorySummary;
+      lines.push(
+        `- **All ${fh.totalMonthsCount} Bills Combined:** ${fh.totalKwhAllBills.toLocaleString("en-IN")} kWh across ${fh.totalDaysCovered} days · Total ${formatInr(fh.totalBillInrAllBills)} · Weighted Meter Rate ₹${fh.weightedMeterRatePerKwh.toFixed(2)}/kWh`
+      );
+      lines.push(
+        `- **Prior ${fh.previousMonthsCount}-Month Baseline Avg:** ${fh.previousMonthsAvgDailyKwh} kWh/day @ ₹${fh.previousMonthsAvgRatePerKwh.toFixed(2)}/kWh (${formatInr(fh.previousMonthsAvgBillInr)} avg bill)`
+      );
+    }
   } else {
     lines.push("Insufficient billing periods for attribution.");
   }
@@ -165,11 +174,18 @@ export function buildAuditReportMarkdown(p: AuditReportPayload): string {
   lines.push("");
 
   lines.push("## 9. Applied Simulation Changes & 11. Projected Savings");
+  const appliedActsForSec9 = p.availableActions.filter((a) => p.appliedActionIds.includes(a.id));
   if (p.simResult) {
     lines.push(`- **Baseline (30d equiv):** ${p.simResult.baselineMonthlyKwh} kWh / ${formatInr(p.simResult.baselineMonthlyCostInr)}`);
     lines.push(`- **Simulated (30d equiv):** ${p.simResult.simulatedMonthlyKwh} kWh / ${formatInr(p.simResult.simulatedMonthlyCostInr)}`);
     lines.push(`- **Projected Monthly Savings:** ${p.simResult.projectedMonthlyKwhSavings} kWh / ${formatInr(p.simResult.projectedMonthlySavingsInr)} *(ESTIMATED PROJECTION)*`);
     lines.push(`- **Projected Annual Savings:** ${formatInr(p.simResult.projectedAnnualSavingsInr)} *(ESTIMATED PROJECTION)*`);
+  } else if (appliedActsForSec9.length > 0) {
+    const kwhSav = appliedActsForSec9.reduce((s, a) => s + a.estimatedMonthlyKwhReduction, 0);
+    const inrSav = appliedActsForSec9.reduce((s, a) => s + a.projectedMonthlySavingsInr, 0);
+    lines.push(`- **Applied Plan Actions:** ${appliedActsForSec9.length}`);
+    lines.push(`- **Projected Monthly Savings:** ${kwhSav.toFixed(1)} kWh / ${formatInr(inrSav)} *(ESTIMATED PROJECTION)*`);
+    lines.push(`- **Projected Annual Savings:** ${formatInr(inrSav * 12)} *(ESTIMATED PROJECTION)*`);
   } else {
     lines.push("No simulation data available.");
   }
