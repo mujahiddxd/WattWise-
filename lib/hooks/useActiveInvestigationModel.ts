@@ -9,6 +9,7 @@ import { buildBuildingPlanActions } from "@/lib/simulation/savings-plan";
 import {
   buildEnteredApplianceActions,
   checkBusinessLoadAgainstBill,
+  extractEquipmentFromQuestionnaire,
 } from "@/lib/calculations/business-load-check";
 import { resolveActiveBuildingModel } from "@/lib/calculations/active-model";
 import {
@@ -113,7 +114,7 @@ export function useActiveInvestigationModel(
   const businessLoadCheck = useMemo(
     () =>
       checkBusinessLoadAgainstBill({
-        enteredAppliances: questionnaireAnswers?.enteredAppliances ?? [],
+        enteredAppliances: extractEquipmentFromQuestionnaire(questionnaireAnswers),
         unitCount: questionnaireAnswers?.roomCount,
         actualBilledDailyKwh,
         ratePerKwh,
