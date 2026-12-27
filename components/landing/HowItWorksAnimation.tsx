@@ -9,7 +9,6 @@ import {
   Sparkles,
   Play,
   Pause,
-  RotateCcw,
 } from "lucide-react";
 import { FlyingBill } from "./workflow/FlyingBill";
 import { OCRScanner } from "./workflow/OCRScanner";
@@ -48,7 +47,7 @@ function getActiveStep(time: number): number {
 
 export function HowItWorksAnimation({ heading }: HowItWorksAnimationProps) {
   const [time, setTime] = useState<number>(0);
-  const [isPlaying, setIsPlaying] = useState<boolean>(true);
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [runKey, setRunKey] = useState<number>(0);
   const [stageScale, setStageScale] = useState<number>(1);
   const stageContainerRef = useRef<HTMLDivElement | null>(null);
@@ -81,14 +80,7 @@ export function HowItWorksAnimation({ heading }: HowItWorksAnimationProps) {
     const tick = (now: number) => {
       const dt = (now - last) / 1000;
       last = now;
-      setTime((prev) => {
-        const next = prev + dt;
-        if (next >= TOTAL_DURATION) {
-          setRunKey((k) => k + 1);
-          return 0;
-        }
-        return next;
-      });
+      setTime((prev) => Math.min(TOTAL_DURATION, prev + dt));
       raf = requestAnimationFrame(tick);
     };
 
@@ -96,11 +88,18 @@ export function HowItWorksAnimation({ heading }: HowItWorksAnimationProps) {
     return () => cancelAnimationFrame(raf);
   }, [isPlaying]);
 
+  useEffect(() => {
+    if (isPlaying && time >= TOTAL_DURATION) {
+      setIsPlaying(false);
+    }
+  }, [isPlaying, time]);
+
   const activeStep = getActiveStep(time);
 
   const handleSelectStep = (startTime: number) => {
     setTime(startTime);
     setRunKey((k) => k + 1);
+    setIsPlaying(true);
   };
 
   const handleReplay = () => {
@@ -130,9 +129,17 @@ export function HowItWorksAnimation({ heading }: HowItWorksAnimationProps) {
         <div className="flex items-center gap-2.5">
           <button
             type="button"
-            onClick={() => setIsPlaying((p) => !p)}
-            aria-label={isPlaying ? "Pause animation" : "Play animation"}
-            className="flex items-center gap-1.5 rounded-lg border-2 border-[#111111] bg-[#F4F1E8] px-3.5 py-2 font-mono text-xs font-black text-[#111111] shadow-[3px_3px_0px_#111111] transition-transform active:translate-x-[1px] active:translate-y-[1px]"
+            onClick={() => {
+              if (time >= TOTAL_DURATION) {
+                handleReplay();
+              } else {
+                setIsPlaying((p) => !p);
+              }
+            }}
+            aria-label={isPlaying ? "Pause animation" : "Start animation"}
+            className={`flex items-center gap-1.5 rounded-lg border-2 border-[#111111] px-4 py-2 font-mono text-xs font-black text-[#111111] shadow-[3px_3px_0px_#111111] transition-transform active:translate-x-[1px] active:translate-y-[1px] ${
+              isPlaying ? "bg-[#F4F1E8]" : "bg-[#22C55E]"
+            }`}
           >
             {isPlaying ? (
               <>
@@ -142,19 +149,9 @@ export function HowItWorksAnimation({ heading }: HowItWorksAnimationProps) {
             ) : (
               <>
                 <Play className="h-4 w-4" />
-                <span>PLAY</span>
+                <span>START</span>
               </>
             )}
-          </button>
-
-          <button
-            type="button"
-            onClick={handleReplay}
-            aria-label="Replay animation"
-            className="flex items-center gap-1.5 rounded-lg border-2 border-[#111111] bg-[#FFD719] px-3.5 py-2 font-mono text-xs font-black text-[#111111] shadow-[3px_3px_0px_#111111] transition-transform active:translate-x-[1px] active:translate-y-[1px]"
-          >
-            <RotateCcw className="h-4 w-4" />
-            <span>REPLAY</span>
           </button>
         </div>
       </div>
