@@ -127,7 +127,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
                 sampleStep === "csv" ? "bg-[#FACC15]" : "bg-[#22C55E]"
               }`}
             >
-              1. Attach Bill CSV
+              {hi ? "1. बिल CSV जोड़ें" : "1. Attach Bill CSV"}
             </span>
             <span>→</span>
             <span
@@ -135,11 +135,11 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
                 sampleStep === "passbook" ? "bg-[#FACC15]" : "bg-white"
               }`}
             >
-              2. Review 6-Month Passbook
+              {hi ? "2. 6-माह पासबुक जांचें" : "2. Review 6-Month Passbook"}
             </span>
             <span>→</span>
             <span className="rounded-full border-2 border-[#0A0A0A] bg-white px-3 py-1 opacity-70">
-              3. Quick Answer
+              {hi ? "3. त्वरित उत्तर" : "3. Quick Answer"}
             </span>
           </div>
 
@@ -159,7 +159,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
                   download="sample-hotel-6m-bills.csv"
                   className="btn-secondary px-3 py-1.5 text-[11px] uppercase"
                 >
-                  Download CSV
+                  {hi ? "CSV डाउनलोड करें" : "Download CSV"}
                 </a>
               </div>
 
@@ -188,7 +188,9 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
                 {/* Path A vs Path B Selector */}
                 <div className="space-y-2">
                   <p className="font-mono text-[11px] font-bold uppercase text-[#404040]">
-                    Choose What Data You Have For This Demo:
+                    {hi
+                      ? "इस डेमो के लिए अपने डेटा का प्रकार चुनें:"
+                      : "Choose What Data You Have For This Demo:"}
                   </p>
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <button
@@ -201,10 +203,18 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
                       }`}
                     >
                       <p className="font-display text-xs font-bold uppercase">
-                        Path A · Normal Bill Only
+                        {hi ? "पथ A · केवल सामान्य बिल" : "Path A · Normal Bill Only"}
                       </p>
                       <p className="mt-1 text-xs text-[#404040]">
-                        Monthly utility bills only → unlocks <strong>3D Action Simulator</strong>.
+                        {hi ? (
+                          <>
+                            केवल मासिक बिजली बिल → <strong>3D एक्शन सिम्युलेटर</strong> खुलेगा।
+                          </>
+                        ) : (
+                          <>
+                            Monthly utility bills only → unlocks <strong>3D Action Simulator</strong>.
+                          </>
+                        )}
                       </p>
                     </button>
 
@@ -218,10 +228,18 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
                       }`}
                     >
                       <p className="font-display text-xs font-bold uppercase">
-                        Path B · Smart Room Data
+                        {hi ? "पथ B · स्मार्ट कमरा डेटा" : "Path B · Smart Room Data"}
                       </p>
                       <p className="mt-1 text-xs text-[#404040]">
-                        Bills + 40-room smart logs → unlocks <strong>3D Room Heat Map</strong>.
+                        {hi ? (
+                          <>
+                            बिल + 40 कमरों का स्मार्ट डेटा → <strong>3D कमरा हीट मैप</strong> खुलेगा।
+                          </>
+                        ) : (
+                          <>
+                            Bills + 40-room smart logs → unlocks <strong>3D Room Heat Map</strong>.
+                          </>
+                        )}
                       </p>
                     </button>
                   </div>
@@ -420,7 +438,15 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
               {uploadedFileName === "sample-hotel-6m-bills.csv"
                 ? pd.sampleLoadedBanner
                 : customBuilding
-                  ? `${customBuilding.building.name} (${customBuilding.originKind === "uploaded_room_csv" ? "Room CSV" : "Custom Building"})`
+                  ? `${customBuilding.building.name} (${
+                      customBuilding.originKind === "uploaded_room_csv"
+                        ? lang === "hi"
+                          ? "कमरा CSV"
+                          : "Room CSV"
+                        : lang === "hi"
+                          ? "कस्टम भवन"
+                          : "Custom Building"
+                    })`
                   : pd.uploadedOnlyBanner}
             </span>
             <Link

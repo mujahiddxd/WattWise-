@@ -36,6 +36,7 @@ export function RoomInspectorPanel({
 
   if (!summary && selectedZone) {
     const isReception = selectedZone === "RECEPTION";
+    const hi = lang === "hi";
     return (
       <aside className="card-brutal flex flex-col overflow-hidden bg-white">
         <div
@@ -44,10 +45,16 @@ export function RoomInspectorPanel({
         >
           <div>
             <p className="font-mono text-[10px] font-bold uppercase text-[#0A0A0A]">
-              {ins.floorLabel} 1 · Ground Common Area
+              {ins.floorLabel} 1 · {hi ? "भूतल साझा क्षेत्र" : "Ground Common Area"}
             </p>
             <h2 className="font-display text-xl font-bold uppercase tracking-tight text-[#0A0A0A]">
-              {isReception ? "Reception & Lobby" : "Commercial Kitchen"}
+              {isReception
+                ? hi
+                  ? "रिसेप्शन और लॉबी"
+                  : "Reception & Lobby"
+                : hi
+                  ? "कमर्शियल किचन"
+                  : "Commercial Kitchen"}
             </h2>
           </div>
           <button
@@ -63,27 +70,59 @@ export function RoomInspectorPanel({
         <div className="space-y-3 p-4 font-mono text-xs">
           <div className="grid grid-cols-2 gap-2.5">
             <div className="border-2 border-[#0A0A0A] bg-[#F4F1EA] p-2.5">
-              <p className="text-[10px] font-bold uppercase text-[#404040]">Zone Type</p>
+              <p className="text-[10px] font-bold uppercase text-[#404040]">
+                {hi ? "क्षेत्र प्रकार" : "Zone Type"}
+              </p>
               <p className="mt-0.5 font-bold">
-                {isReception ? "24/7 Front Desk" : "Heavy Service"}
+                {isReception
+                  ? hi
+                    ? "24/7 फ्रंट डेस्क"
+                    : "24/7 Front Desk"
+                  : hi
+                    ? "भारी उपयोग क्षेत्र"
+                    : "Heavy Service"}
               </p>
             </div>
             <div className="border-2 border-[#0A0A0A] bg-[#F4F1EA] p-2.5">
-              <p className="text-[10px] font-bold uppercase text-[#404040]">Typical Load</p>
+              <p className="text-[10px] font-bold uppercase text-[#404040]">
+                {hi ? "सामान्य लोड" : "Typical Load"}
+              </p>
               <p className="mt-0.5 font-bold">
-                {isReception ? "~14–22 kWh/day" : "~28–45 kWh/day"}
+                {isReception
+                  ? hi
+                    ? "~14–22 kWh/दिन"
+                    : "~14–22 kWh/day"
+                  : hi
+                    ? "~28–45 kWh/दिन"
+                    : "~28–45 kWh/day"}
               </p>
             </div>
           </div>
 
           <div className="border-2 border-[#0A0A0A] bg-[#FFFDF7] p-3">
-            <p className="text-[10px] font-bold uppercase text-[#404040]">Key Equipment</p>
+            <p className="text-[10px] font-bold uppercase text-[#404040]">
+              {hi ? "मुख्य उपकरण" : "Key Equipment"}
+            </p>
             <ul className="mt-1.5 list-disc space-y-1 pl-4 text-[11px] font-medium text-[#0A0A0A]">
               {isReception ? (
+                hi ? (
+                  <>
+                    <li>लॉबी स्प्लिट AC और छत के पंखे</li>
+                    <li>फ्रंट-डेस्क POS, राउटर और मॉनिटर (24 घंटे)</li>
+                    <li>लॉबी और बाहरी साइनेज LED लाइटें</li>
+                  </>
+                ) : (
+                  <>
+                    <li>Lobby Split AC &amp; Ceiling Fans</li>
+                    <li>Front-Desk POS, Router &amp; Monitor (24h)</li>
+                    <li>Lobby &amp; Exterior Signage LEDs</li>
+                  </>
+                )
+              ) : hi ? (
                 <>
-                  <li>Lobby Split AC &amp; Ceiling Fans</li>
-                  <li>Front-Desk POS, Router &amp; Monitor (24h)</li>
-                  <li>Lobby &amp; Exterior Signage LEDs</li>
+                  <li>डीप फ़्रीज़र और कमर्शियल फ्रिज (24 घंटे)</li>
+                  <li>इंडक्शन / इलेक्ट्रिक फ्रायर / एस्प्रेसो मशीन</li>
+                  <li>हाई-CFM किचन एग्ज़ॉस्ट हुड</li>
                 </>
               ) : (
                 <>
@@ -97,8 +136,12 @@ export function RoomInspectorPanel({
 
           <p className="text-[11px] text-[#404040]">
             {isReception
-              ? "Tip: Set lobby AC to 24°C and put exterior signage on a dusk-to-midnight timer."
-              : "Tip: Clean freezer condenser coils and stagger heavy heating appliances off peak hours."}
+              ? hi
+                ? "सुझाव: लॉबी AC को 24°C रखें और बाहरी साइनेज पर शाम से आधी रात का टाइमर लगाएं।"
+                : "Tip: Set lobby AC to 24°C and put exterior signage on a dusk-to-midnight timer."
+              : hi
+                ? "सुझाव: फ़्रीज़र के कंडेनसर कॉइल साफ़ रखें और भारी हीटिंग उपकरण पीक घंटों से बाहर चलाएं।"
+                : "Tip: Clean freezer condenser coils and stagger heavy heating appliances off peak hours."}
           </p>
         </div>
       </aside>

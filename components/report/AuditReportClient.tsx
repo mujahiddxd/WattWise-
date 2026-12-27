@@ -265,7 +265,10 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
               <div className="no-print flex border-2 border-[#0A0A0A] bg-white font-mono text-[10px] font-bold">
                 <button
                   type="button"
-                  onClick={() => setSummaryLang("en")}
+                  onClick={() => {
+                    setSummaryLang("en");
+                    useInvestigationStore.getState().setLanguage("en");
+                  }}
                   className={`px-2 py-0.5 ${
                     summaryLang === "en" ? "bg-[#0A0A0A] text-[#FACC15]" : "text-[#0A0A0A]"
                   }`}
@@ -274,7 +277,10 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setSummaryLang("hi")}
+                  onClick={() => {
+                    setSummaryLang("hi");
+                    useInvestigationStore.getState().setLanguage("hi");
+                  }}
                   className={`border-l-2 border-[#0A0A0A] px-2 py-0.5 ${
                     summaryLang === "hi" ? "bg-[#0A0A0A] text-[#FACC15]" : "text-[#0A0A0A]"
                   }`}
@@ -323,14 +329,16 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
                         <strong>{formatInr(attr.usageIncreaseImpactInr)}</strong>
                         {attr.tariffVarianceImpactInr !== 0 && (
                           <>
-                            {" · "}Rate:{" "}
+                            {" · "}{summaryLang === "hi" ? "दर:" : "Rate:"}{" "}
                             <strong>{formatInr(attr.tariffVarianceImpactInr)}</strong>
                           </>
                         )}
                       </p>
                       {attr.fullHistorySummary && (
                         <p className="text-[10px] text-[#404040]">
-                          All {attr.fullHistorySummary.totalMonthsCount} bills:{" "}
+                          {summaryLang === "hi"
+                            ? `सभी ${attr.fullHistorySummary.totalMonthsCount} बिल: `
+                            : `All ${attr.fullHistorySummary.totalMonthsCount} bills: `}
                           <strong>{attr.fullHistorySummary.totalKwhAllBills.toLocaleString("en-IN")} kWh</strong>{" "}
                           @ <strong>₹{attr.fullHistorySummary.weightedMeterRatePerKwh.toFixed(2)}/kWh</strong>
                         </p>
@@ -424,7 +432,9 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
                 ) : (
                   <p className="font-mono text-xs text-[#404040]">
                     {topPotentialMonthlySav > 0
-                      ? `Up to ${formatInr(topPotentialMonthlySav)}/mo potential across top recommendations. `
+                      ? summaryLang === "hi"
+                        ? `शीर्ष सुझावों से अनुमानित ${formatInr(topPotentialMonthlySav)}/माह तक की बचत संभव। `
+                        : `Up to ${formatInr(topPotentialMonthlySav)}/mo potential across top recommendations. `
                       : `${t.noActionsSelected} `}
                     <Link href="/savings" className="no-print font-bold underline">
                       {t.openSavingsLab}
@@ -516,45 +526,61 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
             <div>
               <span className="synthetic-stamp">
                 {activeModel?.origin === "uploaded_room_csv"
-                  ? "UPLOADED ROOM CSV"
+                  ? summaryLang === "hi"
+                    ? "अपलोड किया गया कमरा CSV"
+                    : "UPLOADED ROOM CSV"
                   : activeModel?.origin === "custom_builder"
-                    ? "CUSTOM BUILDING MODEL"
+                    ? summaryLang === "hi"
+                      ? "कस्टम भवन मॉडल"
+                      : "CUSTOM BUILDING MODEL"
                     : activeModel?.origin === "custom_devices_only"
-                      ? "CUSTOM DEVICE INVENTORY"
+                      ? summaryLang === "hi"
+                        ? "कस्टम उपकरण सूची"
+                        : "CUSTOM DEVICE INVENTORY"
                       : dataSourceMode === "hotel_demo"
-                        ? "SYNTHETIC DEMO DATA"
-                        : "UPLOADED BILLS"}
+                        ? summaryLang === "hi"
+                          ? "सिंथेटिक डेमो डेटा"
+                          : "SYNTHETIC DEMO DATA"
+                        : summaryLang === "hi"
+                          ? "अपलोड किए गए बिल"
+                          : "UPLOADED BILLS"}
               </span>
               <h2 className="mt-3 font-display text-3xl font-bold uppercase tracking-tight">
-                Full Forensic Audit Dossier
+                {summaryLang === "hi"
+                  ? "पूर्ण फ़ॉरेंसिक ऑडिट दस्तावेज़"
+                  : "Full Forensic Audit Dossier"}
               </h2>
               <p className="mt-1 font-mono text-xs text-[#404040]">
-                {buildingName} · {locationLabel} · Scope: <strong>{investigationId}</strong>
+                {buildingName} · {locationLabel} · {summaryLang === "hi" ? "दायरा:" : "Scope:"} <strong>{investigationId}</strong>
               </p>
             </div>
             <div className="border-2 border-[#0A0A0A] bg-[#F4F1EA] p-3 text-right font-mono text-xs">
-              <p className="uppercase text-[#404040]">Exhibits</p>
+              <p className="uppercase text-[#404040]">{summaryLang === "hi" ? "प्रमाण" : "Exhibits"}</p>
               <p className="text-xl font-bold">{Object.keys(activeExhibits).length}</p>
-              <p className="text-[10px] text-[#404040]">₹{ratePerKwh}/kWh assumed</p>
+              <p className="text-[10px] text-[#404040]">
+                ₹{ratePerKwh}/kWh {summaryLang === "hi" ? "अनुमानित" : "assumed"}
+              </p>
             </div>
           </header>
 
           {/* Sections 1–3: Billing History & Normalization */}
           <section className="space-y-2">
             <h3 className="font-display text-sm font-bold uppercase tracking-wider border-b-2 border-[#0A0A0A] pb-1">
-              1–3. Building Profile, Bill History & Normalized Consumption
+              {summaryLang === "hi"
+                ? "1–3. भवन विवरण, बिल इतिहास और दैनिक औसत खपत"
+                : "1–3. Building Profile, Bill History & Normalized Consumption"}
             </h3>
             <div className="overflow-x-auto border-2 border-[#0A0A0A]">
               <table className="w-full text-left font-mono text-xs">
                 <thead className="border-b-2 border-[#0A0A0A] bg-[#F4F1EA] uppercase">
                   <tr>
-                    <th className="px-3 py-2">Period</th>
-                    <th className="px-3 py-2">Dates</th>
-                    <th className="px-3 py-2 text-right">Days</th>
+                    <th className="px-3 py-2">{summaryLang === "hi" ? "अवधि" : "Period"}</th>
+                    <th className="px-3 py-2">{summaryLang === "hi" ? "तारीखें" : "Dates"}</th>
+                    <th className="px-3 py-2 text-right">{summaryLang === "hi" ? "दिन" : "Days"}</th>
                     <th className="px-3 py-2 text-right">kWh</th>
-                    <th className="px-3 py-2 text-right">kWh/Day</th>
-                    <th className="px-3 py-2 text-right">Rate/kWh</th>
-                    <th className="px-3 py-2 text-right">Bill</th>
+                    <th className="px-3 py-2 text-right">{summaryLang === "hi" ? "kWh/दिन" : "kWh/Day"}</th>
+                    <th className="px-3 py-2 text-right">{summaryLang === "hi" ? "दर/kWh" : "Rate/kWh"}</th>
+                    <th className="px-3 py-2 text-right">{summaryLang === "hi" ? "बिल" : "Bill"}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#0A0A0A]/20">
@@ -580,9 +606,9 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
                   {attr?.fullHistorySummary && (
                     <tr className="border-t-2 border-[#0A0A0A] bg-[#F4F1EA] font-bold">
                       <td className="px-3 py-2" colSpan={2}>
-                        All {attr.fullHistorySummary.totalMonthsCount} Bills Combined (Prior{" "}
-                        {attr.fullHistorySummary.previousMonthsCount}-mo avg:{" "}
-                        {attr.fullHistorySummary.previousMonthsAvgDailyKwh} kWh/d)
+                        {summaryLang === "hi"
+                          ? `सभी ${attr.fullHistorySummary.totalMonthsCount} बिल संयुक्त (पिछले ${attr.fullHistorySummary.previousMonthsCount} माह औसत: ${attr.fullHistorySummary.previousMonthsAvgDailyKwh} kWh/दिन)`
+                          : `All ${attr.fullHistorySummary.totalMonthsCount} Bills Combined (Prior ${attr.fullHistorySummary.previousMonthsCount}-mo avg: ${attr.fullHistorySummary.previousMonthsAvgDailyKwh} kWh/d)`}
                       </td>
                       <td className="px-3 py-2 text-right tabular-nums-mono">
                         {attr.fullHistorySummary.totalDaysCovered}
@@ -616,37 +642,37 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
             <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="border-2 border-[#0A0A0A] bg-[#F4F1EA] p-4 space-y-2">
                 <h3 className="font-display text-sm font-bold uppercase tracking-wider">
-                  5. Strict Rupee Attribution
+                  {summaryLang === "hi" ? "5. सटीक रुपया बंटवारा" : "5. Strict Rupee Attribution"}
                 </h3>
                 <div className="space-y-1 font-mono text-xs">
                   <div className="flex justify-between">
-                    <span>Previous ({attr.previousBillLabel})</span>
+                    <span>{summaryLang === "hi" ? "पिछला" : "Previous"} ({attr.previousBillLabel})</span>
                     <span className="font-bold">{formatInr(attr.previousBillInr)}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span>Current ({attr.currentBillLabel})</span>
+                    <span>{summaryLang === "hi" ? "मौजूदा" : "Current"} ({attr.currentBillLabel})</span>
                     <span className="font-bold">{formatInr(attr.currentBillInr)}</span>
                   </div>
                   <div className="border-t border-[#0A0A0A]/30 pt-1 flex justify-between font-bold">
-                    <span>Total Difference ({formatSignedPct(attr.totalBillPctChange)})</span>
+                    <span>{summaryLang === "hi" ? "कुल अंतर" : "Total Difference"} ({formatSignedPct(attr.totalBillPctChange)})</span>
                     <span>{formatInr(attr.totalBillDifferenceInr)}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span>+ Extended Billing Days</span>
+                    <span>{summaryLang === "hi" ? "+ अतिरिक्त बिल दिन" : "+ Extended Billing Days"}</span>
                     <span className="inline-flex items-center gap-1">
                       {formatInr(attr.billingPeriodImpactInr)}{" "}
                       <ExhibitBadge id={attr.exhibitIds.billingPeriodImpact} />
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span>+ Higher Daily Usage</span>
+                    <span>{summaryLang === "hi" ? "+ अधिक दैनिक खपत" : "+ Higher Daily Usage"}</span>
                     <span className="inline-flex items-center gap-1">
                       {formatInr(attr.usageIncreaseImpactInr)}{" "}
                       <ExhibitBadge id={attr.exhibitIds.usageIncreaseImpact} />
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span>+ Tariff Variance</span>
+                    <span>{summaryLang === "hi" ? "+ दर अंतर" : "+ Tariff Variance"}</span>
                     <span>{formatInr(attr.tariffVarianceImpactInr)}</span>
                   </div>
                 </div>
@@ -654,15 +680,17 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
 
               <div className="border-2 border-[#0A0A0A] bg-white p-4 space-y-2">
                 <h3 className="font-display text-sm font-bold uppercase tracking-wider">
-                  4. Identified Anomalies
+                  {summaryLang === "hi" ? "4. पहचानी गई गड़बड़ियाँ" : "4. Identified Anomalies"}
                 </h3>
                 <ul className="space-y-1.5 text-xs">
                   {activeAnoms.map((a) => (
                     <li key={a.id} className="leading-snug">
-                      <span className="font-bold">{a.title}</span>
+                      <span className="font-bold">
+                        {translateAnomalyTitle(a.type, a.title, summaryLang)}
+                      </span>
                       {a.isSubFinding && (
                         <span className="ml-1 border border-[#0A0A0A] bg-[#F4F1EA] px-1 font-mono text-[9px] uppercase">
-                          Sub-finding
+                          {summaryLang === "hi" ? "उप-निष्कर्ष" : "Sub-finding"}
                         </span>
                       )}{" "}
                       {a.evidenceIds[0] && <ExhibitBadge id={a.evidenceIds[0]} />}
@@ -677,13 +705,16 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
           {/* Sections 6 & 7: AI Council & Verdict */}
           <section className="space-y-2">
             <h3 className="font-display text-sm font-bold uppercase tracking-wider border-b-2 border-[#0A0A0A] pb-1">
-              6–7. Four-Member AI Council & Verdict
+              {summaryLang === "hi"
+                ? "6–7. चार-सदस्यीय AI परिषद और निष्कर्ष"
+                : "6–7. Four-Member AI Council & Verdict"}
             </h3>
             {investigationResult ? (
               <div className="space-y-3">
                 <p className="font-mono text-[11px] text-[#404040]">
-                  Mode: <strong>{investigationResult.providerLabel}</strong> · Stripped
-                  hallucinated IDs: <strong>{investigationResult.strippedCitationCount}</strong>
+                  {summaryLang === "hi" ? "मोड:" : "Mode:"} <strong>{investigationResult.providerLabel}</strong> ·{" "}
+                  {summaryLang === "hi" ? "हटाई गई अमान्य ID:" : "Stripped hallucinated IDs:"}{" "}
+                  <strong>{investigationResult.strippedCitationCount}</strong>
                 </p>
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                   {Object.values(investigationResult.agents).map((agent) => (
@@ -708,18 +739,20 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
           {sampleAc && acOpts.length > 0 && (
             <section className="space-y-2">
               <h3 className="font-display text-sm font-bold uppercase tracking-wider border-b-2 border-[#0A0A0A] pb-1">
-                10. Appliance Comparison Snapshot (AC · Synthetic Specs, 8 hrs/day)
+                {summaryLang === "hi"
+                  ? "10. उपकरण तुलना झलक (AC · सिंथेटिक विवरण, 8 घंटे/दिन)"
+                  : "10. Appliance Comparison Snapshot (AC · Synthetic Specs, 8 hrs/day)"}
               </h3>
               <div className="overflow-x-auto border-2 border-[#0A0A0A]">
                 <table className="w-full text-left font-mono text-xs">
                   <thead className="border-b-2 border-[#0A0A0A] bg-[#F4F1EA] uppercase">
                     <tr>
-                      <th className="px-3 py-1.5">Option</th>
-                      <th className="px-3 py-1.5 text-right">Power</th>
-                      <th className="px-3 py-1.5 text-right">kWh/mo</th>
-                      <th className="px-3 py-1.5 text-right">Est. Savings/mo</th>
-                      <th className="px-3 py-1.5 text-right">Investment</th>
-                      <th className="px-3 py-1.5 text-right">Payback</th>
+                      <th className="px-3 py-1.5">{summaryLang === "hi" ? "विकल्प" : "Option"}</th>
+                      <th className="px-3 py-1.5 text-right">{summaryLang === "hi" ? "पावर" : "Power"}</th>
+                      <th className="px-3 py-1.5 text-right">{summaryLang === "hi" ? "kWh/माह" : "kWh/mo"}</th>
+                      <th className="px-3 py-1.5 text-right">{summaryLang === "hi" ? "अनुमानित बचत/माह" : "Est. Savings/mo"}</th>
+                      <th className="px-3 py-1.5 text-right">{summaryLang === "hi" ? "निवेश" : "Investment"}</th>
+                      <th className="px-3 py-1.5 text-right">{summaryLang === "hi" ? "वसूली" : "Payback"}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#0A0A0A]/20">
@@ -745,7 +778,9 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
                             {formatInr(opt.estimatedInvestmentInr)}
                           </td>
                           <td className="px-3 py-1.5 text-right">
-                            {cmp.paybackMonths !== null ? `${cmp.paybackMonths} mo` : "—"}
+                            {cmp.paybackMonths !== null
+                              ? `${cmp.paybackMonths} ${summaryLang === "hi" ? "माह" : "mo"}`
+                              : "—"}
                           </td>
                         </tr>
                       );
@@ -761,7 +796,9 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
             <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className={`border-2 border-[#0A0A0A] bg-white p-4 space-y-2 ${!simResult && appliedActs.length === 0 ? "md:col-span-2" : ""}`}>
                 <h3 className="font-display text-sm font-bold uppercase tracking-wider">
-                  8–9 & 12. Draft Savings Plan & Recovery Summary
+                  {summaryLang === "hi"
+                    ? "8–9 और 12. बचत योजना और वसूली सारांश"
+                    : "8–9 & 12. Draft Savings Plan & Recovery Summary"}
                 </h3>
                 {availableActions.length > 0 ? (
                   <ul className="space-y-1.5 text-xs">
@@ -775,9 +812,17 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
                             }`}
                           />
                           <span>
-                            <strong>{act.title}</strong> — Est.{" "}
-                            {formatInr(act.projectedMonthlySavingsInr)}/mo (
-                            {applied ? "IN PLAN" : "available"})
+                            <strong>{translateActionCopy(act, summaryLang).title}</strong> —{" "}
+                            {summaryLang === "hi" ? "अनुमानित" : "Est."}{" "}
+                            {formatInr(act.projectedMonthlySavingsInr)}{summaryLang === "hi" ? "/माह" : "/mo"} (
+                            {applied
+                              ? summaryLang === "hi"
+                                ? "योजना में शामिल"
+                                : "IN PLAN"
+                              : summaryLang === "hi"
+                                ? "उपलब्ध"
+                                : "available"}
+                            )
                           </span>
                         </li>
                       );
@@ -789,49 +834,59 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
                   </p>
                 )}
                 <div className="border-t border-[#0A0A0A]/30 pt-2 font-mono text-xs">
-                  Applied Investment: <strong>{formatInr(totalInv)}</strong> · Est. Monthly:{" "}
-                  <strong>{formatInr(totalMonthlySav)}/mo</strong> · Payback:{" "}
-                  <strong>{paybackLabel}</strong>
+                  {summaryLang === "hi" ? "लागू निवेश:" : "Applied Investment:"}{" "}
+                  <strong>{formatInr(totalInv)}</strong> ·{" "}
+                  {summaryLang === "hi" ? "अनुमानित मासिक:" : "Est. Monthly:"}{" "}
+                  <strong>{formatInr(totalMonthlySav)}{summaryLang === "hi" ? "/माह" : "/mo"}</strong> ·{" "}
+                  {summaryLang === "hi" ? "वसूली:" : "Payback:"} <strong>{paybackLabel}</strong>
                 </div>
               </div>
 
               {(simResult || appliedActs.length > 0) && (
                 <div className="border-2 border-[#0A0A0A] bg-[#22C55E]/15 p-4 space-y-2">
                   <h3 className="font-display text-sm font-bold uppercase tracking-wider">
-                    11. Live Projected Savings ({billingCycleDays}d Cycle)
+                    {summaryLang === "hi"
+                      ? `11. लाइव अनुमानित बचत (${billingCycleDays} दिन चक्र)`
+                      : `11. Live Projected Savings (${billingCycleDays}d Cycle)`}
                   </h3>
                   <div className="space-y-1 font-mono text-xs">
                     {simResult ? (
                       <>
                         <div className="flex justify-between">
-                          <span>Original Consumption</span>
+                          <span>{summaryLang === "hi" ? "मूल खपत" : "Original Consumption"}</span>
                           <span>
                             {simResult.baselineMonthlyKwh} kWh ({formatInr(simResult.baselineMonthlyCostInr)})
                           </span>
                         </div>
                         <div className="flex justify-between">
-                          <span>Simulated Consumption</span>
+                          <span>{summaryLang === "hi" ? "सिम्युलेटेड खपत" : "Simulated Consumption"}</span>
                           <span className="font-bold text-[#3B82F6]">
                             {simResult.simulatedMonthlyKwh} kWh ({formatInr(simResult.simulatedMonthlyCostInr)})
                           </span>
                         </div>
                         <div className="border-t border-[#0A0A0A]/30 pt-1 flex justify-between text-sm font-bold">
-                          <span>Est. Monthly Savings (Sim)</span>
-                          <span>{formatInr(simResult.projectedMonthlySavingsInr)}/mo</span>
+                          <span>{summaryLang === "hi" ? "अनुमानित मासिक बचत (सिम)" : "Est. Monthly Savings (Sim)"}</span>
+                          <span>{formatInr(simResult.projectedMonthlySavingsInr)}{summaryLang === "hi" ? "/माह" : "/mo"}</span>
                         </div>
                         <div className="flex justify-between font-bold">
-                          <span>Est. Annual Savings (Sim)</span>
-                          <span>{formatInr(simResult.projectedMonthlySavingsInr * 12)}/yr</span>
+                          <span>{summaryLang === "hi" ? "अनुमानित वार्षिक बचत (सिम)" : "Est. Annual Savings (Sim)"}</span>
+                          <span>{formatInr(simResult.projectedMonthlySavingsInr * 12)}{summaryLang === "hi" ? "/वर्ष" : "/yr"}</span>
                         </div>
                         {appliedActs.length > 0 &&
                           Math.abs(totalMonthlySav - simResult.projectedMonthlySavingsInr) >= 1 && (
                             <div className="mt-2 border-t border-dashed border-[#0A0A0A]/40 pt-1.5 text-[11px] text-[#0A0A0A]">
                               <div className="flex justify-between font-bold">
-                                <span>Selected Plan ({appliedActs.length} actions)</span>
-                                <span>{formatInr(totalMonthlySav)}/mo</span>
+                                <span>
+                                  {summaryLang === "hi"
+                                    ? `चयनित योजना (${appliedActs.length} उपाय)`
+                                    : `Selected Plan (${appliedActs.length} actions)`}
+                                </span>
+                                <span>{formatInr(totalMonthlySav)}{summaryLang === "hi" ? "/माह" : "/mo"}</span>
                               </div>
                               <p className="text-[10px] text-[#404040]">
-                                Action checklist sums individual estimates; may differ from room-level simulator controls.
+                                {summaryLang === "hi"
+                                  ? "योजना चेकलिस्ट अलग-अलग अनुमानों को जोड़ती है; यह कमरा-स्तर सिम्युलेटर से अलग हो सकती है।"
+                                  : "Action checklist sums individual estimates; may differ from room-level simulator controls."}
                               </p>
                             </div>
                           )}
@@ -871,14 +926,18 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
                 rel="noopener noreferrer"
                 className="font-bold underline hover:text-[#3B82F6]"
               >
-                BEE Energy Efficiency in Buildings
+                {summaryLang === "hi"
+                  ? "BEE भवन ऊर्जा दक्षता"
+                  : "BEE Energy Efficiency in Buildings"}
               </a>{" "}
-              · Setpoint savings (~{beeSetpointPctPerDegree}%/°C), CEA v22.0 ({emissionFactor}{" "}
-              kg CO₂/kWh), and ₹{ratePerKwh}/kWh tariff are editable assumptions.
+              {summaryLang === "hi"
+                ? `· सेटपॉइंट बचत (~${beeSetpointPctPerDegree}%/°C), CEA v22.0 (${emissionFactor} kg CO₂/kWh) और ₹${ratePerKwh}/kWh दर संपादन योग्य अनुमान हैं।`
+                : `· Setpoint savings (~${beeSetpointPctPerDegree}%/°C), CEA v22.0 (${emissionFactor} kg CO₂/kWh), and ₹${ratePerKwh}/kWh tariff are editable assumptions.`}
             </p>
             <p>
-              Monthly bills cannot independently establish equipment defects; physical inspection by
-              a qualified professional is recommended.
+              {summaryLang === "hi"
+                ? "केवल मासिक बिल से किसी उपकरण की खराबी पक्की नहीं की जा सकती; योग्य इलेक्ट्रीशियन से मौके पर जांच कराने की सलाह दी जाती है।"
+                : "Monthly bills cannot independently establish equipment defects; physical inspection by a qualified professional is recommended."}
             </p>
           </footer>
         </article>

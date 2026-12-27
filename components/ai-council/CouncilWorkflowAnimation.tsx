@@ -484,7 +484,15 @@ export function CouncilWorkflowAnimation({
             className="inline-flex items-center gap-1 rounded-full border-2 border-[#111111] bg-[#F4F1E8] px-3 py-0.5 font-mono text-[10px] font-black uppercase text-[#111111]"
           >
             {isPlaying ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
-            <span>{isPlaying ? "Pause Animation" : "Resume Animation"}</span>
+            <span>
+              {lang === "hi"
+                ? isPlaying
+                  ? "एनीमेशन रोकें"
+                  : "एनीमेशन चलाएं"
+                : isPlaying
+                  ? "Pause Animation"
+                  : "Resume Animation"}
+            </span>
           </button>
 
           <button
@@ -494,7 +502,7 @@ export function CouncilWorkflowAnimation({
             className="inline-flex items-center gap-1 rounded-full border-2 border-[#111111] bg-white px-3 py-0.5 font-mono text-[10px] font-black uppercase text-[#111111]"
           >
             <RotateCcw className="h-3 w-3" />
-            <span>Replay Investigation</span>
+            <span>{lang === "hi" ? "दोबारा चलाएं" : "Replay Investigation"}</span>
           </button>
 
           <span

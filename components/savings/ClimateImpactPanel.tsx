@@ -173,10 +173,12 @@ export function ClimateImpactPanel({
                   </p>
                   <p className="mt-1 tabular-nums-mono text-3xl font-bold text-[#0A0A0A]">
                     {annualCarbon.tonnesCo2}{" "}
-                    <span className="text-lg font-bold">tonnes CO₂</span>
+                    <span className="text-lg font-bold">
+                      {language === "hi" ? "टन CO₂" : "tonnes CO₂"}
+                    </span>
                   </p>
                   <div className="mt-2 space-y-1.5 font-mono text-[11px] text-[#262626]">
-                    <p>{annualCarbon.kgCo2.toLocaleString("en-IN")} kg CO₂/yr</p>
+                    <p>{annualCarbon.kgCo2.toLocaleString("en-IN")} {language === "hi" ? "kg CO₂/वर्ष" : "kg CO₂/yr"}</p>
                     <div className="flex flex-wrap items-center gap-1.5 font-bold text-[#14532D]">
                       <span className="inline-flex items-center gap-0.5">
                         {Array.from({ length: Math.min(6, Math.max(1, annualTrees)) }).map((_, i) => (
@@ -199,7 +201,7 @@ export function ClimateImpactPanel({
                       <Trees key={i} className="h-4 w-4 text-[#15803D]" />
                     ))}
                     <span className="ml-1 font-mono text-[11px] font-bold text-[#14532D]">
-                      ≈ {exampleTrees} trees/yr
+                      ≈ {exampleTrees} {language === "hi" ? "पेड़/वर्ष" : "trees/yr"}
                     </span>
                   </div>
                 </div>

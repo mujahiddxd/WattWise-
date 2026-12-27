@@ -245,7 +245,7 @@ export function DashboardCharts({
                 <XAxis dataKey="label" tick={{ fill: "#0A0A0A", fontSize: 11, fontFamily: "monospace" }} stroke="#0A0A0A" strokeWidth={2} />
                 <YAxis tick={{ fill: "#0A0A0A", fontSize: 11, fontFamily: "monospace" }} stroke="#0A0A0A" strokeWidth={2} tickFormatter={(v) => `₹${(v / 1000).toFixed(0)}k`} />
                 <Tooltip content={<BrutalTooltip formatter={(val) => formatInr(val)} />} />
-                <Bar dataKey="bill" name="Bill" stroke="#0A0A0A" strokeWidth={2}>
+                <Bar dataKey="bill" name={hi ? "बिल" : "Bill"} stroke="#0A0A0A" strokeWidth={2}>
                   {monthlyData.map((entry, i) => (
                     <Cell key={i} fill={entry.isCurrent ? "#FF4D4D" : "#FACC15"} />
                   ))}
@@ -281,7 +281,7 @@ export function DashboardCharts({
                   domain={[0, (dataMax: number) => Math.ceil((dataMax + 20) / 20) * 20]}
                   tickFormatter={(v) => String(Math.round(Number(v)))}
                 />
-                <Tooltip content={<BrutalTooltip formatter={(val) => `${val} kWh/day`} />} />
+                <Tooltip content={<BrutalTooltip formatter={(val) => `${val} ${hi ? "kWh/दिन" : "kWh/day"}`} />} />
                 {attribution && (
                   <ReferenceLine
                     y={attribution.previousDailyKwh}
@@ -290,7 +290,7 @@ export function DashboardCharts({
                     strokeWidth={2}
                   />
                 )}
-                <Bar dataKey="dailyKwh" name="Daily Usage" stroke="#0A0A0A" strokeWidth={2}>
+                <Bar dataKey="dailyKwh" name={hi ? "दैनिक खपत" : "Daily Usage"} stroke="#0A0A0A" strokeWidth={2}>
                   {monthlyData.map((entry, i) => (
                     <Cell key={i} fill={entry.isCurrent ? "#FF4D4D" : "#22C55E"} />
                   ))}
@@ -347,7 +347,7 @@ export function DashboardCharts({
                     legendType="none"
                     tooltipType="none"
                   />
-                  <Bar dataKey="amount" name="Impact" stackId="wf" stroke="#0A0A0A" strokeWidth={2}>
+                  <Bar dataKey="amount" name={hi ? "प्रभाव" : "Impact"} stackId="wf" stroke="#0A0A0A" strokeWidth={2}>
                     {waterfallData.map((entry, idx) => (
                       <Cell key={idx} fill={entry.barColor} />
                     ))}
@@ -357,7 +357,7 @@ export function DashboardCharts({
             </div>
           ) : (
             <div className="flex h-64 items-center justify-center border-2 border-dashed border-[#0A0A0A] font-mono text-xs text-[#404040]">
-              Requires at least 2 billing periods.
+              {hi ? "कम से कम 2 बिल अवधि आवश्यक हैं।" : "Requires at least 2 billing periods."}
             </div>
           )}
         </div>
@@ -386,15 +386,17 @@ export function DashboardCharts({
                   <CartesianGrid stroke="#0A0A0A" strokeOpacity={0.15} strokeDasharray="3 3" vertical={false} />
                   <XAxis dataKey="name" tick={{ fill: "#0A0A0A", fontSize: 11, fontFamily: "monospace" }} stroke="#0A0A0A" strokeWidth={2} />
                   <YAxis tick={{ fill: "#0A0A0A", fontSize: 11, fontFamily: "monospace" }} stroke="#0A0A0A" strokeWidth={2} />
-                  <Tooltip content={<BrutalTooltip formatter={(val) => `${val} kWh/day`} />} />
-                  <Bar dataKey="prev" name="Previous" fill="#22C55E" stroke="#0A0A0A" strokeWidth={2} />
-                  <Bar dataKey="curr" name="Current" fill="#FF4D4D" stroke="#0A0A0A" strokeWidth={2} />
+                  <Tooltip content={<BrutalTooltip formatter={(val) => `${val} ${hi ? "kWh/दिन" : "kWh/day"}`} />} />
+                  <Bar dataKey="prev" name={hi ? "पिछला" : "Previous"} fill="#22C55E" stroke="#0A0A0A" strokeWidth={2} />
+                  <Bar dataKey="curr" name={hi ? "मौजूदा" : "Current"} fill="#FF4D4D" stroke="#0A0A0A" strokeWidth={2} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           ) : (
             <div className="flex h-64 items-center justify-center border-2 border-dashed border-[#0A0A0A] p-4 text-center font-mono text-xs text-[#404040]">
-              Whole-building bill CSV cannot determine appliance-level consumption.
+              {hi
+                ? "केवल पूरे भवन के बिल CSV से अलग-अलग उपकरणों की खपत नहीं बताई जा सकती।"
+                : "Whole-building bill CSV cannot determine appliance-level consumption."}
             </div>
           )}
         </div>
@@ -460,8 +462,10 @@ export function DashboardCharts({
             </div>
           </div>
         ) : (
-          <div className="flex h-36 items-center justify-center border-2 border-dashed border-[#0A0A0A] font-mono text-xs text-[#404040]">
-            Hourly heatmap requires interval meter data (included in Hotel Demo).
+          <div className="flex h-36 items-center justify-center border-2 border-dashed border-[#0A0A0A] px-4 text-center font-mono text-xs text-[#404040]">
+            {hi
+              ? "घंटेवार हीटमैप के लिए इंटरवल मीटर डेटा आवश्यक है (होटल डेमो में शामिल)।"
+              : "Hourly heatmap requires interval meter data (included in Hotel Demo)."}
           </div>
         )}
       </div>

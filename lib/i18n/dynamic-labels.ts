@@ -86,7 +86,82 @@ export function translateActionCopy(
           "₹350/टाइमर अनुमान और ~14% स्टैंडबाय हीट-लॉस बचत। वास्तविक बचत उपयोग पर निर्भर करती है।",
       };
     default: {
-      // Handle generic title replacements for other building-level plans cleanly
+      // Handle user-entered questionnaire & building-level actions cleanly in Hindi
+      if (action.id.startsWith("entered-fridge-maint-")) {
+        return {
+          title: `फ्रिज/फ़्रीज़र के कॉइल साफ़ करें और दरवाजे की सील जांचें`,
+          explanation:
+            "धूल भरे कॉइल या ढीली सील से कंप्रेसर ज़्यादा चलता है। यूनिट बंद न करें, हवा के लिए 5–6 सेमी जगह रखें।",
+          assumptionNote: "अनुमानित ~6% कंप्रेसर राहत; वास्तविक बचत उपयोग पर निर्भर करती है।",
+        };
+      }
+      if (action.id.startsWith("entered-geyser-timer-")) {
+        return {
+          title: "गीज़र बैच-हीटिंग में चलाएं और थर्मोस्टेट 50–55°C रखें",
+          explanation:
+            "दिनभर स्टैंडबाय से बचें और उपयोग से 20–30 मिनट पहले चालू करें।",
+          assumptionNote: "अनुमानित ~14% स्टैंडबाय हीट-लॉस बचत।",
+        };
+      }
+      if (action.id.startsWith("entered-bldc-fans-")) {
+        return {
+          title: "पुराने पंखे बदलकर 28W BLDC पंखे लगाएं",
+          explanation: "अधिक चलने वाले पंखों को 28W BLDC मॉडल से बदलने से स्थायी बचत होती है।",
+          assumptionNote: "₹3,200/पंखा और वर्तमान बिजली दर पर आधारित अनुमान।",
+        };
+      }
+      if (action.id.startsWith("entered-peak-shift-")) {
+        return {
+          title: "भारी मोटर/पंप शाम 18:00–22:00 पीक समय के बाहर चलाएं",
+          explanation: "पीक AC लोड के साथ भारी उपकरण चलाने से बचें और पूरे बैच में चलाएं।",
+          assumptionNote: "अनुमानित ~8% अनावश्यक रनिंग बचत।",
+        };
+      }
+      if (action.id.startsWith("entered-lighting-schedule-")) {
+        return {
+          title: "गैर-कार्य घंटों के लिए लाइटिंग टाइमर लगाएं",
+          explanation: "सुरक्षा लाइट चालू रखें और दिन में सजावटी/साइनेज लाइट बंद करें।",
+          assumptionNote: "अनुमानित ~15% लाइटिंग समय बचत।",
+        };
+      }
+      if (action.id === "entered-investigate-unexplained-watts") {
+        return {
+          title: "अनजानी निरंतर बिजली खपत की जांच करें",
+          explanation:
+            "दर्ज उपकरणों के बाद भी कुछ खपत बची है — पानी की मोटर, गीज़र थर्मोस्टेट या कॉमन लाइट जांचें।",
+          assumptionNote: "अस्पष्ट लोड का ~40% बंद घंटों में बच सकने का अनुमान।",
+        };
+      }
+      if (action.id.startsWith("entered-trim-") && /24°C/i.test(action.title)) {
+        return {
+          title: "AC का तापमान 24°C रखें और पंखा साथ चलाएं",
+          explanation: "AC ~2°C ऊपर चलाने से कंप्रेसर का लोड कम होता है और आराम भी बना रहता है।",
+          assumptionNote: "संपादन योग्य ~12% कूलिंग बचत अनुमान (~6% प्रति +1°C)।",
+        };
+      }
+      if (action.id.startsWith("entered-trim-")) {
+        return {
+          title: "अतिरिक्त/खाली समय में चलने वाला लोड (~12%) घटाएं",
+          explanation: "उपयोग न होने पर भारी उपकरणों में स्लीप/स्टैंडबाय टाइमर या बंद करने की आदत अपनाएं।",
+          assumptionNote: "अनुमानित ~12% आइडल-रनटाइम बचत।",
+        };
+      }
+      if (/Off-Hours Shutoff Checklist|Enforce Closing/i.test(action.title)) {
+        return {
+          title: "बंद करते समय / गैर-कार्य घंटों की बंद चेकलिस्ट लागू करें (5% बेस-लोड कटौती)",
+          explanation:
+            "दिन के अंत में लाइट, AC, पंखे, साइनेज और गैर-ज़रूरी उपकरण बंद करने की रोज़ाना चेकलिस्ट से बिना खर्च के बिजली बचाएं।",
+          assumptionNote: "कुल बिल का रूढ़िवादी ~5% बेस-लोड बचत अनुमान। वास्तविक बचत उपयोग पर निर्भर करती है।",
+        };
+      }
+      if (/1-Week Circuit Check/i.test(action.title)) {
+        return {
+          title: "दैनिक बिजली उछाल की 1-सप्ताह सर्किट जांच करें",
+          explanation:
+            "सुबह और शाम मीटर रीडिंग नोट करें और अलग-अलग सर्किट की जांच करें ताकि असली कारण पहचाना जा सके।",
+          assumptionNote: "जांच का कदम — केवल बिल से किसी उपकरण की खराबी पक्की नहीं मानी जाती।",
+        };
+      }
       if (/Raise AC Thermostat/i.test(action.title)) {
         return {
           title: "AC का तापमान 24°C पर सेट करें",

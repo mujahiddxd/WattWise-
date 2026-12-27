@@ -70,6 +70,7 @@ const COMPLETED_STATUSES: Record<AgentId, AgentExecutionStatus> = {
 export function InvestigationClient({ initialData }: InvestigationClientProps) {
   const router = useRouter();
   const lang = useLanguageStore((s) => s.lang);
+  const hi = lang === "hi";
   const ti = APP_STRINGS[lang].investigation;
   const pi = PAGE_STRINGS[lang].investigation;
   const {
@@ -291,7 +292,9 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
         {isTranslating && (
           <div className="card-brutal flex items-center gap-2.5 bg-[#FFF3C4] px-4 py-3 font-mono text-xs font-bold">
             <span className="h-2.5 w-2.5 rounded-full bg-[#0A0A0A] animate-ping" />
-            Updating answer in selected language...
+            {hi
+              ? "चयनित भाषा में उत्तर अपडेट हो रहा है..."
+              : "Updating answer in selected language..."}
           </div>
         )}
 
@@ -312,11 +315,13 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
                 {questionnaireAnswers && !questionnaireAnswers.skipped && (
                   <div className="rounded-xl border border-[#0A0A0A]/20 bg-[#F4F1EA] p-3 text-xs text-[#404040]">
                     <span className="font-mono font-bold uppercase text-[#0A0A0A]">
-                      Your Context Included:{" "}
+                      {hi ? "आपकी दी गई जानकारी: " : "Your Context Included: "}
                     </span>
                     {questionnaireAnswers.situationDescription?.trim()
                       ? `"${questionnaireAnswers.situationDescription.trim()}"`
-                      : "Selected building tags"}
+                      : hi
+                        ? "चुने गए भवन विवरण"
+                        : "Selected building tags"}
                     {questionnaireAnswers.equipmentItems &&
                       questionnaireAnswers.equipmentItems.length > 0 && (
                         <span>
@@ -359,14 +364,15 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
                         <strong>
                           {businessLoadCheck.perUnitActualWattsAvg.toLocaleString("en-IN")} W
                         </strong>{" "}
-                        ({businessLoadCheck.perUnitActualDailyKwh} kWh/d)
+                        ({businessLoadCheck.perUnitActualDailyKwh} {hi ? "kWh/दिन" : "kWh/d"})
                       </span>
                       {businessLoadCheck.items.slice(0, 3).map((item) => (
                         <span
                           key={item.id}
                           className="border border-[#0A0A0A] bg-white px-2 py-1 text-[10px]"
                         >
-                          {item.quantity}× {item.name}: <strong>{item.dailyKwh} kWh/d</strong>
+                          {item.quantity}× {item.name}:{" "}
+                          <strong>{item.dailyKwh} {hi ? "kWh/दिन" : "kWh/d"}</strong>
                         </span>
                       ))}
                     </div>
@@ -404,7 +410,7 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
                                 {translateActionCopy(act, lang).title}
                               </p>
                               <p className="font-mono text-[11px] font-bold text-[#22C55E]">
-                                {pi.estPrefix} +{formatInr(act.projectedMonthlySavingsInr)}/mo
+                                {pi.estPrefix} +{formatInr(act.projectedMonthlySavingsInr)}{hi ? "/माह" : "/mo"}
                               </p>
                             </div>
                             <button
@@ -465,20 +471,21 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
                       <div className="flex flex-wrap items-center gap-2.5">
                         <FileText className="h-4 w-4 text-[#0A0A0A]" />
                         <span className="font-display text-sm font-bold uppercase tracking-wider text-[#0A0A0A]">
-                          Electricity Bill · {latestBill ? latestBill.billLabel : "Current Period"}
+                          {hi ? "बिजली बिल · " : "Electricity Bill · "}
+                          {latestBill ? latestBill.billLabel : hi ? "वर्तमान अवधि" : "Current Period"}
                         </span>
                         {latestBill?.consumerNumber && (
                           <span className="border border-[#0A0A0A] bg-white px-2 py-0.5 font-mono text-[10px] font-bold text-[#0A0A0A]">
-                            Consumer #{latestBill.consumerNumber}
+                            {hi ? "उपभोक्ता #" : "Consumer #"}{latestBill.consumerNumber}
                           </span>
                         )}
                         <span className="border border-[#0A0A0A] bg-white px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#0A0A0A]">
-                          {latestBill?.tariffCategory || "Commercial LT"}
+                          {latestBill?.tariffCategory || (hi ? "कमर्शियल LT" : "Commercial LT")}
                         </span>
                       </div>
                       <div className="flex items-baseline gap-2">
                         <span className="font-mono text-[10px] font-bold uppercase text-[#262626]">
-                          Total Payable:
+                          {hi ? "कुल देय राशि:" : "Total Payable:"}
                         </span>
                         <span className="font-display text-lg font-bold text-[#0A0A0A]">
                           {latestBill ? formatInr(latestBill.totalBillInr) : "—"}
@@ -486,7 +493,8 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
                         {prevBill && latestBill && (
                           <span className="font-mono text-xs font-bold text-[#991B1B]">
                             ({latestBill.totalBillInr >= prevBill.totalBillInr ? "+" : ""}
-                            {formatInr(latestBill.totalBillInr - prevBill.totalBillInr)} vs {prevBill.billLabel})
+                            {formatInr(latestBill.totalBillInr - prevBill.totalBillInr)}{" "}
+                            {hi ? "बनाम" : "vs"} {prevBill.billLabel})
                           </span>
                         )}
                       </div>
@@ -505,35 +513,35 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
                         <div className="space-y-1.5">
                           <div className="flex items-center justify-between gap-2">
                             <span className="text-[10px] font-bold uppercase tracking-wider text-[#1D4ED8]">
-                              A · Billing &amp; Meter
+                              {hi ? "A · बिल और मीटर" : "A · Billing & Meter"}
                             </span>
                             <span className="h-2.5 w-2.5 rounded-full border border-[#0A0A0A] bg-[#3B82F6]" />
                           </div>
                           <div className="flex justify-between gap-2">
-                            <span className="text-[#404040]">Period:</span>
+                            <span className="text-[#404040]">{hi ? "अवधि:" : "Period:"}</span>
                             <span className="font-bold text-[#0A0A0A]">
                               {latestBill ? `${latestBill.startDate} → ${latestBill.endDate}` : "—"}
                             </span>
                           </div>
                           <div className="flex justify-between gap-2">
-                            <span className="text-[#404040]">Days:</span>
+                            <span className="text-[#404040]">{hi ? "दिन:" : "Days:"}</span>
                             <span className="font-bold text-[#0A0A0A]">
                               {latestBill
-                                ? `${latestBill.billingDays}d${
+                                ? `${latestBill.billingDays}${hi ? " दिन" : "d"}${
                                     prevBill
                                       ? ` (${latestBill.billingDays - prevBill.billingDays >= 0 ? "+" : ""}${
                                           latestBill.billingDays - prevBill.billingDays
-                                        }d vs ${prevBill.billLabel})`
+                                        }${hi ? " दिन बनाम " : "d vs "}${prevBill.billLabel})`
                                       : ""
                                   }`
                                 : "—"}
                             </span>
                           </div>
                           <div className="flex justify-between gap-2">
-                            <span className="text-[#404040]">Units:</span>
+                            <span className="text-[#404040]">{hi ? "यूनिट:" : "Units:"}</span>
                             <span className="font-bold text-[#0A0A0A]">
                               {latestBill
-                                ? `${latestBill.totalKwh.toLocaleString("en-IN")} kWh (${latestBill.dailyKwh} kWh/d)`
+                                ? `${latestBill.totalKwh.toLocaleString("en-IN")} kWh (${latestBill.dailyKwh} ${hi ? "kWh/दिन" : "kWh/d"})`
                                 : "—"}
                             </span>
                           </div>
@@ -552,7 +560,7 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
                           <div className="flex items-center justify-between gap-2">
                             <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#C2410C]">
                               <Plug className="h-3 w-3" />
-                              B · Your Reported Load
+                              {hi ? "B · आपका बताया लोड" : "B · Your Reported Load"}
                             </span>
                             <span className="h-2.5 w-2.5 rounded-full border border-[#0A0A0A] bg-[#FB923C]" />
                           </div>
@@ -560,15 +568,19 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
                             {enteredItemsSummary}
                           </p>
                           <div className="flex justify-between gap-2">
-                            <span className="text-[#404040]">Est. Share:</span>
+                            <span className="text-[#404040]">{hi ? "अनुमानित हिस्सा:" : "Est. Share:"}</span>
                             <span className="font-bold text-[#0A0A0A]">
                               {businessLoadCheck.items.length > 0
-                                ? `~${businessLoadCheck.explainedPct}% (${businessLoadCheck.modeledDailyKwh} kWh/d)`
-                                : "Context only"}
+                                ? `~${businessLoadCheck.explainedPct}% (${businessLoadCheck.modeledDailyKwh} ${hi ? "kWh/दिन" : "kWh/d"})`
+                                : hi
+                                  ? "केवल संदर्भ"
+                                  : "Context only"}
                             </span>
                           </div>
                           <p className="text-[10px] font-medium text-[#404040]">
-                            Self-reported input (not direct sub-meter)
+                            {hi
+                              ? "स्वयं दर्ज जानकारी (प्रत्यक्ष सब-मीटर नहीं)"
+                              : "Self-reported input (not direct sub-meter)"}
                           </p>
                         </div>
                       </div>
@@ -584,12 +596,12 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
                         <div className="space-y-1.5">
                           <div className="flex items-center justify-between gap-2">
                             <span className="text-[10px] font-bold uppercase tracking-wider text-[#15803D]">
-                              C · Charges &amp; Drivers
+                              {hi ? "C · शुल्क और कारण" : "C · Charges & Drivers"}
                             </span>
                             <span className="h-2.5 w-2.5 rounded-full border border-[#0A0A0A] bg-[#22C55E]" />
                           </div>
                           <div className="flex justify-between gap-2">
-                            <span className="text-[#404040]">Eff. Rate:</span>
+                            <span className="text-[#404040]">{hi ? "प्रभावी दर:" : "Eff. Rate:"}</span>
                             <span className="font-bold text-[#0A0A0A]">
                               {latestBill ? `${formatInr(latestBill.effectiveRatePerKwh)}/kWh` : "—"}
                             </span>
@@ -597,13 +609,13 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
                           {activeAttr ? (
                             <>
                               <div className="flex justify-between gap-2">
-                                <span className="text-[#404040]">Extra Days:</span>
+                                <span className="text-[#404040]">{hi ? "अतिरिक्त दिन:" : "Extra Days:"}</span>
                                 <span className="font-bold text-[#0A0A0A]">
                                   {formatInr(activeAttr.billingPeriodImpactInr)}
                                 </span>
                               </div>
                               <div className="flex justify-between gap-2">
-                                <span className="text-[#404040]">Daily Usage:</span>
+                                <span className="text-[#404040]">{hi ? "दैनिक खपत:" : "Daily Usage:"}</span>
                                 <span className="font-bold text-[#0A0A0A]">
                                   {formatInr(activeAttr.usageIncreaseImpactInr)}
                                 </span>
@@ -611,7 +623,9 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
                             </>
                           ) : (
                             <p className="text-[11px] font-medium text-[#404040]">
-                              Prioritized actions from meter &amp; tariff data
+                              {hi
+                                ? "मीटर और टैरिफ़ डेटा से प्राथमिक उपाय"
+                                : "Prioritized actions from meter & tariff data"}
                             </p>
                           )}
                         </div>
@@ -777,8 +791,8 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
                                 <span>
                                   <strong>{translateActionCopy(act, lang).title}</strong>{" "}
                                   <span className="font-mono text-xs font-bold text-[#15803D]">
-                                    (est. +{formatInr(act.projectedMonthlySavingsInr)}/mo
-                                    {act.investmentInr === 0 ? ", ₹0 cost" : ""})
+                                    ({hi ? "अनुमानित" : "est."} +{formatInr(act.projectedMonthlySavingsInr)}{hi ? "/माह" : "/mo"}
+                                    {act.investmentInr === 0 ? (hi ? ", ₹0 खर्च" : ", ₹0 cost") : ""})
                                   </span>
                                 </span>
                               </li>
@@ -812,7 +826,7 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
                         className="inline-flex items-center gap-1 font-mono text-[11px] font-bold uppercase underline hover:text-[#22C55E]"
                       >
                         <Lightbulb className="h-3 w-3" />
-                        Savings →
+                        {hi ? "बचत योजना →" : "Savings →"}
                       </Link>
                     </div>
                   </div>

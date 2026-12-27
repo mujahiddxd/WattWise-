@@ -241,10 +241,10 @@ export function DraftSavingsPlan({
                 {pl.estSavings}
               </p>
               <p className="mt-1 tabular-nums-mono text-xl font-bold text-[#22C55E]">
-                {formatInr(summary.projectedMonthlySavingsInr)}/mo
+                {formatInr(summary.projectedMonthlySavingsInr)}{lang === "hi" ? "/माह" : "/mo"}
               </p>
               <p className="font-mono text-[10px] text-[#404040]">
-                {formatInr(summary.projectedAnnualSavingsInr)}/yr
+                {formatInr(summary.projectedAnnualSavingsInr)}{lang === "hi" ? "/वर्ष" : "/yr"}
               </p>
             </div>
 
@@ -339,7 +339,7 @@ export function DraftSavingsPlan({
                         <div className="flex shrink-0 items-center gap-3 pl-8 sm:pl-0">
                           <div className="text-left sm:text-right font-mono text-xs">
                             <p className="font-bold text-[#22C55E]">
-                              +{formatInr(act.projectedMonthlySavingsInr)}/mo
+                              +{formatInr(act.projectedMonthlySavingsInr)}{lang === "hi" ? "/माह" : "/mo"}
                             </p>
                             {act.estimatedMonthlyKwhReduction > 0 && (
                               <p className="text-[10px] font-bold text-[#166534]">

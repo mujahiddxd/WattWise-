@@ -19,6 +19,7 @@ import { TopNav } from "@/components/ui/TopNav";
 import { EvidenceDrawer } from "@/components/ui/EvidenceDrawer";
 import { useInvestigationStore } from "@/store/investigationStore";
 import { useSimulationStore } from "@/store/simulationStore";
+import { useLanguageStore } from "@/store/languageStore";
 import { computeHotelSimulation, ROOM_STATUS_COLORS } from "@/lib/simulation/hotel-sim";
 import { mergeCustomDevicesIntoModel } from "@/lib/calculations/brand-catalog";
 import { syncCustomBuildingWithBill } from "@/lib/simulation/custom-building";
@@ -70,6 +71,8 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
   const [addDeviceOpen, setAddDeviceOpen] = useState(false);
   const [simCutPct, setSimCutPct] = useState<number>(0);
   const [selectedEquipIdx, setSelectedEquipIdx] = useState<number[]>([]);
+  const lang = useLanguageStore((s) => s.lang);
+  const hi = lang === "hi";
 
   const hydrateFromServer = useInvestigationStore((s) => s.hydrateFromServer);
   const hydrated = useInvestigationStore((s) => s.hydrated);
@@ -232,10 +235,14 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <span className="rounded-full border border-[#0A0A0A] bg-[#FACC15] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase">
-                Path A · What-If 3D Action Simulator (No Room Submeters)
+                {hi
+                  ? "पथ A · 3D बचत सिम्युलेटर (बिना कमरा सब-मीटर)"
+                  : "Path A · What-If 3D Action Simulator (No Room Submeters)"}
               </span>
               <h1 className="mt-1 font-display text-3xl font-bold uppercase tracking-tight">
-                Your {propLabel} — Action Simulator
+                {hi
+                  ? `आपका ${propLabel} — बचत सिम्युलेटर`
+                  : `Your ${propLabel} — Action Simulator`}
               </h1>
             </div>
 
@@ -246,7 +253,7 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
                 className="btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs uppercase"
               >
                 <Upload className="h-3.5 w-3.5" />
-                Upload Smart Room CSV (Path B)
+                {hi ? "स्मार्ट कमरा CSV अपलोड करें (पथ B)" : "Upload Smart Room CSV (Path B)"}
               </button>
               <button
                 type="button"
@@ -254,7 +261,7 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
                 className="btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs uppercase"
               >
                 <Building2 className="h-3.5 w-3.5" />
-                Configure Rooms
+                {hi ? "कमरे सेट करें" : "Configure Rooms"}
               </button>
             </div>
           </div>
@@ -266,15 +273,15 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
               <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-[#0A0A0A] bg-white px-4 py-2.5 font-mono text-xs">
                 <div className="flex items-center gap-3">
                   <span>
-                    Before: <strong>{formatInr(baselineMonthlyInr)}</strong>
+                    {hi ? "पहले:" : "Before:"} <strong>{formatInr(baselineMonthlyInr)}</strong>
                   </span>
                   <span>→</span>
                   <span className="font-bold text-[#22C55E]">
-                    After: {formatInr(afterMonthlyInr)} (-{totalReductionPct}%)
+                    {hi ? "बाद में:" : "After:"} {formatInr(afterMonthlyInr)} (-{totalReductionPct}%)
                   </span>
                 </div>
                 <span className="font-bold text-[#0A0A0A]">
-                  Est. Saved: {formatInr(savingsInr)}/bill
+                  {hi ? "अनुमानित बचत:" : "Est. Saved:"} {formatInr(savingsInr)}{hi ? "/बिल" : "/bill"}
                 </span>
               </div>
             </div>
@@ -284,10 +291,12 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
               <div className="space-y-4">
                 <div>
                   <h2 className="font-display text-base font-bold uppercase tracking-tight">
-                    Simulate Actions
+                    {hi ? "बदलाव सिम्युलेट करें" : "Simulate Actions"}
                   </h2>
                   <p className="mt-0.5 text-xs text-[#404040]">
-                    Toggle cuts below to see the whole-building load shift from Peak (Red) to Saved (Green).
+                    {hi
+                      ? "नीचे के विकल्प चुनें और देखें कि भवन का लोड लाल (उच्च) से हरा (बचत) कैसे बदलता है।"
+                      : "Toggle cuts below to see the whole-building load shift from Peak (Red) to Saved (Green)."}
                   </p>
                   {questionnaireAnswers?.situationDescription && (
                     <p className="mt-2 rounded-lg border border-[#0A0A0A]/25 bg-[#F4F1EA] p-2 font-mono text-[10px] text-[#0A0A0A]">
@@ -330,7 +339,7 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
 
                 <div className="space-y-2">
                   <p className="font-mono text-[10px] font-bold uppercase text-[#404040]">
-                    Whole-Building Daily Reduction
+                    {hi ? "पूरे भवन की दैनिक कटौती" : "Whole-Building Daily Reduction"}
                   </p>
                   <div className="grid grid-cols-3 gap-2">
                     {[0, 10, 20].map((pct) => (
@@ -344,7 +353,7 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
                             : "bg-white hover:bg-[#F4F1EA]"
                         }`}
                       >
-                        {pct === 0 ? "Baseline" : `-${pct}%`}
+                        {pct === 0 ? (hi ? "बेसलाइन" : "Baseline") : `-${pct}%`}
                       </button>
                     ))}
                   </div>
@@ -353,8 +362,12 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
 
               <div className="border-t border-[#0A0A0A]/15 pt-3 font-mono text-[11px] text-[#404040]">
                 {questionnaireAnswers?.acCount === 0
-                  ? "0 ACs reported — AC controls hidden."
-                  : "Whole-building simulation only — no room-level guesses."}
+                  ? hi
+                    ? "0 AC दर्ज — AC नियंत्रण छिपाए गए।"
+                    : "0 ACs reported — AC controls hidden."
+                  : hi
+                    ? "केवल पूरे भवन का सिम्युलेशन — कमरा-स्तर अनुमान नहीं।"
+                    : "Whole-building simulation only — no room-level guesses."}
               </div>
             </aside>
           </div>
@@ -396,19 +409,27 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
                 }`}
               >
                 {customBuilding?.originKind === "uploaded_room_csv"
-                  ? "Uploaded Room Submeter Data"
+                  ? hi
+                    ? "अपलोड किया गया कमरा सब-मीटर डेटा"
+                    : "Uploaded Room Submeter Data"
                   : customBuilding
-                    ? "User-Configured Modelled Estimate"
-                    : "Modelled Room-Level Estimates (Synthetic)"}
+                    ? hi
+                      ? "उपयोगकर्ता द्वारा सेट किया गया मॉडल"
+                      : "User-Configured Modelled Estimate"
+                    : hi
+                      ? "कमरा-स्तर मॉडल अनुमान (सिंथेटिक)"
+                      : "Modelled Room-Level Estimates (Synthetic)"}
               </span>
               {dataSourceMode === "uploaded_csv" && !customBuilding && (
                 <span className="border border-[#0A0A0A] bg-[#FFF3C4] px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase">
-                  Showing Hotel Demo 3D Reference — Build Yours →
+                  {hi
+                    ? "होटल डेमो 3D संदर्भ — अपना बनाएं →"
+                    : "Showing Hotel Demo 3D Reference — Build Yours →"}
                 </span>
               )}
             </div>
             <h1 className="mt-1 font-display text-3xl font-bold uppercase tracking-tight">
-              {activeBuilding.name} ({activeBuilding.totalRooms} Rooms · {activeBuilding.floors} Floors)
+              {activeBuilding.name} ({activeBuilding.totalRooms} {hi ? "कमरे" : "Rooms"} · {activeBuilding.floors} {hi ? "मंज़िलें" : "Floors"})
             </h1>
           </div>
 
@@ -420,8 +441,12 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
             >
               <Building2 className="h-4 w-4" />
               {customBuilding && customBuilding.originKind !== "uploaded_room_csv"
-                ? "Edit Custom Building"
-                : "Build Your Own Building"}
+                ? hi
+                  ? "कस्टम भवन बदलें"
+                  : "Edit Custom Building"
+                : hi
+                  ? "अपना भवन बनाएं"
+                  : "Build Your Own Building"}
             </button>
             <button
               type="button"
@@ -429,7 +454,7 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
               className="btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs uppercase"
             >
               <Upload className="h-4 w-4" />
-              Upload Room CSV
+              {hi ? "कमरा CSV अपलोड" : "Upload Room CSV"}
             </button>
             <button
               type="button"
@@ -437,25 +462,33 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
               className="btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs uppercase"
             >
               <Plus className="h-4 w-4" />
-              Add Device{customDevices.length > 0 ? ` (${customDevices.length})` : ""}
+              {hi ? "उपकरण जोड़ें" : "Add Device"}{customDevices.length > 0 ? ` (${customDevices.length})` : ""}
             </button>
             <div className="card-brutal flex items-center gap-4 px-4 py-2 font-mono text-xs">
               <div>
-                <span className="text-[10px] uppercase text-[#404040]">Heat Peaks</span>
-                <p className="font-bold text-[#FF4D4D]">{sim.totals.anomalyRoomCount} rooms</p>
-              </div>
-              <div className="h-7 w-[2px] bg-[#0A0A0A]" />
-              <div>
-                <span className="text-[10px] uppercase text-[#404040]">Est. Monthly Savings</span>
-                <p className="font-bold text-[#3B82F6]">
-                  {formatInr(sim.totals.monthlySavingsInr)}/mo
+                <span className="text-[10px] uppercase text-[#404040]">
+                  {hi ? "अधिक खपत" : "Heat Peaks"}
+                </span>
+                <p className="font-bold text-[#FF4D4D]">
+                  {sim.totals.anomalyRoomCount} {hi ? "कमरे" : "rooms"}
                 </p>
               </div>
               <div className="h-7 w-[2px] bg-[#0A0A0A]" />
               <div>
-                <span className="text-[10px] uppercase text-[#404040]">Est. Annual</span>
+                <span className="text-[10px] uppercase text-[#404040]">
+                  {hi ? "अनुमानित मासिक बचत" : "Est. Monthly Savings"}
+                </span>
+                <p className="font-bold text-[#3B82F6]">
+                  {formatInr(sim.totals.monthlySavingsInr)}{hi ? "/माह" : "/mo"}
+                </p>
+              </div>
+              <div className="h-7 w-[2px] bg-[#0A0A0A]" />
+              <div>
+                <span className="text-[10px] uppercase text-[#404040]">
+                  {hi ? "अनुमानित वार्षिक" : "Est. Annual"}
+                </span>
                 <p className="font-bold text-[#22C55E]">
-                  {formatInr(sim.totals.annualSavingsInr)}/yr
+                  {formatInr(sim.totals.annualSavingsInr)}{hi ? "/वर्ष" : "/yr"}
                 </p>
               </div>
             </div>
@@ -466,15 +499,34 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
         {syncedCustomBuilding && (
           <div className="flex flex-wrap items-center justify-between gap-2 border-2 border-[#0A0A0A] bg-[#FFF3C4] px-4 py-2.5 font-mono text-xs shadow-[3px_3px_0px_#0A0A0A]">
             <div>
-              <strong>Expected vs Actual Gap ({targetBillLabel}):</strong> Modelled{" "}
-              <strong>{syncedCustomBuilding.gapAnalysis.expectedModelledDailyKwh} kWh/d</strong> vs Actual
-              Bill <strong>{syncedCustomBuilding.gapAnalysis.actualBilledDailyKwh} kWh/d</strong>{" "}
-              <span className="font-bold">
-                ({syncedCustomBuilding.gapAnalysis.unexplainedGapDailyKwh >= 0 ? "+" : ""}
-                {syncedCustomBuilding.gapAnalysis.unexplainedGapDailyKwh} kWh/d unexplained)
-              </span>
+              {hi ? (
+                <>
+                  <strong>अनुमानित बनाम वास्तविक अंतर ({targetBillLabel}):</strong> मॉडल अनुमान{" "}
+                  <strong>{syncedCustomBuilding.gapAnalysis.expectedModelledDailyKwh} kWh/दिन</strong>{" "}
+                  बनाम असली बिल{" "}
+                  <strong>{syncedCustomBuilding.gapAnalysis.actualBilledDailyKwh} kWh/दिन</strong>{" "}
+                  <span className="font-bold">
+                    ({syncedCustomBuilding.gapAnalysis.unexplainedGapDailyKwh >= 0 ? "+" : ""}
+                    {syncedCustomBuilding.gapAnalysis.unexplainedGapDailyKwh} kWh/दिन अस्पष्ट)
+                  </span>
+                </>
+              ) : (
+                <>
+                  <strong>Expected vs Actual Gap ({targetBillLabel}):</strong> Modelled{" "}
+                  <strong>{syncedCustomBuilding.gapAnalysis.expectedModelledDailyKwh} kWh/d</strong> vs Actual
+                  Bill <strong>{syncedCustomBuilding.gapAnalysis.actualBilledDailyKwh} kWh/d</strong>{" "}
+                  <span className="font-bold">
+                    ({syncedCustomBuilding.gapAnalysis.unexplainedGapDailyKwh >= 0 ? "+" : ""}
+                    {syncedCustomBuilding.gapAnalysis.unexplainedGapDailyKwh} kWh/d unexplained)
+                  </span>
+                </>
+              )}
               <p className="mt-0.5 text-[11px] text-[#404040]">
-                {syncedCustomBuilding.gapAnalysis.summaryNote}
+                {hi
+                  ? syncedCustomBuilding.gapAnalysis.unexplainedGapDailyKwh < 0
+                    ? `आपका असली बिल अनुमान से ${Math.abs(syncedCustomBuilding.gapAnalysis.unexplainedGapDailyKwh)} kWh/दिन कम है — AC चलने के घंटे या उपस्थिति घटाकर मिलान करें।`
+                    : `आपका असली बिल अनुमान से ${syncedCustomBuilding.gapAnalysis.unexplainedGapDailyKwh} kWh/दिन अधिक है — अतिरिक्त उपकरण, लंबे घंटे या स्टैंडबाय लोड जांचें।`
+                  : syncedCustomBuilding.gapAnalysis.summaryNote}
               </p>
             </div>
             <button
@@ -482,7 +534,7 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
               onClick={() => setCustomBuilding(null)}
               className="btn-secondary px-3 py-1 text-[10px] uppercase"
             >
-              Restore Demo Hotel
+              {hi ? "डेमो होटल वापस लाएं" : "Restore Demo Hotel"}
             </button>
           </div>
         )}
@@ -491,7 +543,7 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
         <div className="card-brutal flex flex-wrap items-center justify-between gap-3 bg-white p-3">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="mr-1 font-mono text-[10px] font-bold uppercase text-[#404040]">
-              Floor:
+              {hi ? "मंज़िल:" : "Floor:"}
             </span>
             <button
               type="button"
@@ -500,7 +552,7 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
                 selectedFloor === null ? "bg-[#FACC15]" : "bg-white hover:bg-[#F4F1EA]"
               }`}
             >
-              All
+              {hi ? "सभी" : "All"}
             </button>
             {floorList.map((f) => (
               <button
@@ -524,7 +576,7 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
                 className="btn-volt inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
               >
                 <Crosshair className="h-3.5 w-3.5" />
-                Inspect Room 204
+                {hi ? "कमरा 204 जांचें" : "Inspect Room 204"}
               </button>
             )}
             {viewMode === "3d" && (
@@ -537,7 +589,7 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
                   }`}
                 >
                   <Layers className="h-3.5 w-3.5" />
-                  Explode
+                  {hi ? "मंज़िलें खोलें" : "Explode"}
                 </button>
                 <button
                   type="button"
@@ -547,7 +599,7 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
                   }`}
                 >
                   <ThermometerSun className="h-3.5 w-3.5" />
-                  Heatmap
+                  {hi ? "हीटमैप" : "Heatmap"}
                 </button>
               </>
             )}
@@ -580,7 +632,7 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
                 className="btn-secondary inline-flex items-center gap-1 px-2.5 py-1.5 text-xs uppercase"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                Reset View
+                {hi ? "व्यू रीसेट" : "Reset View"}
               </button>
             )}
             {Object.keys(roomOverrides).length > 0 && (
@@ -589,7 +641,7 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
                 onClick={resetSimulation}
                 className="btn-destructive inline-flex items-center gap-1 px-2.5 py-1.5 text-xs uppercase"
               >
-                Reset Sim
+                {hi ? "सिम रीसेट" : "Reset Sim"}
               </button>
             )}
           </div>
@@ -622,25 +674,25 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
               <div className="flex flex-wrap items-center gap-3">
                 <span className="inline-flex items-center gap-1">
                   <span style={{ backgroundColor: ROOM_STATUS_COLORS.normal }} className="h-3 w-3 rounded-full border border-[#0A0A0A]" />
-                  Low Usage
+                  {hi ? "कम खपत" : "Low Usage"}
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <span style={{ backgroundColor: ROOM_STATUS_COLORS.elevated }} className="h-3 w-3 rounded-full border border-[#0A0A0A]" />
-                  Moderate Usage
+                  {hi ? "मध्यम खपत" : "Moderate Usage"}
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <span style={{ backgroundColor: ROOM_STATUS_COLORS.anomaly }} className="h-3 w-3 rounded-full border border-[#0A0A0A]" />
-                  High Usage (Heat Peak)
+                  {hi ? "उच्च खपत (हीट पीक)" : "High Usage (Heat Peak)"}
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <span style={{ backgroundColor: ROOM_STATUS_COLORS.reduced }} className="h-3 w-3 rounded-full border border-[#0A0A0A]" />
-                  Simulated Reduction
+                  {hi ? "सिम्युलेटेड बचत" : "Simulated Reduction"}
                 </span>
               </div>
               {viewMode === "3d" && (
                 <span className="inline-flex items-center gap-1 text-[#404040]">
                   <AlertTriangle className="h-3 w-3" />
-                  Drag to rotate · Scroll to zoom
+                  {hi ? "घुमाने के लिए खींचें · ज़ूम के लिए स्क्रॉल करें" : "Drag to rotate · Scroll to zoom"}
                 </span>
               )}
             </div>

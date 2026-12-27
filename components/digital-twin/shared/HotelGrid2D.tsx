@@ -1,6 +1,7 @@
 "use client";
 
 import { ROOM_STATUS_COLORS, type SimulatedRoomSummary } from "@/lib/simulation/hotel-sim";
+import { useLanguageStore } from "@/store/languageStore";
 
 interface HotelGrid2DProps {
   roomSummaries: SimulatedRoomSummary[];
@@ -21,6 +22,8 @@ export function HotelGrid2D({
   heatmapEnabled,
   onSelectRoom,
 }: HotelGrid2DProps) {
+  const lang = useLanguageStore((s) => s.lang);
+  const hi = lang === "hi";
   const allFloors = Array.from(new Set(roomSummaries.map((r) => r.room.floor))).sort(
     (a, b) => b - a
   );
@@ -29,9 +32,13 @@ export function HotelGrid2D({
   return (
     <div className="min-h-[580px] space-y-4 bg-[#F4F1EA] p-5">
       <div className="flex flex-wrap items-center justify-between gap-2 border-2 border-[#0A0A0A] bg-white px-3 py-2 font-mono text-[11px]">
-        <span className="font-bold uppercase">2D Architectural Floor Grid</span>
+        <span className="font-bold uppercase">
+          {hi ? "2D फ़्लोर ग्रिड दृश्य" : "2D Architectural Floor Grid"}
+        </span>
         <span className="text-[#404040]">
-          Click any of the {roomSummaries.length} rooms to inspect
+          {hi
+            ? `विवरण देखने के लिए किसी भी ${roomSummaries.length} कमरे पर क्लिक करें`
+            : `Click any of the ${roomSummaries.length} rooms to inspect`}
         </span>
       </div>
 
@@ -45,10 +52,11 @@ export function HotelGrid2D({
             <div key={floorNum} className="card-brutal p-3 bg-white">
               <div className="mb-2 flex items-center justify-between">
                 <span className="font-display text-xs font-bold uppercase tracking-wider">
-                  Floor {floorNum} {floorNum === 1 ? "· Ground" : ""}
+                  {hi ? `मंज़िल ${floorNum}` : `Floor ${floorNum}`}{" "}
+                  {floorNum === 1 ? (hi ? "· भूतल" : "· Ground") : ""}
                 </span>
                 <span className="font-mono text-[10px] text-[#404040]">
-                  {floorRooms.length} rooms
+                  {floorRooms.length} {hi ? "कमरे" : "rooms"}
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-8">
@@ -76,7 +84,13 @@ export function HotelGrid2D({
                         {r.room.roomNumber}
                       </p>
                       <p className="font-mono text-[9px] font-bold uppercase text-[#0A0A0A]/80">
-                        {r.occupied ? "OCC" : "EMPTY"}
+                        {r.occupied
+                          ? hi
+                            ? "उपस्थित"
+                            : "OCC"
+                          : hi
+                            ? "खाली"
+                            : "EMPTY"}
                       </p>
                       <p className="tabular-nums-mono text-[10px] font-bold text-[#0A0A0A]">
                         {r.simulatedDailyKwh} kWh

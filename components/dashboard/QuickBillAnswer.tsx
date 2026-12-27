@@ -94,7 +94,7 @@ export function QuickBillAnswer({
               </span>
               <span className="inline-flex items-center gap-1">
                 <Zap className="h-3.5 w-3.5" />
-                {previousBill.dailyKwh} kWh/day
+                {previousBill.dailyKwh} {lang === "hi" ? "kWh/दिन" : "kWh/day"}
               </span>
             </p>
           </div>
@@ -135,7 +135,7 @@ export function QuickBillAnswer({
               </span>
               <span className="inline-flex items-center gap-1 font-bold text-[#0A0A0A]">
                 <TrendingUp className="h-3.5 w-3.5 text-[#FF4D4D]" />
-                {currentBill.dailyKwh} kWh/day ({formatSignedPct(attribution.dailyKwhPctChange)})
+                {currentBill.dailyKwh} {lang === "hi" ? "kWh/दिन" : "kWh/day"} ({formatSignedPct(attribution.dailyKwhPctChange)})
               </span>
             </p>
           </div>
@@ -251,21 +251,40 @@ export function QuickBillAnswer({
         {attribution.fullHistorySummary && (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-[#0A0A0A] bg-[#F4F1EA] px-4 py-2.5 font-mono text-xs">
             <span className="font-bold text-[#0A0A0A]">
-              All {attribution.fullHistorySummary.totalMonthsCount} Bills ({attribution.fullHistorySummary.totalDaysCovered}d):{" "}
-              {attribution.fullHistorySummary.totalKwhAllBills.toLocaleString("en-IN")} kWh ·{" "}
-              {formatInr(attribution.fullHistorySummary.totalBillInrAllBills)}
+              {lang === "hi"
+                ? `सभी ${attribution.fullHistorySummary.totalMonthsCount} बिल (${attribution.fullHistorySummary.totalDaysCovered} दिन): ${attribution.fullHistorySummary.totalKwhAllBills.toLocaleString("en-IN")} kWh · ${formatInr(attribution.fullHistorySummary.totalBillInrAllBills)}`
+                : `All ${attribution.fullHistorySummary.totalMonthsCount} Bills (${attribution.fullHistorySummary.totalDaysCovered}d): ${attribution.fullHistorySummary.totalKwhAllBills.toLocaleString("en-IN")} kWh · ${formatInr(attribution.fullHistorySummary.totalBillInrAllBills)}`}
             </span>
             <span className="text-[#404040]">
-              Prior {attribution.fullHistorySummary.previousMonthsCount}-mo avg:{" "}
-              <strong>{attribution.fullHistorySummary.previousMonthsAvgDailyKwh} kWh/day</strong> @{" "}
-              <strong>₹{attribution.fullHistorySummary.previousMonthsAvgRatePerKwh.toFixed(2)}/kWh</strong>
-              {" · "}
-              Weighted meter rate:{" "}
-              <strong>₹{attribution.fullHistorySummary.weightedMeterRatePerKwh.toFixed(2)}/kWh</strong>
-              {attribution.fullHistorySummary.totalMeteredDiffKwh !== undefined && (
+              {lang === "hi" ? (
                 <>
-                  {" · "}Meter diff sum:{" "}
-                  <strong>{attribution.fullHistorySummary.totalMeteredDiffKwh.toLocaleString("en-IN")} kWh</strong>
+                  पिछले {attribution.fullHistorySummary.previousMonthsCount} माह का औसत:{" "}
+                  <strong>{attribution.fullHistorySummary.previousMonthsAvgDailyKwh} kWh/दिन</strong> @{" "}
+                  <strong>₹{attribution.fullHistorySummary.previousMonthsAvgRatePerKwh.toFixed(2)}/kWh</strong>
+                  {" · "}
+                  भारित मीटर दर:{" "}
+                  <strong>₹{attribution.fullHistorySummary.weightedMeterRatePerKwh.toFixed(2)}/kWh</strong>
+                  {attribution.fullHistorySummary.totalMeteredDiffKwh !== undefined && (
+                    <>
+                      {" · "}मीटर रीडिंग अंतर योग:{" "}
+                      <strong>{attribution.fullHistorySummary.totalMeteredDiffKwh.toLocaleString("en-IN")} kWh</strong>
+                    </>
+                  )}
+                </>
+              ) : (
+                <>
+                  Prior {attribution.fullHistorySummary.previousMonthsCount}-mo avg:{" "}
+                  <strong>{attribution.fullHistorySummary.previousMonthsAvgDailyKwh} kWh/day</strong> @{" "}
+                  <strong>₹{attribution.fullHistorySummary.previousMonthsAvgRatePerKwh.toFixed(2)}/kWh</strong>
+                  {" · "}
+                  Weighted meter rate:{" "}
+                  <strong>₹{attribution.fullHistorySummary.weightedMeterRatePerKwh.toFixed(2)}/kWh</strong>
+                  {attribution.fullHistorySummary.totalMeteredDiffKwh !== undefined && (
+                    <>
+                      {" · "}Meter diff sum:{" "}
+                      <strong>{attribution.fullHistorySummary.totalMeteredDiffKwh.toLocaleString("en-IN")} kWh</strong>
+                    </>
+                  )}
                 </>
               )}
             </span>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -45,28 +46,48 @@ export function TopNav() {
   const appliedActionIds = useInvestigationStore((s) => s.appliedActionIds);
   const customBuilding = useSimulationStore((s) => s.customBuilding);
   const copy = UI_COPY[language];
+  const hi = language === "hi";
+
+  useEffect(() => {
+    const target = language === "hi" ? "hi" : "en";
+    if (useLanguageStore.getState().lang !== target) {
+      useLanguageStore.getState().setLang(target);
+    }
+  }, [language]);
 
   const latestBill = normalizedBills[normalizedBills.length - 1];
   let stageHandoffInfo: string | null = null;
   if (pathname.startsWith("/investigation") && attribution) {
-    stageHandoffInfo = `Overview → Investigate: ${attribution.previousBillLabel} (${formatInr(attribution.previousBillInr)}) → ${attribution.currentBillLabel} (${formatInr(attribution.currentBillInr)}) · ${attribution.totalBillDifferenceInr >= 0 ? "+" : ""}${formatInr(attribution.totalBillDifferenceInr)}`;
+    stageHandoffInfo = hi
+      ? `सारांश → जांच: ${attribution.previousBillLabel} (${formatInr(attribution.previousBillInr)}) → ${attribution.currentBillLabel} (${formatInr(attribution.currentBillInr)}) · ${attribution.totalBillDifferenceInr >= 0 ? "+" : ""}${formatInr(attribution.totalBillDifferenceInr)}`
+      : `Overview → Investigate: ${attribution.previousBillLabel} (${formatInr(attribution.previousBillInr)}) → ${attribution.currentBillLabel} (${formatInr(attribution.currentBillInr)}) · ${attribution.totalBillDifferenceInr >= 0 ? "+" : ""}${formatInr(attribution.totalBillDifferenceInr)}`;
   } else if (pathname.startsWith("/digital-twin")) {
     if (questionnaireAnswers && !questionnaireAnswers.skipped) {
       const prop =
         PROPERTY_TYPE_OPTIONS.find((p) => p.value === questionnaireAnswers.propertyType)?.label ??
-        "Building";
+        (hi ? "भवन" : "Building");
       const acPart =
-        questionnaireAnswers.acCount !== undefined ? ` · ${questionnaireAnswers.acCount} ACs` : "";
-      stageHandoffInfo = `Investigate → 3D: ${prop}${acPart}${
-        questionnaireAnswers.situationDescription ? ` · "${questionnaireAnswers.situationDescription}"` : ""
-      }`;
+        questionnaireAnswers.acCount !== undefined ? ` · ${questionnaireAnswers.acCount} AC` : "";
+      stageHandoffInfo = hi
+        ? `जांच → 3D मॉडल: ${prop}${acPart}${
+            questionnaireAnswers.situationDescription ? ` · "${questionnaireAnswers.situationDescription}"` : ""
+          }`
+        : `Investigate → 3D: ${prop}${acPart}${
+            questionnaireAnswers.situationDescription ? ` · "${questionnaireAnswers.situationDescription}"` : ""
+          }`;
     } else if (latestBill) {
-      stageHandoffInfo = `Overview → 3D: ${latestBill.billLabel} (${latestBill.dailyKwh} kWh/day)`;
+      stageHandoffInfo = hi
+        ? `सारांश → 3D मॉडल: ${latestBill.billLabel} (${latestBill.dailyKwh} kWh/दिन)`
+        : `Overview → 3D: ${latestBill.billLabel} (${latestBill.dailyKwh} kWh/day)`;
     }
   } else if (pathname.startsWith("/savings") && latestBill) {
-    stageHandoffInfo = `Investigate & 3D → Savings: ${latestBill.billLabel} (${formatInr(latestBill.totalBillInr)}) · ${appliedActionIds.length} action(s) selected`;
+    stageHandoffInfo = hi
+      ? `जांच और 3D → बचत: ${latestBill.billLabel} (${formatInr(latestBill.totalBillInr)}) · ${appliedActionIds.length} उपाय चुने गए`
+      : `Investigate & 3D → Savings: ${latestBill.billLabel} (${formatInr(latestBill.totalBillInr)}) · ${appliedActionIds.length} action(s) selected`;
   } else if (pathname.startsWith("/report") && normalizedBills.length > 0) {
-    stageHandoffInfo = `All Stages → Report: ${normalizedBills.length} billing period(s) · ${appliedActionIds.length} action(s) included`;
+    stageHandoffInfo = hi
+      ? `सभी चरण → रिपोर्ट: ${normalizedBills.length} बिल अवधि · ${appliedActionIds.length} उपाय शामिल`
+      : `All Stages → Report: ${normalizedBills.length} billing period(s) · ${appliedActionIds.length} action(s) included`;
   }
 
   const showDigitalTwin = dataSourceMode === "hotel_demo" || customBuilding !== null;
@@ -74,7 +95,7 @@ export function TopNav() {
     { label: copy.navOverview, href: "/dashboard", icon: LayoutDashboard },
     { label: copy.navInvestigate, href: "/investigation", icon: Search },
     {
-      label: showDigitalTwin ? copy.navTwin : "3D Simulator",
+      label: showDigitalTwin ? copy.navTwin : hi ? "3D सिम्युलेटर" : "3D Simulator",
       href: "/digital-twin",
       icon: Building2,
     },
@@ -140,10 +161,12 @@ export function TopNav() {
 
             {dataSourceMode === "uploaded_csv" ? (
               <span className="inline-flex items-center rounded-full border-2 border-[#0A0A0A] bg-[#3B82F6] px-2.5 py-0.5 font-mono text-xs font-bold text-white">
-                CSV: {uploadedFileName ?? "UPLOADED"}
+                CSV: {uploadedFileName ?? (hi ? "अपलोड किया गया" : "UPLOADED")}
               </span>
             ) : (
-              <span className="synthetic-stamp rounded-full">SYNTHETIC DEMO DATA</span>
+              <span className="synthetic-stamp rounded-full">
+                {hi ? "सिंथेटिक डेमो डेटा" : "SYNTHETIC DEMO DATA"}
+              </span>
             )}
           </div>
         </div>
