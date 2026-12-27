@@ -17,6 +17,7 @@ import { useInvestigationStore } from "@/store/investigationStore";
 import { useLanguageStore } from "@/store/languageStore";
 import { LANGUAGE_OPTIONS, UI_COPY } from "@/lib/i18n/translations";
 import { HowItWorksAnimation } from "@/components/landing/HowItWorksAnimation";
+import type { ConservationAction } from "@/types";
 
 interface LandingClientProps {
   previousBillInr: number;
@@ -27,6 +28,7 @@ interface LandingClientProps {
   billingPeriodImpactInr: number;
   usageIncreaseImpactInr: number;
   dailyKwhPctChange: number;
+  recommendedActions?: ConservationAction[];
 }
 
 export function LandingClient({
@@ -38,6 +40,7 @@ export function LandingClient({
   billingPeriodImpactInr,
   usageIncreaseImpactInr,
   dailyKwhPctChange,
+  recommendedActions = [],
 }: LandingClientProps) {
   const language = useInvestigationStore((s) => s.language);
   const setLanguage = useInvestigationStore((s) => s.setLanguage);
@@ -274,8 +277,13 @@ export function LandingClient({
           </div>
         </section>
 
-        {/* Animated 4-Stage Walkthrough */}
-        <HowItWorksAnimation heading={copy.howItWorks} />
+        {/* Animated 6-Stage Walkthrough */}
+        <HowItWorksAnimation
+          heading={copy.howItWorks}
+          recommendedActions={recommendedActions}
+          currentBillInr={currentBillInr}
+          totalBillDifferenceInr={totalBillDifferenceInr}
+        />
       </main>
     </div>
   );
