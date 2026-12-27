@@ -2,32 +2,17 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { Component, type ReactNode, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { formatInr } from "@/lib/calculations/format";
+import {
+  useWebGlSupport,
+  WebGlErrorBoundary,
+} from "@/components/digital-twin/shared/WebGlGuard";
 
 const MeterScene = dynamic(() => import("./MeterScene"), {
   ssr: false,
   loading: () => <div className="h-full w-full" />,
 });
-
-class MeterWebGlBoundary extends Component<
-  { fallback: ReactNode; children: ReactNode },
-  { hasError: boolean }
-> {
-  constructor(props: { fallback: ReactNode; children: ReactNode }) {
-    super(props);
-    this.state = { hasError: false };
-  }
-
-  static getDerivedStateFromError() {
-    return { hasError: true };
-  }
-
-  render() {
-    if (this.state.hasError) return this.props.fallback;
-    return this.props.children;
-  }
-}
 
 type Props = {
   readingKwh: number;
@@ -49,11 +34,10 @@ function FlatMeter({ readingKwh }: { readingKwh: number }) {
 
 export default function MeterHero({ readingKwh, billDays, periodCost, usageCost }: Props) {
   const [open, setOpen] = useState(false);
-  const [webgl, setWebgl] = useState(false);
+  const webgl = Boolean(useWebGlSupport());
   const [still, setStill] = useState(false);
 
   useEffect(() => {
-    setWebgl(Boolean(document.createElement("canvas").getContext("webgl2")));
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => setStill(query.matches);
     update();
@@ -73,9 +57,9 @@ export default function MeterHero({ readingKwh, billDays, periodCost, usageCost 
       >
         {webgl ? (
           <div key="meter-3d" className="h-full w-full">
-            <MeterWebGlBoundary fallback={flatFallback}>
+            <WebGlErrorBoundary fallback={flatFallback}>
               <MeterScene readingKwh={readingKwh} open={open} still={still} onToggle={toggle} />
-            </MeterWebGlBoundary>
+            </WebGlErrorBoundary>
           </div>
         ) : (
           <div key="meter-flat" className="h-full w-full">
