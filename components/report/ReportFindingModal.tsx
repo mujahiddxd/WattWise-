@@ -68,8 +68,10 @@ export function ReportFindingModal({
     }
     if (open) {
       setChecklistLang(lang);
+      if (currentBill?.consumerNumber) setConsumerNumber(currentBill.consumerNumber);
+      if (currentBill?.meterId) setMeterId(currentBill.meterId);
     }
-  }, [open, selectedDiscomId, lang]);
+  }, [open, selectedDiscomId, lang, currentBill?.consumerNumber, currentBill?.meterId]);
 
   const draft = useMemo(() => {
     if (!currentBill) return null;

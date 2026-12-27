@@ -68,6 +68,7 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
     dataset,
     bills,
     latestBill,
+    billingCycleDays,
     activeAttribution: attr,
     activeAnomalies: activeAnoms,
     activeExhibits,
@@ -152,13 +153,25 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
   const appliedActs = availableActions.filter((a) => appliedActionIds.includes(a.id));
   const totalInv = appliedActs.reduce((s, a) => s + a.investmentInr, 0);
   const totalMonthlySav = appliedActs.reduce((s, a) => s + a.projectedMonthlySavingsInr, 0);
+  const hasSimSavings = Boolean(simResult && simResult.projectedMonthlySavingsInr > 0);
+  const hasActiveSavingsPlan = appliedActs.length > 0 || hasSimSavings;
+  const effectiveMonthlySav =
+    appliedActs.length > 0
+      ? totalMonthlySav
+      : hasSimSavings
+        ? simResult!.projectedMonthlySavingsInr
+        : 0;
   const totalMonthlyKwhSav =
     appliedActs.length > 0
       ? appliedActs.reduce((s, a) => s + a.estimatedMonthlyKwhReduction, 0)
-      : simResult?.projectedMonthlyKwhSavings ?? 0;
+      : hasSimSavings
+        ? simResult!.projectedMonthlyKwhSavings
+        : 0;
   const appLanguage = useInvestigationStore((s) => s.language);
+  const effectiveClimateLang =
+    appLanguage === "mr" || appLanguage === "ta" ? appLanguage : summaryLang;
   const emissionFactor = useSimulationStore((s) => s.emissionFactorKgPerKwh);
-  const climateCopy = CLIMATE_STRINGS[appLanguage];
+  const climateCopy = CLIMATE_STRINGS[effectiveClimateLang];
   const monthlyCarbon = estimateCarbonImpact(totalMonthlyKwhSav, emissionFactor);
   const annualCarbon = estimateCarbonImpact(totalMonthlyKwhSav * 12, emissionFactor);
   const latestVerification =
@@ -181,6 +194,9 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
 
   const subFindings = activeAnoms.filter((a) => a.isSubFinding);
   const summaryActions = appliedActs.length > 0 ? appliedActs : availableActions.slice(0, 3);
+  const topPotentialMonthlySav = availableActions
+    .slice(0, 3)
+    .reduce((s, a) => s + a.projectedMonthlySavingsInr, 0);
 
   return (
     <div className="min-h-screen bg-canvas text-ink-primary">
@@ -305,7 +321,20 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
                       <p className="text-[#404040]">
                         {t.daysLabel}: <strong>{formatInr(attr.billingPeriodImpactInr)}</strong> · {t.usageLabel}:{" "}
                         <strong>{formatInr(attr.usageIncreaseImpactInr)}</strong>
+                        {attr.tariffVarianceImpactInr !== 0 && (
+                          <>
+                            {" · "}Rate:{" "}
+                            <strong>{formatInr(attr.tariffVarianceImpactInr)}</strong>
+                          </>
+                        )}
                       </p>
+                      {attr.fullHistorySummary && (
+                        <p className="text-[10px] text-[#404040]">
+                          All {attr.fullHistorySummary.totalMonthsCount} bills:{" "}
+                          <strong>{attr.fullHistorySummary.totalKwhAllBills.toLocaleString("en-IN")} kWh</strong>{" "}
+                          @ <strong>₹{attr.fullHistorySummary.weightedMeterRatePerKwh.toFixed(2)}/kWh</strong>
+                        </p>
+                      )}
                     </div>
                   </>
                 ) : (
@@ -323,7 +352,8 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
                   {t.card2Title}
                 </p>
                 <p className="text-xs font-semibold leading-relaxed text-[#0A0A0A]">
-                  {investigationResult && summaryLang === "en"
+                  {investigationResult &&
+                  (summaryLang === appLanguage || summaryLang === "en")
                     ? investigationResult.agents.auditor.summary
                     : attr
                       ? t.billChangeExplained(
@@ -359,14 +389,10 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
                 <p className="font-mono text-[10px] font-bold uppercase text-[#404040]">
                   {t.card3Title}
                 </p>
-                {appliedActs.length > 0 || simResult ? (
+                {hasActiveSavingsPlan ? (
                   <>
                     <p className="font-display text-2xl font-bold text-[#0A0A0A]">
-                      {formatInr(
-                        appliedActs.length > 0
-                          ? totalMonthlySav
-                          : simResult?.projectedMonthlySavingsInr ?? 0
-                      )}
+                      {formatInr(effectiveMonthlySav)}
                       <span className="font-mono text-xs font-bold text-[#404040]">
                         {t.perMonthEst}
                       </span>
@@ -385,7 +411,7 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
                         )}
                       </p>
                     )}
-                    {latestVerification && (
+                    {latestVerification && latestVerification.status === "reduced" && (
                       <p className="font-mono text-[10px] text-[#404040]">
                         {climateCopy.reportVerifiedLine(
                           latestVerification.baselineBillLabel,
@@ -397,7 +423,9 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
                   </>
                 ) : (
                   <p className="font-mono text-xs text-[#404040]">
-                    {t.noActionsSelected}{" "}
+                    {topPotentialMonthlySav > 0
+                      ? `Up to ${formatInr(topPotentialMonthlySav)}/mo potential across top recommendations. `
+                      : `${t.noActionsSelected} `}
                     <Link href="/savings" className="no-print font-bold underline">
                       {t.openSavingsLab}
                     </Link>
@@ -525,6 +553,7 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
                     <th className="px-3 py-2 text-right">Days</th>
                     <th className="px-3 py-2 text-right">kWh</th>
                     <th className="px-3 py-2 text-right">kWh/Day</th>
+                    <th className="px-3 py-2 text-right">Rate/kWh</th>
                     <th className="px-3 py-2 text-right">Bill</th>
                   </tr>
                 </thead>
@@ -541,10 +570,42 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
                       </td>
                       <td className="px-3 py-1.5 text-right tabular-nums-mono">{b.dailyKwh}</td>
                       <td className="px-3 py-1.5 text-right tabular-nums-mono">
+                        ₹{b.effectiveRatePerKwh.toFixed(2)}
+                      </td>
+                      <td className="px-3 py-1.5 text-right tabular-nums-mono">
                         {formatInr(b.totalBillInr)}
                       </td>
                     </tr>
                   ))}
+                  {attr?.fullHistorySummary && (
+                    <tr className="border-t-2 border-[#0A0A0A] bg-[#F4F1EA] font-bold">
+                      <td className="px-3 py-2" colSpan={2}>
+                        All {attr.fullHistorySummary.totalMonthsCount} Bills Combined (Prior{" "}
+                        {attr.fullHistorySummary.previousMonthsCount}-mo avg:{" "}
+                        {attr.fullHistorySummary.previousMonthsAvgDailyKwh} kWh/d)
+                      </td>
+                      <td className="px-3 py-2 text-right tabular-nums-mono">
+                        {attr.fullHistorySummary.totalDaysCovered}
+                      </td>
+                      <td className="px-3 py-2 text-right tabular-nums-mono">
+                        {attr.fullHistorySummary.totalKwhAllBills.toLocaleString("en-IN")}
+                      </td>
+                      <td className="px-3 py-2 text-right tabular-nums-mono">
+                        {Number(
+                          (
+                            attr.fullHistorySummary.totalKwhAllBills /
+                            Math.max(1, attr.fullHistorySummary.totalDaysCovered)
+                          ).toFixed(2)
+                        )}
+                      </td>
+                      <td className="px-3 py-2 text-right tabular-nums-mono">
+                        ₹{attr.fullHistorySummary.weightedMeterRatePerKwh.toFixed(2)}
+                      </td>
+                      <td className="px-3 py-2 text-right tabular-nums-mono">
+                        {formatInr(attr.fullHistorySummary.totalBillInrAllBills)}
+                      </td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </div>
@@ -682,31 +743,35 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
                 </div>
               </div>
 
-              {simResult && (
+              {(simResult || appliedActs.length > 0) && (
                 <div className="border-2 border-[#0A0A0A] bg-[#22C55E]/15 p-4 space-y-2">
                   <h3 className="font-display text-sm font-bold uppercase tracking-wider">
-                    11. Live Projected Savings (30d Equiv.)
+                    11. Live Projected Savings ({billingCycleDays}d Cycle)
                   </h3>
                   <div className="space-y-1 font-mono text-xs">
-                    <div className="flex justify-between">
-                      <span>Original Consumption</span>
-                      <span>
-                        {simResult.baselineMonthlyKwh} kWh ({formatInr(simResult.baselineMonthlyCostInr)})
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Simulated Consumption</span>
-                      <span className="font-bold text-[#3B82F6]">
-                        {simResult.simulatedMonthlyKwh} kWh ({formatInr(simResult.simulatedMonthlyCostInr)})
-                      </span>
-                    </div>
+                    {simResult && (
+                      <>
+                        <div className="flex justify-between">
+                          <span>Original Consumption</span>
+                          <span>
+                            {simResult.baselineMonthlyKwh} kWh ({formatInr(simResult.baselineMonthlyCostInr)})
+                          </span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>Simulated Consumption</span>
+                          <span className="font-bold text-[#3B82F6]">
+                            {simResult.simulatedMonthlyKwh} kWh ({formatInr(simResult.simulatedMonthlyCostInr)})
+                          </span>
+                        </div>
+                      </>
+                    )}
                     <div className="border-t border-[#0A0A0A]/30 pt-1 flex justify-between text-sm font-bold">
                       <span>Est. Monthly Savings</span>
-                      <span>{formatInr(simResult.projectedMonthlySavingsInr)}/mo</span>
+                      <span>{formatInr(effectiveMonthlySav)}/mo</span>
                     </div>
                     <div className="flex justify-between font-bold">
                       <span>Est. Annual Savings</span>
-                      <span>{formatInr(simResult.projectedAnnualSavingsInr)}/yr</span>
+                      <span>{formatInr(effectiveMonthlySav * 12)}/yr</span>
                     </div>
                   </div>
                 </div>
@@ -741,7 +806,13 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
                   </thead>
                   <tbody className="divide-y divide-[#0A0A0A]/20">
                     {acOpts.map((opt) => {
-                      const cmp = compareApplianceAlternative(sampleAc, 8, opt, ratePerKwh, 30);
+                      const cmp = compareApplianceAlternative(
+                        sampleAc,
+                        8,
+                        opt,
+                        ratePerKwh,
+                        billingCycleDays
+                      );
                       return (
                         <tr key={opt.id}>
                           <td className="px-3 py-1.5 font-bold">

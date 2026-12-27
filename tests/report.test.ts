@@ -65,6 +65,8 @@ describe("Phase 11 Audit Report generator", () => {
     expect(md).toContain("## 10. Appliance Comparisons");
     expect(md).toContain("## 12. Investment Recovery Summary");
     expect(md).toContain("## 13. Assumptions, BEE Context & Limitations");
+    expect(md).toContain("Rate (₹/kWh)");
+    expect(md).toContain("All 6 Bills Combined");
     expect(md).toContain("https://beeindia.gov.in/show_content.php?level=1&lid=5&ls_id=111");
   });
 });
