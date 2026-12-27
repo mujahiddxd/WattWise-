@@ -166,9 +166,43 @@ export function useActiveInvestigationModel(
 
     const seen = new Set<string>();
     const combined: ConservationAction[] = [];
+
+    // Avoid double-counting identical appliance categories when the active
+    // hotel/building model already generates deterministic actions for them.
+    const modelActionKey = (act: ConservationAction): string | null => {
+      const id = act.id.toLowerCase();
+      const title = act.title.toLowerCase();
+      if (id.includes("ac") || /\bac\b|air\s*cond|cooling|hvac/.test(title)) return "ac";
+      if (id.includes("bldc") || id.includes("fan") || /\bfans?\b/.test(title)) return "fan";
+      if (id.includes("geyser") || id.includes("heater") || /geyser|water\s*heater/.test(title))
+        return "water_heater";
+      if (id.includes("fridge") || /fridge|refrigerator|freezer|cooler/.test(title))
+        return "refrigerator";
+      if (id.includes("lighting") || id.includes("overnight") || /\bleds?\b|light/.test(title))
+        return "led";
+      return null;
+    };
+
+    const coveredByModel = new Set<string>();
+    for (const act of modelActions) {
+      if (!seen.has(act.id)) {
+        seen.add(act.id);
+        combined.push(act);
+      }
+      const key = modelActionKey(act);
+      if (key) coveredByModel.add(key);
+    }
+
+    const dedupedEntered =
+      modelActions.length > 0
+        ? enteredActions.filter((act) => {
+            const key = modelActionKey(act);
+            return !key || !coveredByModel.has(key);
+          })
+        : enteredActions;
+
     for (const act of [
-      ...modelActions,
-      ...enteredActions,
+      ...dedupedEntered,
       ...buildingPlanActions,
       ...customPlanActions,
     ]) {

@@ -96,7 +96,9 @@ export function EvidenceDrawer() {
               {t.valueLabel}
             </p>
             <p className="mt-1 tabular-nums-mono text-2xl font-bold text-[#0A0A0A]">
-              {String(exhibit.value)}
+              {typeof exhibit.value === "number"
+                ? exhibit.value.toLocaleString("en-IN")
+                : String(exhibit.value)}
               {exhibit.unit ? <span className="ml-1.5 text-sm font-medium text-[#404040]">{exhibit.unit}</span> : null}
             </p>
             <div className="mt-2 flex flex-wrap items-center gap-2">

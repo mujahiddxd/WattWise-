@@ -119,7 +119,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
     return (
       <div className="min-h-screen bg-canvas text-ink-primary">
         <TopNav />
-        <main className="mx-auto flex max-w-3xl flex-col justify-center gap-5 px-4 py-10 md:px-6">
+        <main className="mx-auto flex max-w-3xl flex-col justify-center gap-5 px-4 pt-10 pb-28 md:px-6">
           {/* 3-Step Flow Indicator */}
           <div className="flex flex-wrap items-center justify-center gap-2 font-mono text-xs font-bold uppercase">
             <span
@@ -355,7 +355,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
     <div className="min-h-screen bg-canvas text-ink-primary">
       <TopNav />
 
-      <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 md:px-6">
+      <main className="mx-auto max-w-7xl space-y-6 px-4 pt-6 pb-28 md:px-6">
         {/* Header Row */}
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>

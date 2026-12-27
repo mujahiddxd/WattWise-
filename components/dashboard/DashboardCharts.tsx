@@ -88,7 +88,8 @@ export function DashboardCharts({
     isCurrent: b.billLabel === latestLabel,
   }));
 
-  // 3. Rupee Attribution Waterfall
+  // 3. Rupee Attribution Waterfall (use barColor instead of fill so Recharts 3
+  // does not paint the transparent offset base bar with the step's color)
   const waterfallData = attribution
     ? [
         {
@@ -96,14 +97,14 @@ export function DashboardCharts({
           base: 0,
           amount: attribution.previousBillInr,
           display: attribution.previousBillInr,
-          fill: "#0A0A0A",
+          barColor: "#0A0A0A",
         },
         {
           step: hi ? "+दिन" : "+DAYS",
           base: Math.min(attribution.previousBillInr, attribution.previousBillInr + attribution.billingPeriodImpactInr),
           amount: Math.abs(attribution.billingPeriodImpactInr),
           display: attribution.billingPeriodImpactInr,
-          fill: "#3B82F6",
+          barColor: "#3B82F6",
         },
         {
           step: hi ? "+खपत" : "+USAGE",
@@ -113,7 +114,7 @@ export function DashboardCharts({
           ),
           amount: Math.abs(attribution.usageIncreaseImpactInr),
           display: attribution.usageIncreaseImpactInr,
-          fill: "#FF4D4D",
+          barColor: "#FF4D4D",
         },
         {
           step: hi ? "दर" : "TARIFF",
@@ -123,14 +124,14 @@ export function DashboardCharts({
           ),
           amount: Math.abs(attribution.tariffVarianceImpactInr),
           display: attribution.tariffVarianceImpactInr,
-          fill: "#A855F7",
+          barColor: "#A855F7",
         },
         {
           step: SHORT_LABEL(attribution.currentBillLabel),
           base: 0,
           amount: attribution.currentBillInr,
           display: attribution.currentBillInr,
-          fill: "#FACC15",
+          barColor: "#FACC15",
         },
       ]
     : [];
@@ -336,10 +337,19 @@ export function DashboardCharts({
                       />
                     }
                   />
-                  <Bar dataKey="base" stackId="wf" fill="transparent" stroke="none" />
+                  <Bar
+                    dataKey="base"
+                    stackId="wf"
+                    fill="transparent"
+                    fillOpacity={0}
+                    stroke="none"
+                    isAnimationActive={false}
+                    legendType="none"
+                    tooltipType="none"
+                  />
                   <Bar dataKey="amount" name="Impact" stackId="wf" stroke="#0A0A0A" strokeWidth={2}>
                     {waterfallData.map((entry, idx) => (
-                      <Cell key={idx} fill={entry.fill} />
+                      <Cell key={idx} fill={entry.barColor} />
                     ))}
                   </Bar>
                 </BarChart>

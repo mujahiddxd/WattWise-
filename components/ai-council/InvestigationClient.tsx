@@ -112,6 +112,7 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
   const [hoveredSummaryCard, setHoveredSummaryCard] = useState<
     "forensics" | "skeptic" | "auditor" | null
   >(null);
+  const [deepAnalysisOpen, setDeepAnalysisOpen] = useState(false);
 
   const latestBill = activeBills[activeBills.length - 1];
   const prevBill = activeBills.length >= 2 ? activeBills[activeBills.length - 2] : null;
@@ -213,7 +214,7 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
     <div className="min-h-screen bg-canvas text-ink-primary">
       <TopNav />
 
-      <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 md:px-6">
+      <main className="mx-auto max-w-7xl space-y-6 px-4 pt-6 pb-28 md:px-6">
         {/* Header */}
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -336,8 +337,10 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
                   <div className="border-2 border-[#0A0A0A] bg-[#F4F1EA] p-3.5 font-mono text-xs space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-display text-xs font-bold uppercase text-[#0A0A0A]">
-                        {pi.wattageCheckTitle} (
-                        {questionnaireAnswers?.businessTypeLabel?.trim() || "—"})
+                        {pi.wattageCheckTitle}
+                        {questionnaireAnswers?.businessTypeLabel?.trim()
+                          ? ` (${questionnaireAnswers.businessTypeLabel.trim()})`
+                          : ""}
                       </span>
                       <span className="border border-[#0A0A0A] bg-[#FACC15] px-2 py-0.5 text-[10px] font-bold">
                         {pi.explainedBadge(businessLoadCheck.explainedPct)}
@@ -353,7 +356,10 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
                       </span>
                       <span className="border border-[#0A0A0A] bg-white px-2 py-1 text-[10px]">
                         {pi.perUnitLabel}{" "}
-                        <strong>{businessLoadCheck.perUnitActualWattsAvg} W</strong> ({businessLoadCheck.perUnitActualDailyKwh} kWh/d)
+                        <strong>
+                          {businessLoadCheck.perUnitActualWattsAvg.toLocaleString("en-IN")} W
+                        </strong>{" "}
+                        ({businessLoadCheck.perUnitActualDailyKwh} kWh/d)
                       </span>
                       {businessLoadCheck.items.slice(0, 3).map((item) => (
                         <span
@@ -763,14 +769,27 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
                         </h3>
                       </div>
                       <ul className="space-y-2 text-sm leading-relaxed text-[#0A0A0A]">
-                        {investigationResult.agents.auditor.bullets
-                          .slice(0, 2)
-                          .map((b, i) => (
-                            <li key={i} className="flex gap-2">
-                              <span className="font-bold">•</span>
-                              <span>{b.text}</span>
-                            </li>
-                          ))}
+                        {availableActions.length > 0
+                          ? availableActions.slice(0, 2).map((act) => (
+                              <li key={act.id} className="flex gap-2">
+                                <span className="font-bold">•</span>
+                                <span>
+                                  <strong>{translateActionCopy(act, lang).title}</strong>{" "}
+                                  <span className="font-mono text-xs font-bold text-[#15803D]">
+                                    (est. +{formatInr(act.projectedMonthlySavingsInr)}/mo
+                                    {act.investmentInr === 0 ? ", ₹0 cost" : ""})
+                                  </span>
+                                </span>
+                              </li>
+                            ))
+                          : investigationResult.agents.auditor.bullets
+                              .slice(0, 2)
+                              .map((b, i) => (
+                                <li key={i} className="flex gap-2">
+                                  <span className="font-bold">•</span>
+                                  <span>{b.text}</span>
+                                </li>
+                              ))}
                       </ul>
                     </div>
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#0A0A0A]/15 pt-2.5">
@@ -801,7 +820,11 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
               </div>
             </section>
 
-            <details className="card-brutal bg-white">
+            <details
+              className="card-brutal bg-white"
+              open={deepAnalysisOpen}
+              onToggle={(e) => setDeepAnalysisOpen(e.currentTarget.open)}
+            >
               <summary className="cursor-pointer select-none px-5 py-3.5 font-display text-sm font-bold uppercase tracking-tight hover:bg-[#F4F1EA]">
                 {pi.deepAnalysisSummary}
               </summary>
@@ -815,7 +838,9 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
                   onToggleAction={handleToggleAction}
                 />
 
-                {activeAttr && <CausalEvidenceGraph attribution={activeAttr} anomalies={activeAnoms} />}
+                {activeAttr && deepAnalysisOpen && (
+                  <CausalEvidenceGraph attribution={activeAttr} anomalies={activeAnoms} />
+                )}
               </div>
             </details>
           </>

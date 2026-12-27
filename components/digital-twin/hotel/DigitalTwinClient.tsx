@@ -228,7 +228,7 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
     return (
       <div className="min-h-screen bg-canvas text-ink-primary pb-24">
         <TopNav />
-        <main className="mx-auto max-w-7xl space-y-5 px-4 py-6 md:px-6">
+        <main className="mx-auto max-w-7xl space-y-5 px-4 pt-6 pb-28 md:px-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <span className="rounded-full border border-[#0A0A0A] bg-[#FACC15] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase">
@@ -527,26 +527,30 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
                 Inspect Room 204
               </button>
             )}
-            <button
-              type="button"
-              onClick={toggleExplodeFloors}
-              className={`border-2 border-[#0A0A0A] px-2.5 py-1.5 inline-flex items-center gap-1 font-mono text-xs font-bold uppercase ${
-                explodeFloors ? "bg-[#3B82F6] text-white" : "bg-white hover:bg-[#F4F1EA]"
-              }`}
-            >
-              <Layers className="h-3.5 w-3.5" />
-              Explode
-            </button>
-            <button
-              type="button"
-              onClick={toggleHeatmap}
-              className={`border-2 border-[#0A0A0A] px-2.5 py-1.5 inline-flex items-center gap-1 font-mono text-xs font-bold uppercase ${
-                heatmapEnabled ? "bg-[#22C55E] text-[#0A0A0A]" : "bg-white hover:bg-[#F4F1EA]"
-              }`}
-            >
-              <ThermometerSun className="h-3.5 w-3.5" />
-              Heatmap
-            </button>
+            {viewMode === "3d" && (
+              <>
+                <button
+                  type="button"
+                  onClick={toggleExplodeFloors}
+                  className={`border-2 border-[#0A0A0A] px-2.5 py-1.5 inline-flex items-center gap-1 font-mono text-xs font-bold uppercase ${
+                    explodeFloors ? "bg-[#3B82F6] text-white" : "bg-white hover:bg-[#F4F1EA]"
+                  }`}
+                >
+                  <Layers className="h-3.5 w-3.5" />
+                  Explode
+                </button>
+                <button
+                  type="button"
+                  onClick={toggleHeatmap}
+                  className={`border-2 border-[#0A0A0A] px-2.5 py-1.5 inline-flex items-center gap-1 font-mono text-xs font-bold uppercase ${
+                    heatmapEnabled ? "bg-[#22C55E] text-[#0A0A0A]" : "bg-white hover:bg-[#F4F1EA]"
+                  }`}
+                >
+                  <ThermometerSun className="h-3.5 w-3.5" />
+                  Heatmap
+                </button>
+              </>
+            )}
             <div className="flex border-2 border-[#0A0A0A]">
               <button
                 type="button"
@@ -569,14 +573,16 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
                 2D
               </button>
             </div>
-            <button
-              type="button"
-              onClick={triggerCameraReset}
-              className="btn-secondary inline-flex items-center gap-1 px-2.5 py-1.5 text-xs uppercase"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              Reset View
-            </button>
+            {viewMode === "3d" && (
+              <button
+                type="button"
+                onClick={triggerCameraReset}
+                className="btn-secondary inline-flex items-center gap-1 px-2.5 py-1.5 text-xs uppercase"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Reset View
+              </button>
+            )}
             {Object.keys(roomOverrides).length > 0 && (
               <button
                 type="button"
@@ -631,10 +637,12 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
                   Simulated Reduction
                 </span>
               </div>
-              <span className="inline-flex items-center gap-1 text-[#404040]">
-                <AlertTriangle className="h-3 w-3" />
-                Drag to rotate · Scroll to zoom
-              </span>
+              {viewMode === "3d" && (
+                <span className="inline-flex items-center gap-1 text-[#404040]">
+                  <AlertTriangle className="h-3 w-3" />
+                  Drag to rotate · Scroll to zoom
+                </span>
+              )}
             </div>
           </div>
 

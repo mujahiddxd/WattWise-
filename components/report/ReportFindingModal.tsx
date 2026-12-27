@@ -307,7 +307,11 @@ export function ReportFindingModal({
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="font-mono text-[11px] font-bold uppercase text-[#404040]">
-                {hi ? "तैयार ड्राफ्ट · हेल्पलाइन:" : "Generated Draft · Helpline:"} {draft.helpline}
+                {recipient === "maintenance"
+                  ? hi
+                    ? `तैयार ड्राफ्ट · साझा करें: ${draft.helpline}`
+                    : `Generated Draft · ${draft.helpline}`
+                  : `${hi ? "तैयार ड्राफ्ट · हेल्पलाइन:" : "Generated Draft · Helpline:"} ${draft.helpline}`}
               </p>
               <div className="flex flex-wrap items-center gap-2">
                 {recipient === "maintenance" && (
@@ -346,7 +350,9 @@ export function ReportFindingModal({
               </div>
             </div>
             <pre className="max-h-64 overflow-auto whitespace-pre-wrap border-2 border-[#0A0A0A] bg-white p-4 font-mono text-xs leading-relaxed text-[#0A0A0A]">
-              {`Subject: ${draft.subject}\n\n${draft.body}`}
+              {draft.body.includes("Subject:")
+                ? draft.body
+                : `Subject: ${draft.subject}\n\n${draft.body}`}
             </pre>
           </div>
 

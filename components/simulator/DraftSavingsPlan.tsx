@@ -188,7 +188,7 @@ export function DraftSavingsPlan({
                 <input
                   type="number"
                   min={0}
-                  step={500}
+                  step="any"
                   value={targetSavingsInr}
                   onChange={(e) => setTargetSavingsInr(Math.max(0, Number(e.target.value) || 0))}
                   aria-label="Custom monthly savings target in INR"

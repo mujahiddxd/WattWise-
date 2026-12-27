@@ -204,7 +204,7 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
         <TopNav />
       </div>
 
-      <main className="mx-auto max-w-5xl space-y-6 px-4 py-6 md:px-6">
+      <main className="mx-auto max-w-5xl space-y-6 px-4 pt-6 pb-28 md:px-6">
         {/* Export Toolbar */}
         <div className="no-print flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -704,89 +704,7 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
             )}
           </section>
 
-          {/* Sections 8–12: Actions, Simulation, Comparisons & Recovery */}
-          {activeModel || availableActions.length > 0 ? (
-            <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div className={`border-2 border-[#0A0A0A] bg-white p-4 space-y-2 ${!simResult ? "md:col-span-2" : ""}`}>
-                <h3 className="font-display text-sm font-bold uppercase tracking-wider">
-                  8–9 & 12. Draft Savings Plan & Recovery Summary
-                </h3>
-                {availableActions.length > 0 ? (
-                  <ul className="space-y-1.5 text-xs">
-                    {availableActions.map((act) => {
-                      const applied = appliedActionIds.includes(act.id);
-                      return (
-                        <li key={act.id} className="flex items-start gap-1.5">
-                          <CheckCircle2
-                            className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
-                              applied ? "text-[#22C55E]" : "text-[#404040]/40"
-                            }`}
-                          />
-                          <span>
-                            <strong>{act.title}</strong> — Est.{" "}
-                            {formatInr(act.projectedMonthlySavingsInr)}/mo (
-                            {applied ? "IN PLAN" : "available"})
-                          </span>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                ) : (
-                  <p className="font-mono text-xs text-[#404040]">
-                    No automated appliance shutdown or BLDC fan actions triggered for this building model.
-                  </p>
-                )}
-                <div className="border-t border-[#0A0A0A]/30 pt-2 font-mono text-xs">
-                  Applied Investment: <strong>{formatInr(totalInv)}</strong> · Est. Monthly:{" "}
-                  <strong>{formatInr(totalMonthlySav)}/mo</strong> · Payback:{" "}
-                  <strong>{paybackLabel}</strong>
-                </div>
-              </div>
-
-              {(simResult || appliedActs.length > 0) && (
-                <div className="border-2 border-[#0A0A0A] bg-[#22C55E]/15 p-4 space-y-2">
-                  <h3 className="font-display text-sm font-bold uppercase tracking-wider">
-                    11. Live Projected Savings ({billingCycleDays}d Cycle)
-                  </h3>
-                  <div className="space-y-1 font-mono text-xs">
-                    {simResult && (
-                      <>
-                        <div className="flex justify-between">
-                          <span>Original Consumption</span>
-                          <span>
-                            {simResult.baselineMonthlyKwh} kWh ({formatInr(simResult.baselineMonthlyCostInr)})
-                          </span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span>Simulated Consumption</span>
-                          <span className="font-bold text-[#3B82F6]">
-                            {simResult.simulatedMonthlyKwh} kWh ({formatInr(simResult.simulatedMonthlyCostInr)})
-                          </span>
-                        </div>
-                      </>
-                    )}
-                    <div className="border-t border-[#0A0A0A]/30 pt-1 flex justify-between text-sm font-bold">
-                      <span>Est. Monthly Savings</span>
-                      <span>{formatInr(effectiveMonthlySav)}/mo</span>
-                    </div>
-                    <div className="flex justify-between font-bold">
-                      <span>Est. Annual Savings</span>
-                      <span>{formatInr(effectiveMonthlySav * 12)}/yr</span>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </section>
-          ) : (
-            <section className="border-2 border-dashed border-[#0A0A0A]/60 bg-[#F4F1EA] p-4 font-mono text-xs">
-              <strong>8–12. Building-Level Bills Mode:</strong> No custom actions or appliance inventory drafted yet.{" "}
-              <Link href="/savings" className="no-print font-bold underline">
-                Draft Savings Plan →
-              </Link>
-            </section>
-          )}
-
-          {/* Section 10: AC Comparison snapshot */}
+          {/* Section 10: AC Comparison snapshot (rendered before Section 11) */}
           {sampleAc && acOpts.length > 0 && (
             <section className="space-y-2">
               <h3 className="font-display text-sm font-bold uppercase tracking-wider border-b-2 border-[#0A0A0A] pb-1">
@@ -835,6 +753,111 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
                   </tbody>
                 </table>
               </div>
+            </section>
+          )}
+
+          {/* Sections 8–9, 11–12: Actions, Simulation & Recovery */}
+          {activeModel || availableActions.length > 0 ? (
+            <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div className={`border-2 border-[#0A0A0A] bg-white p-4 space-y-2 ${!simResult && appliedActs.length === 0 ? "md:col-span-2" : ""}`}>
+                <h3 className="font-display text-sm font-bold uppercase tracking-wider">
+                  8–9 & 12. Draft Savings Plan & Recovery Summary
+                </h3>
+                {availableActions.length > 0 ? (
+                  <ul className="space-y-1.5 text-xs">
+                    {availableActions.map((act) => {
+                      const applied = appliedActionIds.includes(act.id);
+                      return (
+                        <li key={act.id} className="flex items-start gap-1.5">
+                          <CheckCircle2
+                            className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
+                              applied ? "text-[#22C55E]" : "text-[#404040]/40"
+                            }`}
+                          />
+                          <span>
+                            <strong>{act.title}</strong> — Est.{" "}
+                            {formatInr(act.projectedMonthlySavingsInr)}/mo (
+                            {applied ? "IN PLAN" : "available"})
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : (
+                  <p className="font-mono text-xs text-[#404040]">
+                    No automated appliance shutdown or BLDC fan actions triggered for this building model.
+                  </p>
+                )}
+                <div className="border-t border-[#0A0A0A]/30 pt-2 font-mono text-xs">
+                  Applied Investment: <strong>{formatInr(totalInv)}</strong> · Est. Monthly:{" "}
+                  <strong>{formatInr(totalMonthlySav)}/mo</strong> · Payback:{" "}
+                  <strong>{paybackLabel}</strong>
+                </div>
+              </div>
+
+              {(simResult || appliedActs.length > 0) && (
+                <div className="border-2 border-[#0A0A0A] bg-[#22C55E]/15 p-4 space-y-2">
+                  <h3 className="font-display text-sm font-bold uppercase tracking-wider">
+                    11. Live Projected Savings ({billingCycleDays}d Cycle)
+                  </h3>
+                  <div className="space-y-1 font-mono text-xs">
+                    {simResult ? (
+                      <>
+                        <div className="flex justify-between">
+                          <span>Original Consumption</span>
+                          <span>
+                            {simResult.baselineMonthlyKwh} kWh ({formatInr(simResult.baselineMonthlyCostInr)})
+                          </span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>Simulated Consumption</span>
+                          <span className="font-bold text-[#3B82F6]">
+                            {simResult.simulatedMonthlyKwh} kWh ({formatInr(simResult.simulatedMonthlyCostInr)})
+                          </span>
+                        </div>
+                        <div className="border-t border-[#0A0A0A]/30 pt-1 flex justify-between text-sm font-bold">
+                          <span>Est. Monthly Savings (Sim)</span>
+                          <span>{formatInr(simResult.projectedMonthlySavingsInr)}/mo</span>
+                        </div>
+                        <div className="flex justify-between font-bold">
+                          <span>Est. Annual Savings (Sim)</span>
+                          <span>{formatInr(simResult.projectedMonthlySavingsInr * 12)}/yr</span>
+                        </div>
+                        {appliedActs.length > 0 &&
+                          Math.abs(totalMonthlySav - simResult.projectedMonthlySavingsInr) >= 1 && (
+                            <div className="mt-2 border-t border-dashed border-[#0A0A0A]/40 pt-1.5 text-[11px] text-[#0A0A0A]">
+                              <div className="flex justify-between font-bold">
+                                <span>Selected Plan ({appliedActs.length} actions)</span>
+                                <span>{formatInr(totalMonthlySav)}/mo</span>
+                              </div>
+                              <p className="text-[10px] text-[#404040]">
+                                Action checklist sums individual estimates; may differ from room-level simulator controls.
+                              </p>
+                            </div>
+                          )}
+                      </>
+                    ) : (
+                      <>
+                        <div className="flex justify-between text-sm font-bold">
+                          <span>Selected Plan Savings</span>
+                          <span>{formatInr(totalMonthlySav)}/mo</span>
+                        </div>
+                        <div className="flex justify-between font-bold">
+                          <span>Est. Annual Savings</span>
+                          <span>{formatInr(totalMonthlySav * 12)}/yr</span>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                </div>
+              )}
+            </section>
+          ) : (
+            <section className="border-2 border-dashed border-[#0A0A0A]/60 bg-[#F4F1EA] p-4 font-mono text-xs">
+              <strong>8–12. Building-Level Bills Mode:</strong> No custom actions or appliance inventory drafted yet.{" "}
+              <Link href="/savings" className="no-print font-bold underline">
+                Draft Savings Plan →
+              </Link>
             </section>
           )}
 

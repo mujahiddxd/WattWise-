@@ -104,7 +104,7 @@ export function SavingsLabClient({ initialData }: SavingsLabClientProps) {
     <div className="min-h-screen bg-canvas text-ink-primary">
       <TopNav />
 
-      <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 md:px-6">
+      <main className="mx-auto max-w-7xl space-y-6 px-4 pt-6 pb-28 md:px-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">

@@ -159,7 +159,7 @@ export function TariffBreakdownPanel() {
                 </label>
                 <input
                   type="number"
-                  step="0.1"
+                  step="any"
                   min="0"
                   value={tariffConfig.energyChargePerKwh}
                   onChange={(e) => updateNum("energyChargePerKwh", e.target.value)}
@@ -172,7 +172,7 @@ export function TariffBreakdownPanel() {
                 </label>
                 <input
                   type="number"
-                  step="50"
+                  step="any"
                   min="0"
                   value={tariffConfig.fixedChargePerCycleInr}
                   onChange={(e) => updateNum("fixedChargePerCycleInr", e.target.value)}
@@ -185,7 +185,7 @@ export function TariffBreakdownPanel() {
                 </label>
                 <input
                   type="number"
-                  step="0.05"
+                  step="any"
                   min="0"
                   value={tariffConfig.fuelAdjustmentChargePerKwh}
                   onChange={(e) => updateNum("fuelAdjustmentChargePerKwh", e.target.value)}
@@ -198,7 +198,7 @@ export function TariffBreakdownPanel() {
                 </label>
                 <input
                   type="number"
-                  step="0.5"
+                  step="any"
                   min="0"
                   value={tariffConfig.electricityDutyPercent}
                   onChange={(e) => updateNum("electricityDutyPercent", e.target.value)}

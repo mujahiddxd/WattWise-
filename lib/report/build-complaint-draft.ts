@@ -77,6 +77,30 @@ export function buildComplaintDraft(input: BuildComplaintDraftInput): GeneratedC
 
   if (input.recipient === "maintenance") {
     const isHi = input.lang === "hi";
+    const syntheticNoticeLocalized =
+      input.dataSourceMode === "hotel_demo"
+        ? isHi
+          ? "[नोट: यह ड्राफ्ट सिंथेटिक डेमो डेटा से बनाया गया है — भेजने से पहले असली बिल रिकॉर्ड जोड़ें।]"
+          : "[NOTE: Generated from SYNTHETIC DEMO DATA for preview — replace with actual bill records before submitting.]"
+        : "";
+    const billSummaryLocalized = isHi
+      ? [
+          `- वर्तमान अवधि: ${currentBill.billLabel} (${currentBill.startDate} से ${currentBill.endDate}, ${currentBill.billingDays} दिन)`,
+          `- बिल खपत: ${currentBill.totalKwh.toLocaleString("en-IN")} kWh (${currentBill.dailyKwh} kWh/दिन औसत)`,
+          `- कुल बिल राशि: ${formatInr(currentBill.totalBillInr)}`,
+          ...(previousBill
+            ? [
+                `- पिछली अवधि: ${previousBill.billLabel} (${previousBill.billingDays} दिन, ${previousBill.totalKwh.toLocaleString("en-IN")} kWh, ${previousBill.dailyKwh} kWh/दिन, ${formatInr(previousBill.totalBillInr)})`,
+              ]
+            : []),
+          ...(attribution
+            ? [
+                `- बिल वृद्धि का बंटवारा: ${formatInr(attribution.totalBillDifferenceInr)} (${formatSignedPct(attribution.totalBillPctChange)}) = ${formatInr(attribution.billingPeriodImpactInr)} (अतिरिक्त दिन) + ${formatInr(attribution.usageIncreaseImpactInr)} (अधिक दैनिक उपयोग) + ${formatInr(attribution.tariffVarianceImpactInr)} (दर अंतर)`,
+              ]
+            : []),
+        ]
+      : billSummaryLines;
+
     const unocc = anomalies.find((a) => a.type === "unoccupied_ac_operation");
     const overnight = anomalies.find((a) => a.type === "overnight_baseload_jump");
     const checklist: string[] = [];
@@ -122,12 +146,12 @@ export function buildComplaintDraft(input: BuildComplaintDraftInput): GeneratedC
       isHi
         ? [
             `आंतरिक निरीक्षण चेकलिस्ट — ${input.buildingName}`,
-            syntheticNotice.trim(),
+            syntheticNoticeLocalized,
             `प्राप्तकर्ता: फ़ैसिलिटी मैनेजर / मेंटेनेंस स्टाफ़ / लाइसेंसधारी इलेक्ट्रीशियन`,
             `दिनांक: ${new Date().toISOString().slice(0, 10)}`,
             "",
             "बिल सारांश:",
-            ...billSummaryLines,
+            ...billSummaryLocalized,
             "",
             "जांच के लिए आवश्यक कदम:",
             ...checklist,
@@ -139,12 +163,12 @@ export function buildComplaintDraft(input: BuildComplaintDraftInput): GeneratedC
           ]
         : [
             `INTERNAL INSPECTION CHECKLIST — ${input.buildingName}`,
-            syntheticNotice.trim(),
+            syntheticNoticeLocalized,
             `Prepared for: Facility Manager / Maintenance Staff / Licensed Electrician`,
             `Date: ${new Date().toISOString().slice(0, 10)}`,
             "",
             "Bill Snapshot:",
-            ...billSummaryLines,
+            ...billSummaryLocalized,
             "",
             "Recommended Physical Inspection Steps:",
             ...checklist,
