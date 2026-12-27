@@ -10,6 +10,9 @@ import { AddCustomDeviceModal } from "./AddCustomDeviceModal";
 import { ConservationSimulator } from "./ConservationSimulator";
 import { BudgetPlanner } from "./BudgetPlanner";
 import { DraftSavingsPlan } from "./DraftSavingsPlan";
+import { ClimateImpactPanel } from "@/components/savings/ClimateImpactPanel";
+import { classifyConservationTag } from "@/lib/calculations/climate";
+import { CLIMATE_STRINGS } from "@/lib/i18n/climate-strings";
 import { useInvestigationStore } from "@/store/investigationStore";
 import { useLanguageStore } from "@/store/languageStore";
 import { APP_STRINGS } from "@/lib/i18n/strings";
@@ -36,12 +39,15 @@ export function SavingsLabClient({ initialData }: SavingsLabClientProps) {
   const lang = useLanguageStore((s) => s.lang);
   const ts = APP_STRINGS[lang].savings;
   const sv = SAVINGS_TWIN_STRINGS[lang].savings;
+  const appLanguage = useInvestigationStore((s) => s.language);
+  const climateCopy = CLIMATE_STRINGS[appLanguage];
 
   const resetToHotelDemo = useInvestigationStore((s) => s.resetToHotelDemo);
   const {
     dataSourceMode,
     uploadedFileName,
     dataset,
+    bills,
     latestBill,
     targetLabel,
     actualBilledDailyKwh,
@@ -207,6 +213,21 @@ export function SavingsLabClient({ initialData }: SavingsLabClientProps) {
           onSelectPhaseActions={handleSelectPhaseActions}
         />
 
+        <ClimateImpactPanel
+          bills={bills}
+          projectedMonthlyKwhReduction={
+            appliedActionIds.length > 0
+              ? availableActions
+                  .filter((a) => appliedActionIds.includes(a.id))
+                  .reduce((sum, a) => sum + a.estimatedMonthlyKwhReduction, 0)
+              : simResult && simResult.projectedMonthlyKwhSavings > 0
+                ? simResult.projectedMonthlyKwhSavings
+                : isBuildingLevelCsvOnly
+                  ? Math.round(actualBilledDailyKwh * 30 * (billCutPct / 100))
+                  : 0
+          }
+        />
+
         {isBuildingLevelCsvOnly ? (
           <section className="card-brutal-hero border-t-[6px] border-t-[#FACC15] bg-white p-6 space-y-5">
             <div className="flex items-start gap-3">
@@ -306,6 +327,9 @@ export function SavingsLabClient({ initialData }: SavingsLabClientProps) {
                             </span>
                             <span className="rounded-full border border-[#0A0A0A] bg-[#FACC15] px-2 py-0.5 font-mono text-[10px] font-bold uppercase">
                               {translatePaybackLabel(action.paybackMonths, lang, "instant")}
+                            </span>
+                            <span className="rounded-full border border-[#0A0A0A] bg-[#F0FDF4] px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#0A0A0A]">
+                              {climateCopy.tags[classifyConservationTag(action)]}
                             </span>
                           </div>
                           <h3 className="font-display text-base font-bold text-[#0A0A0A]">

@@ -37,6 +37,13 @@ import {
   translateAnomalyTitle,
   translatePaybackLabel,
 } from "@/lib/i18n/dynamic-labels";
+import {
+  BEE_BUILDINGS_URL,
+  computeNextBillVerification,
+  estimateCarbonImpact,
+} from "@/lib/calculations/climate";
+import { CLIMATE_STRINGS } from "@/lib/i18n/climate-strings";
+import { useSimulationStore } from "@/store/simulationStore";
 import { useLanguageStore } from "@/store/languageStore";
 import { formatInr, formatSignedPct } from "@/lib/calculations/format";
 
@@ -145,6 +152,24 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
   const appliedActs = availableActions.filter((a) => appliedActionIds.includes(a.id));
   const totalInv = appliedActs.reduce((s, a) => s + a.investmentInr, 0);
   const totalMonthlySav = appliedActs.reduce((s, a) => s + a.projectedMonthlySavingsInr, 0);
+  const totalMonthlyKwhSav =
+    appliedActs.length > 0
+      ? appliedActs.reduce((s, a) => s + a.estimatedMonthlyKwhReduction, 0)
+      : simResult?.projectedMonthlyKwhSavings ?? 0;
+  const appLanguage = useInvestigationStore((s) => s.language);
+  const emissionFactor = useSimulationStore((s) => s.emissionFactorKgPerKwh);
+  const climateCopy = CLIMATE_STRINGS[appLanguage];
+  const monthlyCarbon = estimateCarbonImpact(totalMonthlyKwhSav, emissionFactor);
+  const annualCarbon = estimateCarbonImpact(totalMonthlyKwhSav * 12, emissionFactor);
+  const latestVerification =
+    bills.length >= 2
+      ? computeNextBillVerification({
+          baselineBill: bills[bills.length - 2],
+          verificationBill: bills[bills.length - 1],
+          projectedMonthlyKwhReduction: totalMonthlyKwhSav,
+          emissionFactorKgPerKwh: emissionFactor,
+        })
+      : null;
   const paybackLabel =
     totalInv === 0
       ? translatePaybackLabel(0, summaryLang, "immediate")
@@ -351,6 +376,24 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
                       <strong>{formatInr(totalInv)}</strong> · {t.paybackLabel}{" "}
                       <strong>{paybackLabel}</strong>
                     </p>
+                    {totalMonthlyKwhSav > 0 && (
+                      <p className="font-mono text-[10px] font-bold text-[#166534]">
+                        {climateCopy.reportCo2Line(
+                          monthlyCarbon.kgCo2,
+                          annualCarbon.tonnesCo2,
+                          emissionFactor
+                        )}
+                      </p>
+                    )}
+                    {latestVerification && (
+                      <p className="font-mono text-[10px] text-[#404040]">
+                        {climateCopy.reportVerifiedLine(
+                          latestVerification.baselineBillLabel,
+                          latestVerification.verificationBillLabel,
+                          latestVerification.measuredDeltaPct
+                        )}
+                      </p>
+                    )}
                   </>
                 ) : (
                   <p className="font-mono text-xs text-[#404040]">
@@ -727,10 +770,17 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
           {/* Section 13: Assumptions & BEE */}
           <footer className="border-t-2 border-[#0A0A0A] pt-4 space-y-1 font-mono text-[11px] text-[#404040]">
             <p>
-              <strong>13. Assumptions & Research Anchor:</strong> BEE Energy Efficiency in
-              Buildings (https://beeindia.gov.in/show_content.php?level=1&lid=5&ls_id=111). Setpoint
-              savings (~{beeSetpointPctPerDegree}%/°C) and ₹{ratePerKwh}/kWh tariff are editable
-              assumptions.
+              <strong>13. {climateCopy.reportBeePrefix}</strong>{" "}
+              <a
+                href={BEE_BUILDINGS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-bold underline hover:text-[#3B82F6]"
+              >
+                BEE Energy Efficiency in Buildings
+              </a>{" "}
+              · Setpoint savings (~{beeSetpointPctPerDegree}%/°C), CEA v22.0 ({emissionFactor}{" "}
+              kg CO₂/kWh), and ₹{ratePerKwh}/kWh tariff are editable assumptions.
             </p>
             <p>
               Monthly bills cannot independently establish equipment defects; physical inspection by

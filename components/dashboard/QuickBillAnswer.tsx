@@ -14,6 +14,9 @@ import {
 import { formatInr, formatSignedPct } from "@/lib/calculations/format";
 import { useLanguageStore } from "@/store/languageStore";
 import { useInvestigationStore } from "@/store/investigationStore";
+import { useSimulationStore } from "@/store/simulationStore";
+import { estimateCarbonImpact } from "@/lib/calculations/climate";
+import { CLIMATE_STRINGS } from "@/lib/i18n/climate-strings";
 import { UI_COPY } from "@/lib/i18n/translations";
 import { PAGE_STRINGS } from "@/lib/i18n/page-strings";
 import type { AttributionResult, NormalizedBillRecord } from "@/types";
@@ -32,7 +35,14 @@ export function QuickBillAnswer({
   const lang = useLanguageStore((s) => s.lang);
   const qa = PAGE_STRINGS[lang].quickAnswer;
   const language = useInvestigationStore((s) => s.language);
+  const emissionFactor = useSimulationStore((s) => s.emissionFactorKgPerKwh);
   const copy = UI_COPY[language];
+  const climateCopy = CLIMATE_STRINGS[language];
+  const excessUsageKwh =
+    attribution.usageIncreaseImpactInr > 0 && currentBill.effectiveRatePerKwh > 0
+      ? Math.round(attribution.usageIncreaseImpactInr / currentBill.effectiveRatePerKwh)
+      : Math.max(0, Math.round((currentBill.dailyKwh - previousBill.dailyKwh) * currentBill.billingDays));
+  const excessCarbon = estimateCarbonImpact(excessUsageKwh, emissionFactor);
   const totalDiff = attribution.totalBillDifferenceInr;
   const absTotal = Math.max(
     Math.abs(attribution.billingPeriodImpactInr) +
@@ -168,6 +178,16 @@ export function QuickBillAnswer({
                 </div>
               )}
             </div>
+
+            {excessCarbon.kwh > 0 && (
+              <p className="font-mono text-[11px] text-[#404040]">
+                {climateCopy.dashboardExcessCo2(
+                  excessCarbon.kgCo2,
+                  excessCarbon.kwh,
+                  emissionFactor
+                )}
+              </p>
+            )}
           </div>
         )}
 
