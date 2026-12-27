@@ -50,6 +50,26 @@ describe("Report / Send Finding draft generator", () => {
     expect(draft.body).toContain("do NOT confirm a broken appliance");
   });
 
+  it("generates Hindi maintenance checklist preserving exact room numbers and rupee values", () => {
+    const draftHi = buildComplaintDraft({
+      recipient: "maintenance",
+      discomId: "adani-mumbai",
+      buildingName: dataset.building.name,
+      currentBill: currBill,
+      previousBill: prevBill,
+      attribution,
+      anomalies,
+      dataSourceMode: "hotel_demo",
+      lang: "hi",
+    });
+
+    expect(draftHi.body).toContain("आंतरिक निरीक्षण चेकलिस्ट");
+    expect(draftHi.body).toContain("204, 207, 302, 305");
+    expect(draftHi.body).toContain("00:00–05:00");
+    expect(draftHi.body).toContain("₹12,000");
+    expect(draftHi.body).toContain("₹6,000");
+  });
+
   it("generates a CGRF / National Consumer Helpline escalation draft with ticket number and verified URL", () => {
     const draft = buildComplaintDraft({
       recipient: "cgrf_nch",

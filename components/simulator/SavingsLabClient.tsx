@@ -11,6 +11,8 @@ import { ConservationSimulator } from "./ConservationSimulator";
 import { BudgetPlanner } from "./BudgetPlanner";
 import { DraftSavingsPlan } from "./DraftSavingsPlan";
 import { useInvestigationStore } from "@/store/investigationStore";
+import { useLanguageStore } from "@/store/languageStore";
+import { APP_STRINGS } from "@/lib/i18n/strings";
 import {
   useActiveInvestigationModel,
   type HotelPageInitialData,
@@ -26,6 +28,8 @@ interface SavingsLabClientProps {
 export function SavingsLabClient({ initialData }: SavingsLabClientProps) {
   const [addDeviceOpen, setAddDeviceOpen] = useState(false);
   const [billCutPct, setBillCutPct] = useState<number>(10);
+  const lang = useLanguageStore((s) => s.lang);
+  const ts = APP_STRINGS[lang].savings;
 
   const resetToHotelDemo = useInvestigationStore((s) => s.resetToHotelDemo);
   const {
@@ -93,7 +97,7 @@ export function SavingsLabClient({ initialData }: SavingsLabClientProps) {
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="border border-[#0A0A0A] bg-[#FACC15] px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase">
-                Projected Estimates Only · Not Measured Reductions
+                {ts.badge}
               </span>
               {activeModel?.origin === "uploaded_room_csv" && (
                 <span className="border border-[#0A0A0A] bg-[#22C55E] px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase">
@@ -117,7 +121,7 @@ export function SavingsLabClient({ initialData }: SavingsLabClientProps) {
               )}
             </div>
             <h1 className="mt-1 font-display text-3xl font-bold uppercase tracking-tight">
-              Savings Lab
+              {ts.heading}
             </h1>
           </div>
 
@@ -135,7 +139,7 @@ export function SavingsLabClient({ initialData }: SavingsLabClientProps) {
             <div className="card-brutal flex flex-wrap items-center gap-4 px-4 py-2.5 font-mono text-xs">
               <div>
                 <span className="text-[10px] uppercase text-[#404040]">
-                  Modelled (30d · ₹{ratePerKwh}/kWh)
+                  {ts.original30d} · ₹{ratePerKwh}/kWh
                 </span>
                 <p className="text-base font-bold">
                   {formatInr(simResult.baselineMonthlyCostInr)}
@@ -143,7 +147,7 @@ export function SavingsLabClient({ initialData }: SavingsLabClientProps) {
               </div>
               <div className="h-8 w-[2px] bg-[#0A0A0A]" />
               <div>
-                <span className="text-[10px] uppercase text-[#404040]">Simulated (30d)</span>
+                <span className="text-[10px] uppercase text-[#404040]">{ts.simulated30d}</span>
                 <p className="text-base font-bold text-[#3B82F6]">
                   {formatInr(simResult.simulatedMonthlyCostInr)}
                 </p>
@@ -151,7 +155,7 @@ export function SavingsLabClient({ initialData }: SavingsLabClientProps) {
               <div className="h-8 w-[2px] bg-[#0A0A0A]" />
               <div>
                 <span className="text-[10px] uppercase text-[#404040]">
-                  Est. Monthly Savings
+                  {ts.estMonthlySavings}
                 </span>
                 <p className="text-base font-bold text-[#22C55E]">
                   {formatInr(simResult.projectedMonthlySavingsInr)}/mo

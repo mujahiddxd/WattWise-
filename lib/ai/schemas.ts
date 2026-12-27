@@ -29,6 +29,7 @@ export const AgentFindingSchema = z.object({
 export const InvestigateRequestSchema = z.object({
   investigationId: z.string().min(1),
   dataSourceMode: z.enum(["hotel_demo", "uploaded_csv"]),
+  language: z.enum(["en", "hi"]).optional().default("en"),
   normalizedBills: z.array(z.any()).min(1),
   attribution: z.any().nullable(),
   anomalies: z.array(z.any()),

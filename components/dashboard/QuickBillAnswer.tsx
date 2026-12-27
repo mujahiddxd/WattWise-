@@ -13,6 +13,8 @@ import {
   Target,
 } from "lucide-react";
 import { formatInr, formatSignedPct } from "@/lib/calculations/format";
+import { useLanguageStore } from "@/store/languageStore";
+import { PAGE_STRINGS } from "@/lib/i18n/page-strings";
 import type { AttributionResult, DetectedAnomaly, NormalizedBillRecord } from "@/types";
 
 interface QuickBillAnswerProps {
@@ -28,6 +30,8 @@ export function QuickBillAnswer({
   attribution,
   anomalies = [],
 }: QuickBillAnswerProps) {
+  const lang = useLanguageStore((s) => s.lang);
+  const qa = PAGE_STRINGS[lang].quickAnswer;
   const totalDiff = attribution.totalBillDifferenceInr;
   const absTotal = Math.max(
     Math.abs(attribution.billingPeriodImpactInr) +
@@ -58,7 +62,7 @@ export function QuickBillAnswer({
         <div className="flex items-center gap-2">
           <Zap className="h-5 w-5 fill-[#0A0A0A] text-[#0A0A0A]" />
           <h2 className="font-display text-base font-bold uppercase tracking-tight text-[#0A0A0A]">
-            Quick Answer · Why Your Bill Changed
+            {qa.header}
           </h2>
         </div>
         <span className="border-2 border-[#0A0A0A] bg-white px-2.5 py-0.5 font-mono text-xs font-bold text-[#0A0A0A]">
@@ -72,7 +76,7 @@ export function QuickBillAnswer({
         <div className="grid grid-cols-1 items-center gap-4 rounded-2xl border-2 border-[#0A0A0A] bg-[#F4F1EA] p-4 md:grid-cols-[1fr_minmax(180px,1.1fr)_1fr] md:p-5">
           <div className="rounded-xl border-2 border-[#0A0A0A] bg-white p-3.5 shadow-[3px_3px_0px_#0A0A0A]">
             <p className="font-mono text-[11px] font-bold uppercase text-[#404040]">
-              Previous · {previousBill.billLabel}
+              {qa.previous} · {previousBill.billLabel}
             </p>
             <p className="mt-0.5 font-display text-3xl font-bold text-[#0A0A0A]">
               {formatInr(previousBill.totalBillInr)}
@@ -80,7 +84,7 @@ export function QuickBillAnswer({
             <p className="mt-1 flex flex-wrap items-center gap-3 font-mono text-xs text-[#404040]">
               <span className="inline-flex items-center gap-1">
                 <Calendar className="h-3.5 w-3.5" />
-                {previousBill.billingDays} days
+                {previousBill.billingDays} {qa.days}
               </span>
               <span className="inline-flex items-center gap-1">
                 <Zap className="h-3.5 w-3.5" />
@@ -113,7 +117,7 @@ export function QuickBillAnswer({
 
           <div className="rounded-xl border-2 border-[#0A0A0A] bg-white p-3.5 shadow-[3px_3px_0px_#0A0A0A] md:text-right">
             <p className="font-mono text-[11px] font-bold uppercase text-[#404040]">
-              Current · {currentBill.billLabel}
+              {qa.current} · {currentBill.billLabel}
             </p>
             <p className="mt-0.5 font-display text-3xl font-bold text-[#0A0A0A]">
               {formatInr(currentBill.totalBillInr)}
@@ -121,7 +125,7 @@ export function QuickBillAnswer({
             <p className="mt-1 flex flex-wrap items-center gap-3 font-mono text-xs text-[#404040] md:justify-end">
               <span className="inline-flex items-center gap-1">
                 <Calendar className="h-3.5 w-3.5" />
-                {currentBill.billingDays} days
+                {currentBill.billingDays} {qa.days}
               </span>
               <span className="inline-flex items-center gap-1 font-bold text-[#0A0A0A]">
                 <TrendingUp className="h-3.5 w-3.5 text-[#FF4D4D]" />
@@ -135,8 +139,8 @@ export function QuickBillAnswer({
         {totalDiff !== 0 && (
           <div className="space-y-2.5">
             <div className="flex items-center justify-between font-mono text-xs font-bold uppercase text-[#404040]">
-              <span>Where the {formatInr(Math.abs(totalDiff))} difference came from</span>
-              <span>100% Accounted</span>
+              <span>{qa.whereCameFrom(formatInr(Math.abs(totalDiff)))}</span>
+              <span>{qa.accounted100}</span>
             </div>
 
             <div className="flex h-9 w-full overflow-hidden rounded-full border-2 border-[#0A0A0A] bg-[#F4F1EA] shadow-[2px_2px_0px_#0A0A0A]">
@@ -144,27 +148,27 @@ export function QuickBillAnswer({
                 <div
                   style={{ width: `${daysPct}%` }}
                   className="flex items-center justify-center bg-[#FACC15] font-mono text-[11px] font-bold text-[#0A0A0A]"
-                  title={`Extra Billing Days: ${formatInr(attribution.billingPeriodImpactInr)}`}
+                  title={`${qa.billingDaysLabel}: ${formatInr(attribution.billingPeriodImpactInr)}`}
                 >
-                  {daysPct >= 15 ? `${daysPct}% Days` : ""}
+                  {daysPct >= 15 ? qa.barDays(daysPct) : ""}
                 </div>
               )}
               {usagePct > 0 && (
                 <div
                   style={{ width: `${usagePct}%` }}
                   className="flex items-center justify-center border-l-2 border-[#0A0A0A] bg-[#FF4D4D] font-mono text-[11px] font-bold text-[#0A0A0A]"
-                  title={`Higher Daily Use: ${formatInr(attribution.usageIncreaseImpactInr)}`}
+                  title={`${qa.dailyUseLabel}: ${formatInr(attribution.usageIncreaseImpactInr)}`}
                 >
-                  {usagePct >= 15 ? `${usagePct}% Daily Use` : ""}
+                  {usagePct >= 15 ? qa.barDailyUse(usagePct) : ""}
                 </div>
               )}
               {ratePct > 0 && (
                 <div
                   style={{ width: `${ratePct}%` }}
                   className="flex items-center justify-center border-l-2 border-[#0A0A0A] bg-[#3B82F6] font-mono text-[11px] font-bold text-white"
-                  title={`Rate Change: ${formatInr(attribution.tariffVarianceImpactInr)}`}
+                  title={`${qa.rateChangeLabel}: ${formatInr(attribution.tariffVarianceImpactInr)}`}
                 >
-                  {ratePct >= 15 ? `${ratePct}% Rate` : ""}
+                  {ratePct >= 15 ? qa.barRate(ratePct) : ""}
                 </div>
               )}
             </div>
@@ -179,15 +183,13 @@ export function QuickBillAnswer({
             </span>
             <div>
               <p className="font-mono text-[11px] font-bold uppercase text-[#404040]">
-                Billing Days ({extraDays >= 0 ? `+${extraDays}d` : `${extraDays}d`})
+                {qa.billingDaysLabel} ({extraDays >= 0 ? `+${extraDays}d` : `${extraDays}d`})
               </p>
               <p className="font-display text-lg font-bold text-[#0A0A0A]">
                 {formatInr(attribution.billingPeriodImpactInr)}
               </p>
               <p className="text-xs text-[#404040]">
-                {extraDays > 0
-                  ? "Normal — bill covered more days."
-                  : "Bill period length impact."}
+                {extraDays > 0 ? qa.extraDaysNormal : qa.periodLengthImpact}
               </p>
             </div>
           </div>
@@ -198,15 +200,15 @@ export function QuickBillAnswer({
             </span>
             <div>
               <p className="font-mono text-[11px] font-bold uppercase text-[#404040]">
-                Daily Electricity Use
+                {qa.dailyUseLabel}
               </p>
               <p className="font-display text-lg font-bold text-[#0A0A0A]">
                 {formatInr(attribution.usageIncreaseImpactInr)}
               </p>
               <p className="text-xs text-[#404040]">
                 {attribution.usageIncreaseImpactInr > 0
-                  ? `Using ${formatSignedPct(attribution.dailyKwhPctChange)} more per day.`
-                  : "Daily usage stayed steady or dropped."}
+                  ? qa.dailyUseHigher(formatSignedPct(attribution.dailyKwhPctChange))
+                  : qa.dailyUseSteady}
               </p>
             </div>
           </div>
@@ -217,15 +219,13 @@ export function QuickBillAnswer({
             </span>
             <div>
               <p className="font-mono text-[11px] font-bold uppercase text-[#404040]">
-                Electricity Rate Change
+                {qa.rateChangeLabel}
               </p>
               <p className="font-display text-lg font-bold text-[#0A0A0A]">
                 {formatInr(attribution.tariffVarianceImpactInr)}
               </p>
               <p className="text-xs text-[#404040]">
-                {attribution.tariffVarianceImpactInr === 0
-                  ? "Same rate per unit as last month."
-                  : "Per-unit tariff rate shifted."}
+                {attribution.tariffVarianceImpactInr === 0 ? qa.sameRate : qa.rateShifted}
               </p>
             </div>
           </div>
@@ -236,14 +236,14 @@ export function QuickBillAnswer({
           <div className="flex flex-wrap items-center gap-2 border-2 border-[#0A0A0A] bg-[#FFF3C4] px-3.5 py-2.5 font-mono text-xs">
             <span className="inline-flex items-center gap-1.5 font-bold uppercase text-[#0A0A0A]">
               <AlertTriangle className="h-3.5 w-3.5 text-[#FF4D4D]" />
-              Clues Spotted:
+              {qa.cluesSpotted}
             </span>
             {subFindings.map((sf) => (
               <span
                 key={sf.id}
                 className="border border-[#0A0A0A] bg-white px-2 py-0.5 text-[11px] font-bold"
               >
-                {sf.title}
+                {qa.anomalyTitles[sf.type] ?? sf.title}
                 {sf.affectedRoomNumbers && sf.affectedRoomNumbers.length > 0
                   ? ` (${sf.affectedRoomNumbers.join(", ")})`
                   : ""}
@@ -262,8 +262,9 @@ export function QuickBillAnswer({
           <p className="inline-flex items-center gap-2 text-sm text-[#404040]">
             <Lightbulb className="h-4 w-4 text-[#A855F7]" />
             <span>
-              Next: Tell our AI about your building &amp; equipment to pinpoint what caused the{" "}
-              <strong>{formatInr(attribution.usageIncreaseImpactInr)}</strong> jump.
+              {qa.nextPromptPrefix}{" "}
+              <strong>{formatInr(attribution.usageIncreaseImpactInr)}</strong>{" "}
+              {qa.nextPromptSuffix}
             </span>
           </p>
           <div className="flex flex-wrap items-center gap-2">
@@ -272,13 +273,13 @@ export function QuickBillAnswer({
               className="btn-secondary inline-flex items-center gap-1.5 px-4 py-2.5 text-xs uppercase"
             >
               <Target className="h-3.5 w-3.5" />
-              Draft Savings Plan
+              {qa.draftSavingsPlan}
             </Link>
             <Link
               href="/investigation"
               className="btn-volt inline-flex items-center gap-2 px-5 py-2.5 text-sm"
             >
-              Describe Building &amp; Ask AI
+              {qa.describeAskAi}
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>

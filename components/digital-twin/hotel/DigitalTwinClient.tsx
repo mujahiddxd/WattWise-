@@ -20,6 +20,8 @@ import { TopNav } from "@/components/ui/TopNav";
 import { EvidenceDrawer } from "@/components/ui/EvidenceDrawer";
 import { useInvestigationStore } from "@/store/investigationStore";
 import { useSimulationStore } from "@/store/simulationStore";
+import { useLanguageStore } from "@/store/languageStore";
+import { APP_STRINGS } from "@/lib/i18n/strings";
 import { computeHotelSimulation, ROOM_STATUS_COLORS } from "@/lib/simulation/hotel-sim";
 import { mergeCustomDevicesIntoModel } from "@/lib/calculations/brand-catalog";
 import { syncCustomBuildingWithBill } from "@/lib/simulation/custom-building";
@@ -52,6 +54,8 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
   const searchParams = useSearchParams();
   const [builderOpen, setBuilderOpen] = useState(false);
   const [roomCsvOpen, setRoomCsvOpen] = useState(false);
+  const lang = useLanguageStore((s) => s.lang);
+  const td = APP_STRINGS[lang].digitalTwin;
   const [addDeviceOpen, setAddDeviceOpen] = useState(false);
 
   const hydrateFromServer = useInvestigationStore((s) => s.hydrateFromServer);
@@ -275,8 +279,8 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
             >
               <Building2 className="h-4 w-4" />
               {customBuilding && customBuilding.originKind !== "uploaded_room_csv"
-                ? "Edit Custom Building"
-                : "Build Your Own Building"}
+                ? td.editCustom
+                : td.buildOwn}
             </button>
             <button
               type="button"
@@ -284,7 +288,7 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
               className="btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs uppercase"
             >
               <Upload className="h-4 w-4" />
-              Upload Room CSV
+              {td.uploadRoomCsv}
             </button>
             <button
               type="button"
@@ -296,19 +300,19 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
             </button>
             <div className="card-brutal flex items-center gap-4 px-4 py-2 font-mono text-xs">
               <div>
-                <span className="text-[10px] uppercase text-[#404040]">Heat Peaks</span>
+                <span className="text-[10px] uppercase text-[#404040]">{td.flaggedLabel}</span>
                 <p className="font-bold text-[#FF4D4D]">{sim.totals.anomalyRoomCount} rooms</p>
               </div>
               <div className="h-7 w-[2px] bg-[#0A0A0A]" />
               <div>
-                <span className="text-[10px] uppercase text-[#404040]">Est. Monthly Savings</span>
+                <span className="text-[10px] uppercase text-[#404040]">{td.monthlySavingsLabel}</span>
                 <p className="font-bold text-[#3B82F6]">
                   {formatInr(sim.totals.monthlySavingsInr)}/mo
                 </p>
               </div>
               <div className="h-7 w-[2px] bg-[#0A0A0A]" />
               <div>
-                <span className="text-[10px] uppercase text-[#404040]">Est. Annual</span>
+                <span className="text-[10px] uppercase text-[#404040]">{td.annualLabel}</span>
                 <p className="font-bold text-[#22C55E]">
                   {formatInr(sim.totals.annualSavingsInr)}/yr
                 </p>
@@ -346,7 +350,7 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
         <div className="card-brutal flex flex-wrap items-center justify-between gap-3 bg-white p-3">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="mr-1 font-mono text-[10px] font-bold uppercase text-[#404040]">
-              Floor:
+              {td.floorLabel}:
             </span>
             <button
               type="button"
@@ -355,7 +359,7 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
                 selectedFloor === null ? "bg-[#FACC15]" : "bg-white hover:bg-[#F4F1EA]"
               }`}
             >
-              All
+              {td.allFloors}
             </button>
             {floorList.map((f) => (
               <button
@@ -379,7 +383,7 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
                 className="btn-volt inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
               >
                 <Crosshair className="h-3.5 w-3.5" />
-                Inspect Room 204
+                {td.inspectRoom204}
               </button>
             )}
             <button
@@ -390,7 +394,7 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
               }`}
             >
               <Layers className="h-3.5 w-3.5" />
-              Explode
+              {td.explode}
             </button>
             <button
               type="button"
@@ -400,7 +404,7 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
               }`}
             >
               <ThermometerSun className="h-3.5 w-3.5" />
-              Heatmap
+              {td.heatmap}
             </button>
             <div className="flex border-2 border-[#0A0A0A]">
               <button
@@ -430,7 +434,7 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
               className="btn-secondary inline-flex items-center gap-1 px-2.5 py-1.5 text-xs uppercase"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              Reset View
+              {td.resetView}
             </button>
             {Object.keys(roomOverrides).length > 0 && (
               <button
@@ -438,7 +442,7 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
                 onClick={resetSimulation}
                 className="btn-destructive inline-flex items-center gap-1 px-2.5 py-1.5 text-xs uppercase"
               >
-                Reset Sim
+                {td.resetSim}
               </button>
             )}
           </div>

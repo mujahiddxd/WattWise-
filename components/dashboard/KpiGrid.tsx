@@ -1,6 +1,8 @@
 "use client";
 
 import { ExhibitBadge } from "@/components/ui/ExhibitBadge";
+import { useLanguageStore } from "@/store/languageStore";
+import { APP_STRINGS } from "@/lib/i18n/strings";
 import { formatInr, formatSignedPct } from "@/lib/calculations/format";
 import type { AttributionResult, NormalizedBillRecord } from "@/types";
 
@@ -11,43 +13,46 @@ interface KpiGridProps {
 }
 
 export function KpiGrid({ currentBill, previousBill, attribution }: KpiGridProps) {
+  const lang = useLanguageStore((s) => s.lang);
+  const t = APP_STRINGS[lang].kpi;
+
   const cards = [
     {
-      label: "Current Bill",
+      label: t.currentBill,
       value: formatInr(currentBill.totalBillInr),
       sub: `${currentBill.billLabel} · ${currentBill.totalKwh.toLocaleString("en-IN")} kWh`,
       strip: "border-t-[#FF4D4D]",
       exhibitId: attribution?.exhibitIds.currentBill,
     },
     {
-      label: "Previous Bill",
+      label: t.previousBill,
       value: previousBill ? formatInr(previousBill.totalBillInr) : "—",
       sub: previousBill
         ? `${previousBill.billLabel} · ${previousBill.totalKwh.toLocaleString("en-IN")} kWh`
-        : "No prior period",
+        : t.noPriorPeriod,
       strip: "border-t-[#0A0A0A]",
       exhibitId: attribution?.exhibitIds.previousBill,
     },
     {
-      label: "Additional Spend",
+      label: t.additionalSpend,
       value: attribution
         ? `${attribution.totalBillDifferenceInr >= 0 ? "+" : ""}${formatInr(attribution.totalBillDifferenceInr)}`
         : "—",
       sub: attribution
-        ? `Reconciled: ${attribution.isReconciled ? "Exact match" : "Check delta"}`
-        : "Upload ≥2 bills to compare",
+        ? `${attribution.isReconciled ? t.reconciledMatch : "Check delta"}`
+        : t.uploadTwoBills,
       strip: attribution && attribution.totalBillDifferenceInr > 0 ? "border-t-[#FF4D4D]" : "border-t-[#22C55E]",
       exhibitId: attribution?.exhibitIds.totalDifference,
     },
     {
-      label: "Bill Increase",
+      label: t.billIncrease,
       value: attribution ? formatSignedPct(attribution.totalBillPctChange) : "—",
-      sub: "Unnormalized total change",
+      sub: t.unnormalizedNote,
       strip: "border-t-[#FB923C]",
       exhibitId: attribution?.exhibitIds.totalDifference,
     },
     {
-      label: "Normalized Daily Change",
+      label: t.normalizedDailyChange,
       value: attribution ? formatSignedPct(attribution.dailyKwhPctChange) : "—",
       sub: previousBill
         ? `${previousBill.dailyKwh} → ${currentBill.dailyKwh} kWh/day`
@@ -56,10 +61,10 @@ export function KpiGrid({ currentBill, previousBill, attribution }: KpiGridProps
       exhibitId: attribution?.exhibitIds.usageIncreaseImpact,
     },
     {
-      label: "Billing Duration",
-      value: `${currentBill.billingDays} days`,
+      label: t.billingDuration,
+      value: `${currentBill.billingDays} ${t.daysWord}`,
       sub: previousBill
-        ? `${previousBill.billingDays} days prior (${currentBill.billingDays - previousBill.billingDays >= 0 ? "+" : ""}${currentBill.billingDays - previousBill.billingDays} d)`
+        ? `${previousBill.billingDays} ${t.daysWord} (${currentBill.billingDays - previousBill.billingDays >= 0 ? "+" : ""}${currentBill.billingDays - previousBill.billingDays} d)`
         : `${currentBill.startDate} to ${currentBill.endDate}`,
       strip: "border-t-[#3B82F6]",
       exhibitId: attribution?.exhibitIds.billingPeriodImpact,

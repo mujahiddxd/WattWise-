@@ -29,6 +29,9 @@ import {
   MANDATORY_REPORT_DISCLAIMER,
   buildAuditReportMarkdown,
 } from "@/lib/report/build-report-markdown";
+import { SUMMARY_STRINGS } from "@/lib/i18n/summary-strings";
+import { APP_STRINGS } from "@/lib/i18n/strings";
+import { useLanguageStore } from "@/store/languageStore";
 import { formatInr, formatSignedPct } from "@/lib/calculations/format";
 
 interface AuditReportClientProps {
@@ -38,6 +41,10 @@ interface AuditReportClientProps {
 export function AuditReportClient({ initialData }: AuditReportClientProps) {
   const [dossierOpen, setDossierOpen] = useState(false);
   const [reportModalOpen, setReportModalOpen] = useState(false);
+  const summaryLang = useLanguageStore((s) => s.lang);
+  const setSummaryLang = useLanguageStore((s) => s.setLang);
+  const t = SUMMARY_STRINGS[summaryLang];
+  const tr = APP_STRINGS[summaryLang].report;
   const investigationResult = useInvestigationStore((s) => s.investigationResult);
 
   const {
@@ -155,7 +162,7 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
               Step 5 · Executive Summary &amp; Exportable Report
             </p>
             <h1 className="mt-0.5 font-display text-3xl font-bold uppercase tracking-tight">
-              Audit Report
+              {tr.heading}
             </h1>
           </div>
 
@@ -166,7 +173,7 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
               className="btn-secondary inline-flex items-center gap-1.5 bg-[#3B82F6] px-4 py-2.5 text-xs uppercase text-white hover:bg-[#2563EB]"
             >
               <Send className="h-4 w-4" />
-              Report / Send Finding
+              {t.reportFindingBtn}
             </button>
             <button
               type="button"
@@ -174,7 +181,7 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
               className="btn-volt inline-flex items-center gap-1.5 px-4 py-2.5 text-xs"
             >
               <Printer className="h-4 w-4" />
-              Print / Save PDF
+              {tr.printPdf}
             </button>
             <button
               type="button"
@@ -182,7 +189,7 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
               className="btn-secondary inline-flex items-center gap-1.5 px-4 py-2.5 text-xs uppercase"
             >
               <FileText className="h-4 w-4" />
-              Download .MD
+              {tr.downloadMd}
             </button>
             <button
               type="button"
@@ -190,7 +197,7 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
               className="btn-secondary inline-flex items-center gap-1.5 px-4 py-2.5 text-xs uppercase"
             >
               <Download className="h-4 w-4" />
-              Evidence JSON
+              {tr.evidenceJson}
             </button>
           </div>
         </div>
@@ -201,12 +208,34 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
             <div className="flex items-center gap-2">
               <Zap className="h-5 w-5 fill-[#0A0A0A] text-[#0A0A0A]" />
               <h2 className="font-display text-base font-bold uppercase tracking-tight text-[#0A0A0A]">
-                1-Page Executive Summary · {buildingName}
+                {t.title} · {buildingName}
               </h2>
             </div>
-            <span className="border-2 border-[#0A0A0A] bg-white px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase">
-              {Object.keys(activeExhibits).length} Exhibits · ₹{ratePerKwh}/kWh
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="no-print flex border-2 border-[#0A0A0A] bg-white font-mono text-[10px] font-bold">
+                <button
+                  type="button"
+                  onClick={() => setSummaryLang("en")}
+                  className={`px-2 py-0.5 ${
+                    summaryLang === "en" ? "bg-[#0A0A0A] text-[#FACC15]" : "text-[#0A0A0A]"
+                  }`}
+                >
+                  EN
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSummaryLang("hi")}
+                  className={`border-l-2 border-[#0A0A0A] px-2 py-0.5 ${
+                    summaryLang === "hi" ? "bg-[#0A0A0A] text-[#FACC15]" : "text-[#0A0A0A]"
+                  }`}
+                >
+                  हिंदी
+                </button>
+              </div>
+              <span className="border-2 border-[#0A0A0A] bg-white px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase">
+                {Object.keys(activeExhibits).length} {t.exhibitsLabel} · ₹{ratePerKwh}/kWh
+              </span>
+            </div>
           </div>
 
           <div className="space-y-5 p-5 md:p-6">
@@ -214,7 +243,7 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
             <div className="flex items-start gap-2.5 border-2 border-[#0A0A0A] bg-[#FFF3C4] p-3">
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#0A0A0A]" />
               <p className="font-mono text-[11px] font-bold leading-relaxed text-[#0A0A0A]">
-                {MANDATORY_REPORT_DISCLAIMER}
+                {t.disclaimer}
               </p>
             </div>
 
@@ -223,7 +252,7 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
               {/* 1. Bill Change */}
               <div className="border-2 border-[#0A0A0A] bg-[#F4F1EA] p-4 space-y-2">
                 <p className="font-mono text-[10px] font-bold uppercase text-[#404040]">
-                  1. Bill Change
+                  {t.card1Title}
                 </p>
                 {attr ? (
                   <>
@@ -240,7 +269,7 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
                         {attr.currentBillLabel}: <strong>{formatInr(attr.currentBillInr)}</strong>
                       </p>
                       <p className="text-[#404040]">
-                        Days: <strong>{formatInr(attr.billingPeriodImpactInr)}</strong> · Usage:{" "}
+                        {t.daysLabel}: <strong>{formatInr(attr.billingPeriodImpactInr)}</strong> · {t.usageLabel}:{" "}
                         <strong>{formatInr(attr.usageIncreaseImpactInr)}</strong>
                       </p>
                     </div>
@@ -249,7 +278,7 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
                   <p className="font-mono text-xs text-[#404040]">
                     {latestBill
                       ? `${latestBill.billLabel}: ${formatInr(latestBill.totalBillInr)} (${latestBill.dailyKwh} kWh/day)`
-                      : "Single period loaded."}
+                      : t.singlePeriod}
                   </p>
                 )}
               </div>
@@ -257,14 +286,17 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
               {/* 2. Key Findings & Clues */}
               <div className="border-2 border-[#0A0A0A] bg-white p-4 space-y-2">
                 <p className="font-mono text-[10px] font-bold uppercase text-[#404040]">
-                  2. Key Findings
+                  {t.card2Title}
                 </p>
                 <p className="text-xs font-semibold leading-relaxed text-[#0A0A0A]">
-                  {investigationResult
+                  {investigationResult && summaryLang === "en"
                     ? investigationResult.agents.auditor.summary
                     : attr
-                      ? `${formatInr(attr.billingPeriodImpactInr)} came from extra billing days and ${formatInr(attr.usageIncreaseImpactInr)} from higher daily usage.`
-                      : "Add a second billing period to compare month-over-month changes."}
+                      ? t.billChangeExplained(
+                          formatInr(attr.billingPeriodImpactInr),
+                          formatInr(attr.usageIncreaseImpactInr)
+                        )
+                      : t.noSecondPeriod}
                 </p>
                 {subFindings.length > 0 && (
                   <div className="flex flex-wrap gap-1 pt-0.5">
@@ -280,8 +312,10 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
                 )}
                 {businessLoadCheck.items.length > 0 && (
                   <p className="font-mono text-[10px] text-[#404040]">
-                    Entered appliances explain {businessLoadCheck.explainedPct}% of bill (
-                    {businessLoadCheck.perUnitActualWattsAvg} W avg/unit).
+                    {t.enteredAppliancesExplain(
+                      businessLoadCheck.explainedPct,
+                      businessLoadCheck.perUnitActualWattsAvg
+                    )}
                   </p>
                 )}
               </div>
@@ -289,7 +323,7 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
               {/* 3. Savings Plan Impact */}
               <div className="border-2 border-[#0A0A0A] bg-[#22C55E]/15 p-4 space-y-2">
                 <p className="font-mono text-[10px] font-bold uppercase text-[#404040]">
-                  3. Draft Savings Plan
+                  {t.card3Title}
                 </p>
                 {appliedActs.length > 0 || simResult ? (
                   <>
@@ -299,19 +333,21 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
                           ? totalMonthlySav
                           : simResult?.projectedMonthlySavingsInr ?? 0
                       )}
-                      <span className="font-mono text-xs font-bold text-[#404040]">/mo est.</span>
+                      <span className="font-mono text-xs font-bold text-[#404040]">
+                        {t.perMonthEst}
+                      </span>
                     </p>
                     <p className="font-mono text-[11px] text-[#0A0A0A]">
-                      {appliedActs.length} action(s) in plan · Cost{" "}
-                      <strong>{formatInr(totalInv)}</strong> · Payback{" "}
+                      {appliedActs.length} {t.actionsInPlan} · {t.costLabel}{" "}
+                      <strong>{formatInr(totalInv)}</strong> · {t.paybackLabel}{" "}
                       <strong>{paybackLabel}</strong>
                     </p>
                   </>
                 ) : (
                   <p className="font-mono text-xs text-[#404040]">
-                    No actions selected yet — pick actions in{" "}
+                    {t.noActionsSelected}{" "}
                     <Link href="/savings" className="no-print font-bold underline">
-                      Savings Lab
+                      {t.openSavingsLab}
                     </Link>
                     .
                   </p>
@@ -325,9 +361,7 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 font-display text-xs font-bold uppercase tracking-wider">
                     <Target className="h-3.5 w-3.5" />
-                    {appliedActs.length > 0
-                      ? "Your Selected Savings Actions"
-                      : "Top Recommended Actions (Preview)"}
+                    {appliedActs.length > 0 ? t.selectedActionsTitle : t.topActionsTitle}
                   </span>
                   <div className="no-print flex flex-wrap gap-2">
                     {!investigationResult && (
@@ -336,14 +370,14 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
                         className="inline-flex items-center gap-1 font-mono text-[11px] font-bold uppercase underline"
                       >
                         <Lightbulb className="h-3 w-3" />
-                        Run AI Check →
+                        {t.runAiCheck}
                       </Link>
                     )}
                     <Link
                       href="/savings"
                       className="font-mono text-[11px] font-bold uppercase underline"
                     >
-                      Edit Savings Plan →
+                      {t.editSavingsPlan}
                     </Link>
                   </div>
                 </div>
@@ -384,7 +418,7 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
             className="card-brutal flex w-full items-center justify-between bg-white px-5 py-3.5 text-left hover:bg-[#F4F1EA]"
           >
             <span className="font-display text-sm font-bold uppercase tracking-tight">
-              View Full 13-Section Forensic Dossier (Bill Ledger, AI Council, Comparisons &amp; Exhibits)
+              {t.toggleDossier}
             </span>
             {dossierOpen ? <ChevronUp className="h-5 w-5" /> : <ChevronDown className="h-5 w-5" />}
           </button>

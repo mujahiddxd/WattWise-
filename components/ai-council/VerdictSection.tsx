@@ -5,6 +5,8 @@ import { Check, Undo2, AlertCircle, ShieldAlert, CheckCircle2, Send } from "luci
 import { ExhibitBadge } from "@/components/ui/ExhibitBadge";
 import { ReportFindingModal } from "@/components/report/ReportFindingModal";
 import { useInvestigationStore } from "@/store/investigationStore";
+import { useLanguageStore } from "@/store/languageStore";
+import { APP_STRINGS } from "@/lib/i18n/strings";
 import { formatInr } from "@/lib/calculations/format";
 import type { ConservationAction, VerdictRow } from "@/types";
 
@@ -33,6 +35,8 @@ export function VerdictSection({
   const attribution = useInvestigationStore((s) => s.attribution);
   const anomalies = useInvestigationStore((s) => s.anomalies);
   const originalHotelDataset = useInvestigationStore((s) => s.originalHotelDataset);
+  const lang = useLanguageStore((s) => s.lang);
+  const t = APP_STRINGS[lang].investigation;
 
   const totalAppliedMonthlyInr = recommendedActions
     .filter((a) => appliedActionIds.includes(a.id))
@@ -52,7 +56,7 @@ export function VerdictSection({
       <section className="card-brutal-hero overflow-hidden bg-white">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-[#0A0A0A] bg-[#A855F7] px-5 py-3 text-white">
           <h2 className="font-display text-base font-bold uppercase tracking-tight">
-            Summary of What We Found
+            {t.summaryTitle}
           </h2>
           {currentBill && (
             <button
@@ -61,7 +65,7 @@ export function VerdictSection({
               className="btn-volt inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px]"
             >
               <Send className="h-3.5 w-3.5" />
-              Report / Send Finding
+              {t.reportFinding}
             </button>
           )}
         </div>
@@ -117,10 +121,10 @@ export function VerdictSection({
         <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#0A0A0A] bg-[#22C55E] px-5 py-3">
           <div>
             <h2 className="font-display text-base font-bold uppercase tracking-tight text-[#0A0A0A]">
-              Suggested Ways to Save Money (Estimates)
+              {t.actionsTitle}
             </h2>
             <p className="font-mono text-[11px] text-[#0A0A0A]/80">
-              Select actions below to estimate your monthly savings.
+              {t.actionsSubtitle}
             </p>
           </div>
           {appliedActionIds.length > 0 && (
@@ -193,10 +197,10 @@ export function VerdictSection({
                       {isApplied ? (
                         <>
                           <Check className="h-3.5 w-3.5 text-[#22C55E]" />
-                          Applied · <Undo2 className="h-3.5 w-3.5" /> Undo
+                          <Undo2 className="h-3.5 w-3.5" /> {t.appliedUndo}
                         </>
                       ) : (
-                        "Apply Action"
+                        t.applyAction
                       )}
                     </button>
                   </div>

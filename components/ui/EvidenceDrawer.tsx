@@ -3,6 +3,8 @@
 import { useEffect } from "react";
 import { X, FileSpreadsheet, Calculator, Activity, UserCheck, BookOpen } from "lucide-react";
 import { useInvestigationStore } from "@/store/investigationStore";
+import { useLanguageStore } from "@/store/languageStore";
+import { APP_STRINGS } from "@/lib/i18n/strings";
 import type { ExhibitSourceType } from "@/types";
 
 const SOURCE_META: Record<
@@ -22,6 +24,8 @@ export function EvidenceDrawer() {
     s.activeExhibitId ? s.exhibits[s.activeExhibitId] : null
   );
   const closeExhibit = useInvestigationStore((s) => s.closeExhibit);
+  const lang = useLanguageStore((s) => s.lang);
+  const t = APP_STRINGS[lang].evidence;
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -75,21 +79,21 @@ export function EvidenceDrawer() {
         <div className="flex-1 overflow-y-auto p-5 space-y-5">
           <div>
             <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#404040]">
-              Exhibit Title
+              {t.titleLabel}
             </p>
             <h2 className="mt-1 font-display text-xl font-bold tracking-tight text-[#0A0A0A]">
               {exhibit.title}
             </h2>
             {exhibit.billLabel && (
               <p className="mt-1 font-mono text-xs text-[#404040]">
-                Period: {exhibit.billLabel}
+                {t.periodPrefix}: {exhibit.billLabel}
               </p>
             )}
           </div>
 
           <div className="card-brutal p-4">
             <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#404040]">
-              Recorded / Computed Value
+              {t.valueLabel}
             </p>
             <p className="mt-1 tabular-nums-mono text-2xl font-bold text-[#0A0A0A]">
               {String(exhibit.value)}
@@ -97,7 +101,7 @@ export function EvidenceDrawer() {
             </p>
             <div className="mt-2 flex flex-wrap items-center gap-2">
               {exhibit.syntheticData ? (
-                <span className="synthetic-stamp">SYNTHETIC DEMO DATA</span>
+                <span className="synthetic-stamp">{t.syntheticBadge}</span>
               ) : exhibit.sourceType === "bee_guideline" ? (
                 <span className="inline-flex border-2 border-[#0A0A0A] bg-[#A855F7] px-2 py-0.5 font-mono text-[11px] font-bold text-white">
                   PUBLIC REFERENCE
@@ -130,7 +134,7 @@ export function EvidenceDrawer() {
           {exhibit.formula && (
             <div>
               <p className="mb-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#404040]">
-                Deterministic Formula
+                {t.formulaLabel}
               </p>
               <div className="border-2 border-[#0A0A0A] bg-[#0A0A0A] p-3 font-mono text-xs leading-relaxed text-[#22C55E] shadow-[4px_4px_0px_#FACC15]">
                 {exhibit.formula}
@@ -150,7 +154,7 @@ export function EvidenceDrawer() {
 
         <div className="border-t-2 border-[#0A0A0A] bg-white px-5 py-3">
           <p className="font-mono text-[11px] text-[#404040]">
-            Every metric and AI citation maps to a permanent `[E#]` exhibit.
+            {t.footerNote}
           </p>
         </div>
       </aside>

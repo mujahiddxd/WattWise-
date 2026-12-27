@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Zap, Upload } from "lucide-react";
 import MeterHero from "@/components/landing/MeterHero";
+import { LanguageToggle } from "@/components/ui/LanguageToggle";
 import { runHotelInvestigationEngine } from "@/lib/calculations";
 import { formatInr } from "@/lib/calculations/format";
 
@@ -48,7 +49,10 @@ export default function LandingPage() {
             </span>
             <span className="font-display text-xl font-bold uppercase tracking-tight">WATTWISE</span>
           </div>
-          <span className="synthetic-stamp">SYNTHETIC DEMO DATA</span>
+          <div className="flex items-center gap-2">
+            <LanguageToggle compact />
+            <span className="synthetic-stamp">SYNTHETIC DEMO DATA</span>
+          </div>
         </div>
       </header>
 

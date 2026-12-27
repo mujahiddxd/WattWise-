@@ -24,6 +24,8 @@ import {
   estimateEquipmentDefaults,
 } from "@/lib/calculations/business-load-check";
 import { formatInr } from "@/lib/calculations/format";
+import { useLanguageStore } from "@/store/languageStore";
+import { PAGE_STRINGS } from "@/lib/i18n/page-strings";
 import type {
   AcSetpointRange,
   ApplianceRecord,
@@ -121,6 +123,8 @@ export function ContextualQuestionnaire({
   isInvestigating,
   onStartInvestigation,
 }: ContextualQuestionnaireProps) {
+  const lang = useLanguageStore((s) => s.lang);
+  const q = PAGE_STRINGS[lang].questionnaire;
   const [step, setStep] = useState<1 | 2>(1);
 
   const [businessTypeLabel, setBusinessTypeLabel] = useState<string>(
@@ -300,15 +304,15 @@ export function ContextualQuestionnaire({
         <div className="flex items-center gap-2">
           <UserCheck className="h-5 w-5 text-[#0A0A0A]" />
           <h2 className="font-display text-base font-bold uppercase tracking-tight text-[#0A0A0A]">
-            Explain Your Business &amp; Appliances
+            {q.headerTitle}
           </h2>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <span className="border-2 border-[#0A0A0A] bg-[#0A0A0A] px-2 py-0.5 font-mono text-[11px] font-bold uppercase text-[#FACC15]">
-            Step {step} of 2
+            {q.stepOfTwo(step)}
           </span>
           <span className="border-2 border-[#0A0A0A] bg-white px-2 py-0.5 font-mono text-[11px] font-bold uppercase">
-            USER REPORTED ≠ METER EVIDENCE
+            {q.userReportedBadge}
           </span>
         </div>
       </div>
@@ -324,7 +328,7 @@ export function ContextualQuestionnaire({
               : "text-[#404040] hover:bg-white/60"
           }`}
         >
-          1. Explain Your Business / Building
+          {q.tab1}
         </button>
         <button
           type="button"
@@ -335,7 +339,7 @@ export function ContextualQuestionnaire({
               : "text-[#404040] hover:bg-white/60"
           }`}
         >
-          2. Enter Appliances &amp; Check Watts ({enteredAppliances.length})
+          {q.tab2(enteredAppliances.length)}
         </button>
       </div>
 
@@ -348,7 +352,7 @@ export function ContextualQuestionnaire({
                   htmlFor="q-business-label"
                   className="block font-display text-sm font-bold uppercase tracking-tight"
                 >
-                  What is your business, house, or building?
+                  {q.businessLabel}
                 </label>
                 <input
                   id="q-business-label"
@@ -356,18 +360,18 @@ export function ContextualQuestionnaire({
                   maxLength={100}
                   value={businessTypeLabel}
                   onChange={(e) => setBusinessTypeLabel(e.target.value)}
-                  placeholder="e.g. 6-flat apartment building, 3BHK house, 20-seat cafe, dental clinic..."
+                  placeholder={q.businessPlaceholder}
                   className="w-full border-2 border-[#0A0A0A] bg-white px-3 py-2.5 font-mono text-xs font-bold text-[#0A0A0A] shadow-[3px_3px_0px_#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[#FACC15]"
                 />
                 <div className="flex flex-wrap gap-1.5 pt-0.5">
-                  {QUICK_BUSINESS_EXAMPLES.map((ex) => (
+                  {QUICK_BUSINESS_EXAMPLES.map((ex, idx) => (
                     <button
                       key={ex}
                       type="button"
-                      onClick={() => setBusinessTypeLabel(ex)}
+                      onClick={() => setBusinessTypeLabel(q.quickExamples[idx] ?? ex)}
                       className="border border-[#0A0A0A]/50 bg-[#F4F1EA] px-2 py-0.5 font-mono text-[10px] font-bold hover:bg-[#FACC15]"
                     >
-                      {ex}
+                      {q.quickExamples[idx] ?? ex}
                     </button>
                   ))}
                 </div>
@@ -378,21 +382,19 @@ export function ContextualQuestionnaire({
                   htmlFor="q-room-count"
                   className="block font-display text-sm font-bold uppercase tracking-tight"
                 >
-                  Flats / Rooms / Zones (Opt)
+                  {q.unitsLabel}
                 </label>
                 <input
                   id="q-room-count"
                   type="number"
                   min={0}
                   max={500}
-                  placeholder="e.g. 1 for house, 6 for flats"
+                  placeholder={q.unitsPlaceholder}
                   value={roomCountInput}
                   onChange={(e) => setRoomCountInput(e.target.value)}
                   className="w-full border-2 border-[#0A0A0A] bg-white px-3 py-2.5 font-mono text-xs font-bold text-[#0A0A0A] shadow-[3px_3px_0px_#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[#FACC15]"
                 />
-                <p className="font-mono text-[10px] text-[#404040]">
-                  Used to calculate average watts &amp; kWh per flat/unit.
-                </p>
+                <p className="font-mono text-[10px] text-[#404040]">{q.unitsHint}</p>
               </div>
             </div>
 
@@ -402,7 +404,7 @@ export function ContextualQuestionnaire({
                   htmlFor="q-situation-description"
                   className="font-display text-sm font-bold uppercase tracking-tight"
                 >
-                  Explain your business &amp; what happened this month
+                  {q.situationLabel}
                 </label>
                 <span className="font-mono text-[11px] text-[#404040]">
                   {situationDescription.length}/1000
@@ -414,14 +416,14 @@ export function ContextualQuestionnaire({
                 maxLength={1000}
                 value={situationDescription}
                 onChange={(e) => setSituationDescription(e.target.value)}
-                placeholder="Tell us in your own words: operating hours, number of floors/flats, any new machines/events, or what felt unusual..."
+                placeholder={q.situationPlaceholder}
                 className="w-full border-2 border-[#0A0A0A] bg-white px-3 py-2.5 font-mono text-xs text-[#0A0A0A] shadow-[3px_3px_0px_#0A0A0A] placeholder:text-[#404040]/60 focus:outline-none focus:ring-2 focus:ring-[#FACC15]"
               />
             </div>
 
             <div className="space-y-2 border-t-2 border-dashed border-[#0A0A0A]/40 pt-5">
               <p className="font-display text-xs font-bold uppercase tracking-tight text-[#404040]">
-                Optional Quick Tags (What changed?)
+                {q.quickTagsLabel}
               </p>
               <div className="flex flex-wrap gap-2">
                 {PERIOD_CHANGE_OPTIONS.map((opt) => {
@@ -439,7 +441,7 @@ export function ContextualQuestionnaire({
                       }`}
                     >
                       {selected && <Check className="h-3 w-3" />}
-                      {opt.label}
+                      {q.periodChanges[opt.value] ?? opt.label}
                     </button>
                   );
                 })}
@@ -455,10 +457,10 @@ export function ContextualQuestionnaire({
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-display text-sm font-bold uppercase">
-                  Add Any Equipment or Appliance
+                  {q.addEquipmentTitle}
                 </span>
                 <span className="font-mono text-[10px] font-bold uppercase text-[#404040]">
-                  Leave Watts &amp; Hrs blank to auto-estimate
+                  {q.leaveBlankHint}
                 </span>
               </div>
 
@@ -468,7 +470,7 @@ export function ContextualQuestionnaire({
                     type="text"
                     value={draftName}
                     onChange={(e) => setDraftName(e.target.value)}
-                    placeholder="e.g. Split AC, Espresso Machine, Water Pump..."
+                    placeholder={q.appliancePlaceholder}
                     aria-label="Appliance name"
                     className="w-full border-2 border-[#0A0A0A] bg-white px-2.5 py-2 font-mono text-xs font-bold"
                   />
@@ -480,7 +482,7 @@ export function ContextualQuestionnaire({
                     max={500}
                     value={draftQty}
                     onChange={(e) => setDraftQty(e.target.value)}
-                    placeholder="Qty"
+                    placeholder={q.qtyPlaceholder}
                     aria-label="Appliance quantity"
                     className="w-full border-2 border-[#0A0A0A] bg-white px-2.5 py-2 font-mono text-xs font-bold"
                   />
@@ -493,7 +495,7 @@ export function ContextualQuestionnaire({
                     value={draftWatts}
                     onChange={(e) => setDraftWatts(e.target.value)}
                     placeholder={
-                      draftPreviewDefaults ? `~${draftPreviewDefaults.watts}W` : "Watts (opt)"
+                      draftPreviewDefaults ? `~${draftPreviewDefaults.watts}W` : q.wattsPlaceholder
                     }
                     aria-label="Watts per unit (optional)"
                     className="w-full border-2 border-[#0A0A0A] bg-white px-2.5 py-2 font-mono text-xs"
@@ -508,7 +510,7 @@ export function ContextualQuestionnaire({
                     value={draftHours}
                     onChange={(e) => setDraftHours(e.target.value)}
                     placeholder={
-                      draftPreviewDefaults ? `~${draftPreviewDefaults.dailyHours}h/d` : "Hrs/d (opt)"
+                      draftPreviewDefaults ? `~${draftPreviewDefaults.dailyHours}h/d` : q.hrsPlaceholder
                     }
                     aria-label="Daily hours (optional)"
                     className="w-full border-2 border-[#0A0A0A] bg-white px-2.5 py-2 font-mono text-xs"
@@ -533,7 +535,7 @@ export function ContextualQuestionnaire({
                     onClick={() => addAppliance(chip, 1)}
                     className="border border-[#0A0A0A] bg-white px-2 py-0.5 font-mono text-[10px] font-bold hover:bg-[#FACC15]"
                   >
-                    + {chip}
+                    + {q.quickChips[chip] ?? chip}
                   </button>
                 ))}
               </div>
@@ -545,12 +547,12 @@ export function ContextualQuestionnaire({
                 <table className="w-full text-left font-mono text-xs">
                   <thead className="border-b-2 border-[#0A0A0A] bg-[#F4F1EA] uppercase">
                     <tr>
-                      <th className="px-3 py-2">Appliance</th>
-                      <th className="px-3 py-2 text-center">Quantity</th>
-                      <th className="px-3 py-2 text-right">Watts / Unit</th>
-                      <th className="px-3 py-2 text-right">Hrs / Day</th>
-                      <th className="px-3 py-2 text-right">Est. kWh/Day</th>
-                      <th className="px-3 py-2 text-center">Remove</th>
+                      <th className="px-3 py-2">{q.tableAppliance}</th>
+                      <th className="px-3 py-2 text-center">{q.tableQty}</th>
+                      <th className="px-3 py-2 text-right">{q.tableWatts}</th>
+                      <th className="px-3 py-2 text-right">{q.tableHrs}</th>
+                      <th className="px-3 py-2 text-right">{q.tableEstKwh}</th>
+                      <th className="px-3 py-2 text-center">{q.tableRemove}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#0A0A0A]/20 bg-white">
@@ -563,8 +565,8 @@ export function ContextualQuestionnaire({
                           <td className="px-3 py-2">
                             <p className="font-bold">{item.name}</p>
                             <p className="text-[10px] text-[#404040]">
-                              {checked?.totalConnectedWatts.toLocaleString("en-IN")} W connected ·{" "}
-                              {checked?.wattsSource === "estimated" ? "est. watts" : "your watts"}
+                              {checked?.totalConnectedWatts.toLocaleString("en-IN")} {q.connectedSuffix} ·{" "}
+                              {checked?.wattsSource === "estimated" ? q.estWatts : q.yourWatts}
                             </p>
                           </td>
                           <td className="px-3 py-2">
@@ -657,7 +659,7 @@ export function ContextualQuestionnaire({
               </div>
             ) : (
               <div className="border-2 border-dashed border-[#0A0A0A]/50 bg-[#F4F1EA] p-4 font-mono text-xs text-[#404040]">
-                No appliances added yet — tap any quick chip above or type your own equipment to see how many watts &amp; kWh each flat/unit consumes against your bill.
+                {q.emptyAppliances}
               </div>
             )}
 
@@ -675,16 +677,16 @@ export function ContextualQuestionnaire({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 font-display text-xs font-bold uppercase">
                     <Zap className="h-4 w-4" />
-                    Live Bill Check ({parsedUnitCount > 1 ? `${parsedUnitCount} Flats/Units` : "Whole Building"})
+                    {q.liveBillCheckTitle(parsedUnitCount)}
                   </span>
                   <span className="border border-[#0A0A0A] bg-white px-2 py-0.5 text-[10px] font-bold">
-                    {loadCheck.explainedPct}% OF BILL EXPLAINED
+                    {PAGE_STRINGS[lang].investigation.explainedBadge(loadCheck.explainedPct)}
                   </span>
                 </div>
                 <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
                   <div className="border border-[#0A0A0A] bg-white p-2">
                     <span className="block text-[9px] uppercase text-[#404040]">
-                      Your Appliances
+                      {q.yourAppliancesCard}
                     </span>
                     <strong>
                       {loadCheck.modeledDailyKwh} kWh/d ({loadCheck.modeledContinuousWatts} W avg)
@@ -692,7 +694,7 @@ export function ContextualQuestionnaire({
                   </div>
                   <div className="border border-[#0A0A0A] bg-white p-2">
                     <span className="block text-[9px] uppercase text-[#404040]">
-                      Actual Bill
+                      {q.actualBillCard}
                     </span>
                     <strong>
                       {loadCheck.actualBilledDailyKwh} kWh/d ({loadCheck.actualBillContinuousWatts} W avg)
@@ -700,7 +702,7 @@ export function ContextualQuestionnaire({
                   </div>
                   <div className="border border-[#0A0A0A] bg-white p-2">
                     <span className="block text-[9px] uppercase text-[#404040]">
-                      Per Flat / Unit Avg
+                      {q.perFlatCard}
                     </span>
                     <strong>
                       {loadCheck.perUnitActualDailyKwh} kWh/d ({loadCheck.perUnitActualWattsAvg} W)
@@ -708,7 +710,7 @@ export function ContextualQuestionnaire({
                   </div>
                   <div className="border border-[#0A0A0A] bg-white p-2">
                     <span className="block text-[9px] uppercase text-[#404040]">
-                      Est. Monthly Cost
+                      {q.estMonthlyCard}
                     </span>
                     <strong>{formatInr(loadCheck.modeledDailyKwh * 30 * ratePerKwh)}/mo</strong>
                   </div>
@@ -725,7 +727,7 @@ export function ContextualQuestionnaire({
                     htmlFor="q-ac-setpoint"
                     className="block font-display text-xs font-bold uppercase tracking-tight"
                   >
-                    Typical AC Temperature (Optional)
+                    {q.acSetpointLabel}
                   </label>
                   <select
                     id="q-ac-setpoint"
@@ -735,7 +737,7 @@ export function ContextualQuestionnaire({
                   >
                     {AC_SETPOINT_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
-                        {opt.label}
+                        {opt.value === "no_ac" ? q.noAcLabel : opt.label}
                       </option>
                     ))}
                   </select>
@@ -747,7 +749,7 @@ export function ContextualQuestionnaire({
                   htmlFor="q-maintenance-status"
                   className="block font-display text-xs font-bold uppercase tracking-tight"
                 >
-                  Last Equipment Servicing (Optional)
+                  {q.maintenanceLabel}
                 </label>
                 <select
                   id="q-maintenance-status"
@@ -757,7 +759,7 @@ export function ContextualQuestionnaire({
                 >
                   {MAINTENANCE_STATUS_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
-                      {opt.label}
+                      {q.maintenanceOptions[opt.value] ?? opt.label}
                     </option>
                   ))}
                 </select>
@@ -774,7 +776,7 @@ export function ContextualQuestionnaire({
             className="btn-secondary inline-flex items-center gap-1.5 px-4 py-2.5 text-xs uppercase disabled:opacity-50"
           >
             <SkipForward className="h-3.5 w-3.5" />
-            Skip &amp; Check Bill Only
+            {q.skipBtn}
           </button>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -786,7 +788,7 @@ export function ContextualQuestionnaire({
                 className="btn-secondary inline-flex items-center gap-1.5 px-4 py-2.5 text-xs uppercase disabled:opacity-50"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
-                Back
+                {q.backBtn}
               </button>
             )}
             {step === 1 ? (
@@ -795,7 +797,7 @@ export function ContextualQuestionnaire({
                 onClick={() => setStep(2)}
                 className="btn-volt inline-flex items-center gap-2 px-5 py-2.5 text-sm"
               >
-                Next: Enter Appliances
+                {q.nextBtn}
                 <ArrowRight className="h-4 w-4" />
               </button>
             ) : (
@@ -805,9 +807,7 @@ export function ContextualQuestionnaire({
                 onClick={handleSubmit}
                 className="btn-volt inline-flex items-center gap-2 px-6 py-3 text-sm disabled:opacity-50"
               >
-                {isInvestigating
-                  ? "Checking Your Bill & Appliances..."
-                  : "Check Bill & Run AI Analysis"}
+                {isInvestigating ? q.submittingBtn : q.submitBtn}
                 <ArrowRight className="h-4 w-4" />
               </button>
             )}

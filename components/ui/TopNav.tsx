@@ -4,8 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Zap, Check } from "lucide-react";
 import { useInvestigationStore } from "@/store/investigationStore";
-
 import { useSimulationStore } from "@/store/simulationStore";
+import { useLanguageStore } from "@/store/languageStore";
+import { APP_STRINGS } from "@/lib/i18n/strings";
+import { LanguageToggle } from "./LanguageToggle";
 
 interface StepItem {
   label: string;
@@ -25,6 +27,8 @@ export function TopNav() {
   const dataSourceMode = useInvestigationStore((s) => s.dataSourceMode);
   const uploadedFileName = useInvestigationStore((s) => s.uploadedFileName);
   const customBuilding = useSimulationStore((s) => s.customBuilding);
+  const lang = useLanguageStore((s) => s.lang);
+  const t = APP_STRINGS[lang].nav;
 
   const showDigitalTwin = dataSourceMode === "hotel_demo" || customBuilding !== null;
   const visibleSteps = ALL_STEPS.filter(
@@ -65,19 +69,20 @@ export function TopNav() {
                     <Check className="h-2.5 w-2.5 text-[#0A0A0A]" />
                   </span>
                 )}
-                {idx + 1}. {step.label}
+                {idx + 1}. {t.steps[step.href] ?? step.label}
               </Link>
             );
           })}
         </nav>
 
         <div className="flex items-center gap-2">
+          <LanguageToggle compact />
           {dataSourceMode === "uploaded_csv" ? (
             <span className="inline-flex items-center border-2 border-[#0A0A0A] bg-[#3B82F6] px-2 py-0.5 font-mono text-xs font-bold text-white">
-              CSV: {uploadedFileName ?? "UPLOADED"}
+              {t.csvPrefix}: {uploadedFileName ?? "UPLOADED"}
             </span>
           ) : (
-            <span className="synthetic-stamp">SYNTHETIC DEMO DATA</span>
+            <span className="synthetic-stamp">{t.syntheticStamp}</span>
           )}
         </div>
       </div>

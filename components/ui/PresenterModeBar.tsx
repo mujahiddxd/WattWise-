@@ -5,6 +5,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { Presentation, ChevronLeft, ChevronRight, RotateCcw, X } from "lucide-react";
 import { useInvestigationStore } from "@/store/investigationStore";
 import { useSimulationStore } from "@/store/simulationStore";
+import { useLanguageStore } from "@/store/languageStore";
+import { APP_STRINGS } from "@/lib/i18n/strings";
 
 const DEMO_ROUTES = [
   { key: "1", label: "Overview", href: "/dashboard" },
@@ -25,6 +27,8 @@ export function PresenterModeBar() {
 
   const resetToHotelDemo = useInvestigationStore((s) => s.resetToHotelDemo);
   const resetSimulation = useSimulationStore((s) => s.resetSimulation);
+  const lang = useLanguageStore((s) => s.lang);
+  const t = APP_STRINGS[lang].presenter;
 
   const currentIdx = DEMO_ROUTES.findIndex((r) => pathname.startsWith(r.href));
 
@@ -68,7 +72,7 @@ export function PresenterModeBar() {
         className="no-print fixed bottom-4 right-4 z-40 inline-flex items-center gap-1.5 border-2 border-[#0A0A0A] bg-[#0A0A0A] px-3 py-2 font-mono text-[11px] font-bold uppercase text-[#FACC15] shadow-[4px_4px_0px_#FACC15] hover:translate-x-[1px] hover:translate-y-[1px]"
       >
         <Presentation className="h-3.5 w-3.5" />
-        Presenter Mode
+        {t.button}
       </button>
     );
   }
@@ -93,7 +97,7 @@ export function PresenterModeBar() {
               <span className="text-[#FACC15] font-bold" style={active ? { color: "#0A0A0A" } : undefined}>
                 [{r.key}]
               </span>
-              <span className="hidden sm:inline">{r.label}</span>
+              <span className="hidden sm:inline">{t.labels[r.href] ?? r.label}</span>
             </button>
           );
         })}
@@ -107,14 +111,14 @@ export function PresenterModeBar() {
         className="inline-flex items-center gap-0.5 border border-white/50 px-2 py-1 font-mono text-[10px] font-bold uppercase hover:bg-white/10"
       >
         <ChevronLeft className="h-3 w-3" />
-        PREV
+        {t.prev}
       </button>
       <button
         type="button"
         onClick={() => goTo(currentIdx >= 0 ? currentIdx + 1 : 0)}
         className="inline-flex items-center gap-0.5 border border-[#FACC15] bg-[#FACC15] px-2 py-1 font-mono text-[10px] font-bold uppercase text-[#0A0A0A]"
       >
-        NEXT
+        {t.next}
         <ChevronRight className="h-3 w-3" />
       </button>
       <button
@@ -123,7 +127,7 @@ export function PresenterModeBar() {
         className="inline-flex items-center gap-1 border border-[#FF4D4D] bg-[#FF4D4D] px-2 py-1 font-mono text-[10px] font-bold uppercase text-[#0A0A0A]"
       >
         <RotateCcw className="h-3 w-3" />
-        RESET
+        {t.reset}
       </button>
       <button
         type="button"

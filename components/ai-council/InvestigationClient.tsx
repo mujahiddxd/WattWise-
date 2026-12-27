@@ -23,6 +23,9 @@ import { CouncilWorkflowAnimation } from "./CouncilWorkflowAnimation";
 import { VerdictSection } from "./VerdictSection";
 import { CausalEvidenceGraph } from "./CausalEvidenceGraph";
 import { useInvestigationStore } from "@/store/investigationStore";
+import { useLanguageStore } from "@/store/languageStore";
+import { APP_STRINGS } from "@/lib/i18n/strings";
+import { PAGE_STRINGS } from "@/lib/i18n/page-strings";
 import {
   useActiveInvestigationModel,
   type HotelPageInitialData,
@@ -53,6 +56,9 @@ const COMPLETED_STATUSES: Record<AgentId, AgentExecutionStatus> = {
 };
 
 export function InvestigationClient({ initialData }: InvestigationClientProps) {
+  const lang = useLanguageStore((s) => s.lang);
+  const ti = APP_STRINGS[lang].investigation;
+  const pi = PAGE_STRINGS[lang].investigation;
   const {
     investigationId,
     dataSourceMode,
@@ -139,6 +145,7 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
           body: JSON.stringify({
             investigationId,
             dataSourceMode,
+            language: lang,
             normalizedBills: activeBills,
             attribution: activeAttr,
             anomalies: activeAnoms,
@@ -183,10 +190,10 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#404040]">
-              Step 2 · Tell Us About Your Building &amp; Get Plain-English Answers
+              {pi.subtitle}
             </p>
             <h1 className="mt-0.5 font-display text-3xl font-bold uppercase tracking-tight">
-              Bill Investigation
+              {ti.heading}
             </h1>
           </div>
 
@@ -196,7 +203,7 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
               className="btn-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs uppercase"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              Back to Overview
+              {ti.backToOverview}
             </Link>
             {investigationResult && (
               <button
@@ -205,7 +212,7 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
                 className="btn-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs uppercase"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                Start New Investigation
+                {ti.startNew}
               </button>
             )}
           </div>
@@ -243,9 +250,7 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
               <Info className="h-4 w-4" />
               {investigationResult.providerLabel}
             </span>
-            <span className="text-[11px] text-[#0A0A0A]">
-              Click any <strong>[E#]</strong> badge to inspect the exact bill or data record.
-            </span>
+            <span className="text-[11px] text-[#0A0A0A]">{pi.clickExhibitBadge}</span>
           </div>
         )}
 
@@ -261,7 +266,7 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
               <div className="flex items-center gap-2 border-b-[3px] border-[#0A0A0A] bg-[#22C55E] px-5 py-3">
                 <CheckCircle2 className="h-5 w-5 text-[#0A0A0A]" />
                 <h2 className="font-display text-base font-bold uppercase tracking-tight text-[#0A0A0A]">
-                  Quick Answer
+                  {pi.quickAnswerTitle}
                 </h2>
               </div>
               <div className="space-y-4 p-5">
@@ -284,20 +289,22 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
                   <div className="border-2 border-[#0A0A0A] bg-[#F4F1EA] p-3.5 font-mono text-xs space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-display text-xs font-bold uppercase text-[#0A0A0A]">
-                        Your Equipment &amp; Per-Unit Wattage Check (
-                        {questionnaireAnswers?.businessTypeLabel?.trim() || "Entered Profile"})
+                        {pi.wattageCheckTitle} (
+                        {questionnaireAnswers?.businessTypeLabel?.trim() || "—"})
                       </span>
                       <span className="border border-[#0A0A0A] bg-[#FACC15] px-2 py-0.5 text-[10px] font-bold">
-                        {businessLoadCheck.explainedPct}% OF BILL EXPLAINED
+                        {pi.explainedBadge(businessLoadCheck.explainedPct)}
                       </span>
                     </div>
                     <p className="text-[11px] text-[#0A0A0A]">{businessLoadCheck.checkSummary}</p>
                     <div className="flex flex-wrap gap-2 pt-0.5">
                       <span className="border border-[#0A0A0A] bg-white px-2 py-1 text-[10px]">
-                        Connected: <strong>{businessLoadCheck.totalConnectedWatts.toLocaleString("en-IN")} W</strong>
+                        {pi.connectedLabel}{" "}
+                        <strong>{businessLoadCheck.totalConnectedWatts.toLocaleString("en-IN")} W</strong>
                       </span>
                       <span className="border border-[#0A0A0A] bg-white px-2 py-1 text-[10px]">
-                        Per Unit/Flat Avg: <strong>{businessLoadCheck.perUnitActualWattsAvg} W</strong> ({businessLoadCheck.perUnitActualDailyKwh} kWh/d)
+                        {pi.perUnitLabel}{" "}
+                        <strong>{businessLoadCheck.perUnitActualWattsAvg} W</strong> ({businessLoadCheck.perUnitActualDailyKwh} kWh/d)
                       </span>
                       {businessLoadCheck.items.slice(0, 3).map((item) => (
                         <span
@@ -316,10 +323,10 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
                   <div className="space-y-2.5 border-t-2 border-[#0A0A0A]/15 pt-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-mono text-xs font-bold uppercase text-[#404040]">
-                        Top Actions to Include in Your Savings Plan
+                        {pi.topActionsTitle}
                       </span>
                       <span className="font-mono text-[11px] text-[#404040]">
-                        {appliedActionIds.length} selected for plan
+                        {pi.selectedForPlan(appliedActionIds.length)}
                       </span>
                     </div>
                     <div className="grid grid-cols-1 gap-2.5 md:grid-cols-3">
@@ -335,14 +342,14 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
                             <div className="space-y-1">
                               <span className="inline-block border border-[#0A0A0A] bg-[#FACC15] px-1.5 py-0.5 font-mono text-[10px] font-bold">
                                 {act.investmentInr === 0
-                                  ? "₹0 Cost"
-                                  : `Cost ${formatInr(act.investmentInr)}`}
+                                  ? pi.zeroCost
+                                  : `${pi.costPrefix} ${formatInr(act.investmentInr)}`}
                               </span>
                               <p className="font-display text-xs font-bold leading-snug text-[#0A0A0A]">
                                 {act.title}
                               </p>
                               <p className="font-mono text-[11px] font-bold text-[#22C55E]">
-                                Est. +{formatInr(act.projectedMonthlySavingsInr)}/mo
+                                {pi.estPrefix} +{formatInr(act.projectedMonthlySavingsInr)}/mo
                               </p>
                             </div>
                             <button
@@ -357,10 +364,10 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
                               {isSelected ? (
                                 <>
                                   <Check className="h-3 w-3 text-[#22C55E]" />
-                                  In Savings Plan
+                                  {pi.inSavingsPlan}
                                 </>
                               ) : (
-                                "Add to Savings Plan"
+                                pi.addToSavingsPlan
                               )}
                             </button>
                           </div>
@@ -377,11 +384,11 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
                       className="btn-secondary inline-flex items-center gap-1.5 px-4 py-2 text-xs uppercase"
                     >
                       <Building2 className="h-3.5 w-3.5" />
-                      Inspect Building in 3D
+                      {pi.inspect3d}
                     </Link>
                   ) : (
                     <span className="font-mono text-xs text-[#404040]">
-                      Ready to turn these findings into an action checklist?
+                      {pi.readyPrompt}
                     </span>
                   )}
                   <Link
@@ -389,7 +396,7 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
                     className="btn-volt inline-flex items-center gap-2 px-5 py-2.5 text-sm"
                   >
                     <Target className="h-4 w-4" />
-                    Draft My Savings Plan
+                    {pi.draftMyPlan}
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                 </div>
@@ -398,7 +405,7 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
 
             <details className="card-brutal bg-white">
               <summary className="cursor-pointer select-none px-5 py-3.5 font-display text-sm font-bold uppercase tracking-tight hover:bg-[#F4F1EA]">
-                View Deep Analysis (4 AI Reviewers, Summary Table, Actions &amp; Evidence Graph)
+                {pi.deepAnalysisSummary}
               </summary>
               <div className="space-y-6 border-t-2 border-[#0A0A0A] bg-[#F4F1EA]/50 p-5">
                 <AiCouncilGrid agents={investigationResult.agents} statuses={statuses} />

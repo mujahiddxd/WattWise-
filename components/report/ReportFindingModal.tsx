@@ -20,6 +20,7 @@ import {
   buildComplaintDraft,
   type ComplaintRecipient,
 } from "@/lib/report/build-complaint-draft";
+import type { SummaryLang } from "@/lib/i18n/summary-strings";
 import type { AttributionResult, DetectedAnomaly, NormalizedBillRecord } from "@/types";
 
 interface ReportFindingModalProps {
@@ -44,6 +45,7 @@ export function ReportFindingModal({
   dataSourceMode,
 }: ReportFindingModalProps) {
   const [recipient, setRecipient] = useState<ComplaintRecipient>("discom");
+  const [checklistLang, setChecklistLang] = useState<SummaryLang>("en");
   const [discomId, setDiscomId] = useState<string>("adani-mumbai");
   const [consumerNumber, setConsumerNumber] = useState<string>(
     currentBill?.consumerNumber ?? ""
@@ -68,6 +70,7 @@ export function ReportFindingModal({
       attribution,
       anomalies,
       dataSourceMode,
+      lang: checklistLang,
     });
   }, [
     recipient,
@@ -82,6 +85,7 @@ export function ReportFindingModal({
     attribution,
     anomalies,
     dataSourceMode,
+    checklistLang,
   ]);
 
   if (!open || !currentBill || !draft) return null;
@@ -284,17 +288,41 @@ export function ReportFindingModal({
               <p className="font-mono text-[11px] font-bold uppercase text-[#404040]">
                 Generated Draft · Helpline: {draft.helpline}
               </p>
-              {draft.portalUrl && (
-                <a
-                  href={draft.portalUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 border-2 border-[#0A0A0A] bg-white px-2.5 py-1 font-mono text-[11px] font-bold hover:bg-[#FACC15]"
-                >
-                  {draft.portalLabel}
-                  <ExternalLink className="h-3 w-3" />
-                </a>
-              )}
+              <div className="flex flex-wrap items-center gap-2">
+                {recipient === "maintenance" && (
+                  <div className="flex border-2 border-[#0A0A0A] bg-white font-mono text-[10px] font-bold">
+                    <button
+                      type="button"
+                      onClick={() => setChecklistLang("en")}
+                      className={`px-2 py-0.5 ${
+                        checklistLang === "en" ? "bg-[#0A0A0A] text-[#FACC15]" : "text-[#0A0A0A]"
+                      }`}
+                    >
+                      EN
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setChecklistLang("hi")}
+                      className={`border-l-2 border-[#0A0A0A] px-2 py-0.5 ${
+                        checklistLang === "hi" ? "bg-[#0A0A0A] text-[#FACC15]" : "text-[#0A0A0A]"
+                      }`}
+                    >
+                      हिंदी
+                    </button>
+                  </div>
+                )}
+                {draft.portalUrl && (
+                  <a
+                    href={draft.portalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 border-2 border-[#0A0A0A] bg-white px-2.5 py-1 font-mono text-[11px] font-bold hover:bg-[#FACC15]"
+                  >
+                    {draft.portalLabel}
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                )}
+              </div>
             </div>
             <pre className="max-h-64 overflow-auto whitespace-pre-wrap border-2 border-[#0A0A0A] bg-white p-4 font-mono text-xs leading-relaxed text-[#0A0A0A]">
               {`Subject: ${draft.subject}\n\n${draft.body}`}
