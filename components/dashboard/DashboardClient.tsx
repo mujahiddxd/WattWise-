@@ -385,25 +385,29 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
             <section className="card-brutal overflow-hidden">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#0A0A0A] bg-white px-5 py-3">
                 <h2 className="font-display text-sm font-bold uppercase tracking-tight">
-                  Billing History & Normalization Ledger
+                  {lang === "hi"
+                    ? "बिल इतिहास और दैनिक औसत तालिका"
+                    : "Billing History & Normalization Ledger"}
                 </h2>
                 <span className="font-mono text-[11px] text-[#404040]">
-                  Formula: daily kWh = total kWh ÷ billing days
+                  {lang === "hi"
+                    ? "सूत्र: दैनिक kWh = कुल kWh ÷ बिल दिन"
+                    : "Formula: daily kWh = total kWh ÷ billing days"}
                 </span>
               </div>
               <div className="overflow-x-auto bg-white">
                 <table className="w-full text-left font-mono text-xs">
                   <thead className="border-b-2 border-[#0A0A0A] bg-[#F4F1EA] uppercase">
                     <tr>
-                      <th className="px-4 py-2.5">Period</th>
-                      <th className="px-4 py-2.5">Dates</th>
-                      <th className="px-4 py-2.5 text-right">Days</th>
-                      <th className="px-4 py-2.5 text-right">Readings</th>
-                      <th className="px-4 py-2.5 text-right">Total kWh</th>
-                      <th className="px-4 py-2.5 text-right">kWh / Day</th>
-                      <th className="px-4 py-2.5 text-right">Total Bill</th>
-                      <th className="px-4 py-2.5 text-right">Daily Cost</th>
-                      <th className="px-4 py-2.5 text-center">Exhibit</th>
+                      <th className="px-4 py-2.5">{lang === "hi" ? "अवधि" : "Period"}</th>
+                      <th className="px-4 py-2.5">{lang === "hi" ? "तारीखें" : "Dates"}</th>
+                      <th className="px-4 py-2.5 text-right">{lang === "hi" ? "दिन" : "Days"}</th>
+                      <th className="px-4 py-2.5 text-right">{lang === "hi" ? "रीडिंग" : "Readings"}</th>
+                      <th className="px-4 py-2.5 text-right">{lang === "hi" ? "कुल kWh" : "Total kWh"}</th>
+                      <th className="px-4 py-2.5 text-right">{lang === "hi" ? "kWh / दिन" : "kWh / Day"}</th>
+                      <th className="px-4 py-2.5 text-right">{lang === "hi" ? "कुल बिल" : "Total Bill"}</th>
+                      <th className="px-4 py-2.5 text-right">{lang === "hi" ? "दैनिक खर्च" : "Daily Cost"}</th>
+                      <th className="px-4 py-2.5 text-center">{lang === "hi" ? "प्रमाण" : "Exhibit"}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -453,7 +457,13 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
         </details>
 
         <footer className="pb-6 font-mono text-xs text-[#404040]">
-          {isHotelDemo ? dataset.building.disclaimer : "Uploaded bill CSV — whole-building records only."}
+          {isHotelDemo
+            ? lang === "hi"
+              ? "सिंथेटिक डेमो डेटा — सभी खपत, उपस्थिति, घंटेवार प्रोफ़ाइल और उपकरण विवरण केवल प्रदर्शन और परीक्षण के लिए तैयार किए गए हैं। ये वास्तविक मीटर रीडिंग नहीं हैं।"
+              : dataset.building.disclaimer
+            : lang === "hi"
+              ? "अपलोड किया गया बिल CSV — केवल बिल्डिंग स्तर के रिकॉर्ड।"
+              : "Uploaded bill CSV — whole-building records only."}
         </footer>
       </main>
 

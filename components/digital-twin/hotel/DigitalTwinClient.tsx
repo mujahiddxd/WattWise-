@@ -22,6 +22,7 @@ import { useInvestigationStore } from "@/store/investigationStore";
 import { useSimulationStore } from "@/store/simulationStore";
 import { useLanguageStore } from "@/store/languageStore";
 import { APP_STRINGS } from "@/lib/i18n/strings";
+import { SAVINGS_TWIN_STRINGS } from "@/lib/i18n/savings-twin-strings";
 import { computeHotelSimulation, ROOM_STATUS_COLORS } from "@/lib/simulation/hotel-sim";
 import { mergeCustomDevicesIntoModel } from "@/lib/calculations/brand-catalog";
 import { syncCustomBuildingWithBill } from "@/lib/simulation/custom-building";
@@ -56,6 +57,7 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
   const [roomCsvOpen, setRoomCsvOpen] = useState(false);
   const lang = useLanguageStore((s) => s.lang);
   const td = APP_STRINGS[lang].digitalTwin;
+  const tw = SAVINGS_TWIN_STRINGS[lang].twin;
   const [addDeviceOpen, setAddDeviceOpen] = useState(false);
 
   const hydrateFromServer = useInvestigationStore((s) => s.hydrateFromServer);
@@ -197,22 +199,20 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
         <main className="mx-auto max-w-4xl space-y-6 px-4 py-10 md:px-6">
           <div className="card-brutal-hero border-t-[6px] border-t-[#3B82F6] bg-white p-6 space-y-4">
             <span className="inline-block border-2 border-[#0A0A0A] bg-[#FACC15] px-2 py-0.5 font-mono text-[11px] font-bold uppercase">
-              Uploaded Bill CSV · Building-Level Only
+              {tw.csvNoModelBadge}
             </span>
             <h1 className="font-display text-3xl font-bold uppercase tracking-tight">
-              No 3D Building Model Needed
+              {tw.csvNoModelTitle}
             </h1>
             <p className="text-sm leading-relaxed text-[#404040]">
-              You uploaded whole-building electricity bills (for example, a restaurant, office,
-              retail shop, or hostel). WattWise does not assume a 3D hotel or predefined ACs for
-              your data.
+              {tw.csvNoModelDesc}
             </p>
             <div className="flex flex-wrap gap-3 pt-2">
               <Link href="/dashboard" className="btn-volt px-5 py-2.5 text-xs">
-                Back to Overview
+                {tw.backToOverview}
               </Link>
               <Link href="/investigation" className="btn-secondary px-5 py-2.5 text-xs uppercase">
-                Go to AI Investigation
+                {tw.goToInvestigation}
               </Link>
               <button
                 type="button"
@@ -220,7 +220,7 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
                 className="btn-secondary inline-flex items-center gap-1.5 px-4 py-2.5 text-xs uppercase"
               >
                 <Building2 className="h-4 w-4" />
-                Configure Custom Building (Optional)
+                {tw.configureCustomOptional}
               </button>
             </div>
           </div>
@@ -255,19 +255,19 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
                 }`}
               >
                 {customBuilding?.originKind === "uploaded_room_csv"
-                  ? "Uploaded Room Submeter Data"
+                  ? tw.uploadedRoomBadge
                   : customBuilding
-                    ? "User-Configured Modelled Estimate"
-                    : "Modelled Room-Level Estimates (Synthetic)"}
+                    ? tw.customModelBadge
+                    : tw.syntheticBadge}
               </span>
               {dataSourceMode === "uploaded_csv" && !customBuilding && (
                 <span className="border border-[#0A0A0A] bg-[#FFF3C4] px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase">
-                  Showing Hotel Demo 3D Reference — Build Yours →
+                  {tw.showingDemoRef}
                 </span>
               )}
             </div>
             <h1 className="mt-1 font-display text-3xl font-bold uppercase tracking-tight">
-              {activeBuilding.name} ({activeBuilding.totalRooms} Rooms · {activeBuilding.floors} Floors)
+              {activeBuilding.name} ({activeBuilding.totalRooms} {tw.roomsUnit} · {activeBuilding.floors} {tw.floorsUnit})
             </h1>
           </div>
 
@@ -296,12 +296,12 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
               className="btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs uppercase"
             >
               <Plus className="h-4 w-4" />
-              Add Device{customDevices.length > 0 ? ` (${customDevices.length})` : ""}
+              {tw.addDevice}{customDevices.length > 0 ? ` (${customDevices.length})` : ""}
             </button>
             <div className="card-brutal flex items-center gap-4 px-4 py-2 font-mono text-xs">
               <div>
                 <span className="text-[10px] uppercase text-[#404040]">{td.flaggedLabel}</span>
-                <p className="font-bold text-[#FF4D4D]">{sim.totals.anomalyRoomCount} rooms</p>
+                <p className="font-bold text-[#FF4D4D]">{tw.roomsCount(sim.totals.anomalyRoomCount)}</p>
               </div>
               <div className="h-7 w-[2px] bg-[#0A0A0A]" />
               <div>
@@ -325,12 +325,13 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
         {syncedCustomBuilding && (
           <div className="flex flex-wrap items-center justify-between gap-2 border-2 border-[#0A0A0A] bg-[#FFF3C4] px-4 py-2.5 font-mono text-xs shadow-[3px_3px_0px_#0A0A0A]">
             <div>
-              <strong>Expected vs Actual Gap ({targetBillLabel}):</strong> Modelled{" "}
-              <strong>{syncedCustomBuilding.gapAnalysis.expectedModelledDailyKwh} kWh/d</strong> vs Actual
-              Bill <strong>{syncedCustomBuilding.gapAnalysis.actualBilledDailyKwh} kWh/d</strong>{" "}
+              <strong>{tw.expectedGapTitle(targetBillLabel)}</strong> {tw.modelledWord}{" "}
+              <strong>{syncedCustomBuilding.gapAnalysis.expectedModelledDailyKwh} kWh/d</strong>{" "}
+              {tw.actualBillWord}{" "}
+              <strong>{syncedCustomBuilding.gapAnalysis.actualBilledDailyKwh} kWh/d</strong>{" "}
               <span className="font-bold">
                 ({syncedCustomBuilding.gapAnalysis.unexplainedGapDailyKwh >= 0 ? "+" : ""}
-                {syncedCustomBuilding.gapAnalysis.unexplainedGapDailyKwh} kWh/d unexplained)
+                {syncedCustomBuilding.gapAnalysis.unexplainedGapDailyKwh} kWh/d {tw.unexplainedWord})
               </span>
               <p className="mt-0.5 text-[11px] text-[#404040]">
                 {syncedCustomBuilding.gapAnalysis.summaryNote}
@@ -341,7 +342,7 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
               onClick={() => setCustomBuilding(null)}
               className="btn-secondary px-3 py-1 text-[10px] uppercase"
             >
-              Restore Demo Hotel
+              {tw.restoreDemoHotel}
             </button>
           </div>
         )}
@@ -475,24 +476,24 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
               <div className="flex flex-wrap items-center gap-3">
                 <span className="inline-flex items-center gap-1">
                   <span style={{ backgroundColor: ROOM_STATUS_COLORS.normal }} className="h-3 w-3 rounded-full border border-[#0A0A0A]" />
-                  Low Usage
+                  {tw.lowUsage}
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <span style={{ backgroundColor: ROOM_STATUS_COLORS.elevated }} className="h-3 w-3 rounded-full border border-[#0A0A0A]" />
-                  Moderate Usage
+                  {tw.moderateUsage}
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <span style={{ backgroundColor: ROOM_STATUS_COLORS.anomaly }} className="h-3 w-3 rounded-full border border-[#0A0A0A]" />
-                  High Usage (Heat Peak)
+                  {tw.highUsage}
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <span style={{ backgroundColor: ROOM_STATUS_COLORS.reduced }} className="h-3 w-3 rounded-full border border-[#0A0A0A]" />
-                  Simulated Reduction
+                  {tw.simulatedReduction}
                 </span>
               </div>
               <span className="inline-flex items-center gap-1 text-[#404040]">
                 <AlertTriangle className="h-3 w-3" />
-                Drag to rotate · Scroll to zoom
+                {tw.dragRotateZoom}
               </span>
             </div>
           </div>

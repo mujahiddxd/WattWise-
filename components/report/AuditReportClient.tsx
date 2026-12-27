@@ -31,6 +31,12 @@ import {
 } from "@/lib/report/build-report-markdown";
 import { SUMMARY_STRINGS } from "@/lib/i18n/summary-strings";
 import { APP_STRINGS } from "@/lib/i18n/strings";
+import { SAVINGS_TWIN_STRINGS } from "@/lib/i18n/savings-twin-strings";
+import {
+  translateActionCopy,
+  translateAnomalyTitle,
+  translatePaybackLabel,
+} from "@/lib/i18n/dynamic-labels";
 import { useLanguageStore } from "@/store/languageStore";
 import { formatInr, formatSignedPct } from "@/lib/calculations/format";
 
@@ -45,6 +51,7 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
   const setSummaryLang = useLanguageStore((s) => s.setLang);
   const t = SUMMARY_STRINGS[summaryLang];
   const tr = APP_STRINGS[summaryLang].report;
+  const tre = SAVINGS_TWIN_STRINGS[summaryLang].reportExtra;
   const investigationResult = useInvestigationStore((s) => s.investigationResult);
 
   const {
@@ -140,10 +147,12 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
   const totalMonthlySav = appliedActs.reduce((s, a) => s + a.projectedMonthlySavingsInr, 0);
   const paybackLabel =
     totalInv === 0
-      ? "Immediate"
+      ? translatePaybackLabel(0, summaryLang, "immediate")
       : totalMonthlySav > 0
-        ? `${(totalInv / totalMonthlySav).toFixed(1)} mo`
-        : "Does not recover";
+        ? summaryLang === "hi"
+          ? `${(totalInv / totalMonthlySav).toFixed(1)} माह`
+          : `${(totalInv / totalMonthlySav).toFixed(1)} mo`
+        : translatePaybackLabel(null, summaryLang);
 
   const subFindings = activeAnoms.filter((a) => a.isSubFinding);
   const summaryActions = appliedActs.length > 0 ? appliedActs : availableActions.slice(0, 3);
@@ -159,7 +168,7 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
         <div className="no-print flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#404040]">
-              Step 5 · Executive Summary &amp; Exportable Report
+              {tre.stepSubtitle}
             </p>
             <h1 className="mt-0.5 font-display text-3xl font-bold uppercase tracking-tight">
               {tr.heading}
@@ -305,7 +314,7 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
                         key={sf.id}
                         className="border border-[#0A0A0A] bg-[#FFF3C4] px-1.5 py-0.5 font-mono text-[10px] font-bold"
                       >
-                        {sf.title}
+                        {translateAnomalyTitle(sf.type, sf.title, summaryLang)}
                       </span>
                     ))}
                   </div>
@@ -395,7 +404,9 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
                               isApplied ? "text-[#22C55E]" : "text-[#404040]/40"
                             }`}
                           />
-                          <span className="font-semibold">{act.title}</span>
+                          <span className="font-semibold">
+                            {translateActionCopy(act, summaryLang).title}
+                          </span>
                         </span>
                         <span className="shrink-0 font-mono text-[11px] font-bold text-[#22C55E]">
                           +{formatInr(act.projectedMonthlySavingsInr)}/mo

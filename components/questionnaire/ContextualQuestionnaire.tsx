@@ -26,6 +26,7 @@ import {
 import { formatInr } from "@/lib/calculations/format";
 import { useLanguageStore } from "@/store/languageStore";
 import { PAGE_STRINGS } from "@/lib/i18n/page-strings";
+import { translateBusinessLoadSummary } from "@/lib/i18n/dynamic-labels";
 import type {
   AcSetpointRange,
   ApplianceRecord,
@@ -715,7 +716,9 @@ export function ContextualQuestionnaire({
                     <strong>{formatInr(loadCheck.modeledDailyKwh * 30 * ratePerKwh)}/mo</strong>
                   </div>
                 </div>
-                <p className="mt-2 text-[11px] text-[#0A0A0A]">{loadCheck.checkSummary}</p>
+                <p className="mt-2 text-[11px] text-[#0A0A0A]">
+                  {translateBusinessLoadSummary(loadCheck, lang)}
+                </p>
               </div>
             )}
 

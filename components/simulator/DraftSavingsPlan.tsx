@@ -19,6 +19,13 @@ import {
 } from "@/lib/simulation/savings-plan";
 import { formatInr } from "@/lib/calculations/format";
 import { useSimulationStore } from "@/store/simulationStore";
+import { useLanguageStore } from "@/store/languageStore";
+import { SAVINGS_TWIN_STRINGS } from "@/lib/i18n/savings-twin-strings";
+import {
+  translateActionCopy,
+  translatePaybackLabel,
+  translatePhaseCopy,
+} from "@/lib/i18n/dynamic-labels";
 import type { ConservationAction } from "@/types";
 
 interface DraftSavingsPlanProps {
@@ -47,6 +54,8 @@ export function DraftSavingsPlan({
   const customPlanActions = useSimulationStore((s) => s.customPlanActions);
   const addCustomPlanAction = useSimulationStore((s) => s.addCustomPlanAction);
   const removeCustomPlanAction = useSimulationStore((s) => s.removeCustomPlanAction);
+  const lang = useLanguageStore((s) => s.lang);
+  const pl = SAVINGS_TWIN_STRINGS[lang].plan;
 
   const defaultGoal = Math.max(1000, Math.round(baselineMonthlyCostInr * 0.15));
   const [targetSavingsInr, setTargetSavingsInr] = useState<number>(defaultGoal);
@@ -110,7 +119,7 @@ export function DraftSavingsPlan({
         <div className="flex items-center gap-2">
           <Target className="h-5 w-5 text-[#0A0A0A]" />
           <h2 className="font-display text-base font-bold uppercase tracking-tight text-[#0A0A0A]">
-            Draft Your Savings Plan
+            {pl.title}
           </h2>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -121,7 +130,7 @@ export function DraftSavingsPlan({
               className="btn-secondary inline-flex items-center gap-1 px-3 py-1 text-[11px] uppercase"
             >
               <Sparkles className="h-3.5 w-3.5 text-[#22C55E]" />
-              Select All ₹0 Quick Wins
+              {pl.selectZeroCost}
             </button>
           )}
           <button
@@ -130,7 +139,7 @@ export function DraftSavingsPlan({
             className="btn-secondary inline-flex items-center gap-1 px-3 py-1 text-[11px] uppercase"
           >
             <Download className="h-3.5 w-3.5" />
-            Export Plan (.MD)
+            {pl.exportMd}
           </button>
         </div>
       </div>
@@ -141,10 +150,10 @@ export function DraftSavingsPlan({
           <div className="space-y-3 border-2 border-[#0A0A0A] bg-[#F4F1EA] p-4 lg:col-span-5">
             <div className="flex items-center justify-between">
               <span className="font-mono text-[11px] font-bold uppercase text-[#404040]">
-                Monthly Savings Goal
+                {pl.monthlyGoal}
               </span>
               <span className="font-mono text-xs font-bold text-[#0A0A0A]">
-                {summary.goalProgressPct}% of target
+                {pl.ofTarget(summary.goalProgressPct)}
               </span>
             </div>
 
@@ -190,15 +199,15 @@ export function DraftSavingsPlan({
 
             <p className="font-mono text-[11px] text-[#404040]">
               {summary.goalMet
-                ? `Goal met! Selected actions save an estimated ${formatInr(summary.projectedMonthlySavingsInr)}/mo.`
-                : `Check off actions below to reach your ${formatInr(targetSavingsInr)}/mo target.`}
+                ? pl.goalMetNote(formatInr(summary.projectedMonthlySavingsInr))
+                : pl.goalPendingNote(formatInr(targetSavingsInr))}
             </p>
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:col-span-7">
             <div className="border-2 border-[#0A0A0A] bg-white p-3">
               <p className="font-mono text-[10px] font-bold uppercase text-[#404040]">
-                Current (30d)
+                {pl.current30d}
               </p>
               <p className="mt-1 tabular-nums-mono text-xl font-bold">
                 {formatInr(summary.baselineMonthlyCostInr)}
@@ -208,19 +217,19 @@ export function DraftSavingsPlan({
 
             <div className="border-2 border-[#0A0A0A] bg-[#22C55E]/15 p-3">
               <p className="font-mono text-[10px] font-bold uppercase text-[#404040]">
-                After Plan (Est.)
+                {pl.afterPlanEst}
               </p>
               <p className="mt-1 tabular-nums-mono text-xl font-bold text-[#0A0A0A]">
                 {formatInr(summary.projectedPostPlanBillInr)}
               </p>
               <p className="font-mono text-[10px] font-bold text-[#22C55E]">
-                -{summary.projectedBillReductionPct}% bill
+                {pl.billReduction(summary.projectedBillReductionPct)}
               </p>
             </div>
 
             <div className="border-2 border-[#0A0A0A] bg-white p-3">
               <p className="font-mono text-[10px] font-bold uppercase text-[#404040]">
-                Est. Savings
+                {pl.estSavings}
               </p>
               <p className="mt-1 tabular-nums-mono text-xl font-bold text-[#22C55E]">
                 {formatInr(summary.projectedMonthlySavingsInr)}/mo
@@ -232,17 +241,15 @@ export function DraftSavingsPlan({
 
             <div className="border-2 border-[#0A0A0A] bg-white p-3">
               <p className="font-mono text-[10px] font-bold uppercase text-[#404040]">
-                Investment / Payback
+                {pl.investmentPayback}
               </p>
               <p className="mt-1 tabular-nums-mono text-xl font-bold">
                 {formatInr(summary.totalInvestmentInr)}
               </p>
               <p className="font-mono text-[10px] text-[#404040]">
-                {summary.combinedPaybackMonths === 0
-                  ? "Immediate payback"
-                  : summary.combinedPaybackMonths !== null
-                    ? `${summary.combinedPaybackMonths} mo payback`
-                    : "Select actions"}
+                {summary.combinedPaybackMonths !== null
+                  ? translatePaybackLabel(summary.combinedPaybackMonths, lang, "immediate")
+                  : pl.selectActionsHint}
               </p>
             </div>
           </div>
@@ -252,18 +259,21 @@ export function DraftSavingsPlan({
         <div className="space-y-4">
           {summary.phases.map((phase) => {
             if (phase.actions.length === 0) return null;
+            const phaseText = translatePhaseCopy(phase.id, phase.title, phase.subtitle, lang);
             return (
               <div key={phase.id} className="border-2 border-[#0A0A0A] bg-white">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#0A0A0A] bg-[#F4F1EA] px-4 py-2.5">
                   <div>
                     <h3 className="font-display text-sm font-bold uppercase tracking-tight">
-                      {phase.title}
+                      {phaseText.title}
                     </h3>
-                    <p className="font-mono text-[11px] text-[#404040]">{phase.subtitle}</p>
+                    <p className="font-mono text-[11px] text-[#404040]">{phaseText.subtitle}</p>
                   </div>
                   <span className="border border-[#0A0A0A] bg-white px-2 py-0.5 font-mono text-[10px] font-bold">
-                    {phase.actions.filter((a) => appliedActionIds.includes(a.id)).length}/
-                    {phase.actions.length} SELECTED
+                    {pl.selectedCount(
+                      phase.actions.filter((a) => appliedActionIds.includes(a.id)).length,
+                      phase.actions.length
+                    )}
                   </span>
                 </div>
 
@@ -271,6 +281,7 @@ export function DraftSavingsPlan({
                   {phase.actions.map((act) => {
                     const checked = appliedActionIds.includes(act.id);
                     const isCustom = customPlanActions.some((c) => c.id === act.id);
+                    const actText = translateActionCopy(act, lang);
                     return (
                       <div
                         key={act.id}
@@ -290,13 +301,13 @@ export function DraftSavingsPlan({
                           )}
                           <div className="space-y-1">
                             <p className="font-display text-sm font-bold text-[#0A0A0A]">
-                              {act.title}
+                              {actText.title}
                             </p>
                             <p className="text-xs leading-relaxed text-[#404040]">
-                              {act.explanation}
+                              {actText.explanation}
                             </p>
                             <p className="font-mono text-[10px] text-[#404040]">
-                              {act.assumptionNote}
+                              {actText.assumptionNote}
                             </p>
                           </div>
                         </button>
@@ -308,10 +319,12 @@ export function DraftSavingsPlan({
                             </p>
                             <p className="text-[10px] text-[#404040]">
                               {act.investmentInr === 0
-                                ? "₹0 cost"
-                                : `Cost ${formatInr(act.investmentInr)}`}
+                                ? lang === "hi"
+                                  ? "₹0 खर्च"
+                                  : "₹0 cost"
+                                : `${lang === "hi" ? "लागत" : "Cost"} ${formatInr(act.investmentInr)}`}
                               {act.paybackMonths && act.paybackMonths > 0
-                                ? ` · ${act.paybackMonths}m`
+                                ? ` · ${act.paybackMonths}${lang === "hi" ? " माह" : "m"}`
                                 : ""}
                             </p>
                           </div>
@@ -348,7 +361,7 @@ export function DraftSavingsPlan({
                 className="btn-secondary inline-flex items-center gap-1.5 px-4 py-2 text-xs uppercase"
               >
                 <Plus className="h-3.5 w-3.5" />
-                Add Your Own Action to Plan
+                {pl.addOwnAction}
               </button>
 
               <Link
@@ -356,7 +369,7 @@ export function DraftSavingsPlan({
                 className="btn-volt inline-flex items-center gap-2 px-5 py-2.5 text-xs"
               >
                 <FileText className="h-4 w-4" />
-                Finalize in Audit Report ({summary.selectedActions.length} Selected)
+                {pl.finalizeReport(summary.selectedActions.length)}
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
@@ -367,20 +380,20 @@ export function DraftSavingsPlan({
             >
               <div className="sm:col-span-5">
                 <label className="block font-mono text-[10px] font-bold uppercase text-[#404040]">
-                  Action Title *
+                  {pl.actionTitleLabel}
                 </label>
                 <input
                   type="text"
                   required
                   value={customTitle}
                   onChange={(e) => setCustomTitle(e.target.value)}
-                  placeholder="e.g. Put timer on lobby signboard"
+                  placeholder={pl.actionTitlePlaceholder}
                   className="mt-1 w-full border-2 border-[#0A0A0A] bg-white px-2.5 py-1.5 font-mono text-xs"
                 />
               </div>
               <div className="sm:col-span-2">
                 <label className="block font-mono text-[10px] font-bold uppercase text-[#404040]">
-                  Cost (₹)
+                  {pl.costLabel}
                 </label>
                 <input
                   type="number"
@@ -392,7 +405,7 @@ export function DraftSavingsPlan({
               </div>
               <div className="sm:col-span-2">
                 <label className="block font-mono text-[10px] font-bold uppercase text-[#404040]">
-                  Est. Savings (₹/mo)
+                  {pl.savingsLabel}
                 </label>
                 <input
                   type="number"
@@ -404,13 +417,13 @@ export function DraftSavingsPlan({
               </div>
               <div className="sm:col-span-3">
                 <label className="block font-mono text-[10px] font-bold uppercase text-[#404040]">
-                  Note (Opt)
+                  {pl.noteLabel}
                 </label>
                 <input
                   type="text"
                   value={customNotes}
                   onChange={(e) => setCustomNotes(e.target.value)}
-                  placeholder="e.g. Off 11pm–6am"
+                  placeholder={pl.notePlaceholder}
                   className="mt-1 w-full border-2 border-[#0A0A0A] bg-white px-2.5 py-1.5 font-mono text-xs"
                 />
               </div>
@@ -420,10 +433,10 @@ export function DraftSavingsPlan({
                   onClick={() => setShowCustomForm(false)}
                   className="btn-secondary px-3 py-1.5 text-xs uppercase"
                 >
-                  Cancel
+                  {pl.cancelBtn}
                 </button>
                 <button type="submit" className="btn-volt px-4 py-1.5 text-xs">
-                  Add to Plan
+                  {pl.addBtn}
                 </button>
               </div>
             </form>

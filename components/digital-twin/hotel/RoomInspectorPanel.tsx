@@ -3,6 +3,9 @@
 import { Power, X, Thermometer, Wind, Zap, RotateCcw } from "lucide-react";
 import { ROOM_STATUS_COLORS, type SimulatedRoomSummary } from "@/lib/simulation/hotel-sim";
 import { useSimulationStore } from "@/store/simulationStore";
+import { useLanguageStore } from "@/store/languageStore";
+import { SAVINGS_TWIN_STRINGS } from "@/lib/i18n/savings-twin-strings";
+import { translateRoomStatusLabel } from "@/lib/i18n/dynamic-labels";
 import { formatInr } from "@/lib/calculations/format";
 import type { ReplacementOption } from "@/types";
 
@@ -26,15 +29,17 @@ export function RoomInspectorPanel({
   const setRoomAcOption = useSimulationStore((s) => s.setRoomAcOption);
   const setRoomFanOption = useSimulationStore((s) => s.setRoomFanOption);
   const resetRoomOverrides = useSimulationStore((s) => s.resetRoomOverrides);
+  const lang = useLanguageStore((s) => s.lang);
+  const ins = SAVINGS_TWIN_STRINGS[lang].inspector;
 
   if (!summary) {
     return (
       <aside className="card-brutal flex h-full flex-col justify-center bg-white p-6 text-center">
         <p className="font-display text-sm font-bold uppercase tracking-tight">
-          Select a Room to Inspect
+          {ins.emptyTitle}
         </p>
         <p className="mt-2 font-mono text-xs text-[#404040]">
-          Click any room block in 3D/2D to view its electricity heat map level and test schedule changes.
+          {ins.emptyDesc}
         </p>
       </aside>
     );
@@ -54,10 +59,10 @@ export function RoomInspectorPanel({
       >
         <div>
           <p className="font-mono text-[10px] font-bold uppercase text-[#0A0A0A]">
-            Floor {room.floor} · {room.hasAC ? "AC Deluxe" : "Standard Non-AC"}
+            {ins.floorLabel} {room.floor} · {room.hasAC ? ins.acDeluxe : ins.nonAc}
           </p>
           <h2 className="font-display text-xl font-bold uppercase tracking-tight text-[#0A0A0A]">
-            Room {room.roomNumber}
+            {ins.roomLabel} {room.roomNumber}
           </h2>
         </div>
         <button
@@ -74,33 +79,35 @@ export function RoomInspectorPanel({
         {/* Status & Occupancy */}
         <div className="grid grid-cols-2 gap-2.5 font-mono text-xs">
           <div className="border-2 border-[#0A0A0A] bg-[#F4F1EA] p-2.5">
-            <p className="text-[10px] font-bold uppercase text-[#404040]">Occupancy</p>
+            <p className="text-[10px] font-bold uppercase text-[#404040]">{ins.occupancyLabel}</p>
             <p className="mt-0.5 font-bold uppercase">
-              {summary.occupied ? "Occupied" : "Unoccupied"}
+              {summary.occupied ? ins.occupied : ins.unoccupied}
             </p>
           </div>
           <div className="border-2 border-[#0A0A0A] bg-[#F4F1EA] p-2.5">
-            <p className="text-[10px] font-bold uppercase text-[#404040]">Status</p>
-            <p className="mt-0.5 text-[11px] font-bold">{summary.statusLabel}</p>
+            <p className="text-[10px] font-bold uppercase text-[#404040]">{ins.statusLabel}</p>
+            <p className="mt-0.5 text-[11px] font-bold">
+              {translateRoomStatusLabel(summary.status, summary.statusLabel, lang)}
+            </p>
           </div>
         </div>
 
         {/* Baseline vs Simulated Daily kWh */}
         <div className="grid grid-cols-2 gap-2.5 border-2 border-[#0A0A0A] bg-[#0A0A0A] p-3 text-white">
           <div>
-            <p className="font-mono text-[10px] uppercase text-white/70">Baseline / Day</p>
+            <p className="font-mono text-[10px] uppercase text-white/70">{ins.baselinePerDay}</p>
             <p className="tabular-nums-mono text-lg font-bold">{summary.baselineDailyKwh} kWh</p>
           </div>
           <div>
-            <p className="font-mono text-[10px] uppercase text-[#FACC15]">Simulated / Day</p>
+            <p className="font-mono text-[10px] uppercase text-[#FACC15]">{ins.simulatedPerDay}</p>
             <p className="tabular-nums-mono text-lg font-bold text-[#FACC15]">
               {summary.simulatedDailyKwh} kWh
             </p>
           </div>
           {summary.dailySavingsKwh > 0 && (
             <div className="col-span-2 border-t border-white/20 pt-2 font-mono text-xs text-[#22C55E]">
-              Est. Savings: <strong>{summary.dailySavingsKwh} kWh/day</strong> ·{" "}
-              <strong>{formatInr(summary.monthlySavingsInr)}/mo</strong> (projection)
+              {ins.estSavingsPrefix} <strong>{summary.dailySavingsKwh} kWh/day</strong> ·{" "}
+              <strong>{formatInr(summary.monthlySavingsInr)}/mo</strong> {ins.projectionSuffix}
             </div>
           )}
         </div>
@@ -121,7 +128,7 @@ export function RoomInspectorPanel({
 
             {summary.wallClockOnHours > 0 && (
               <p className="font-mono text-[10px] text-[#404040]">
-                Modelled wall-clock ON: ~{summary.wallClockOnHours} hrs/day ({summary.baselineAcHours} effective compressor hrs)
+                {ins.wallClockNote(summary.wallClockOnHours, summary.baselineAcHours)}
               </p>
             )}
 
@@ -133,13 +140,13 @@ export function RoomInspectorPanel({
               }`}
             >
               <Power className="h-4 w-4" />
-              {isAcShutdown ? "AC Shut Down (Restore AC)" : "Simulate AC Shutdown"}
+              {isAcShutdown ? ins.restoreAcBtn : ins.shutdownAcBtn}
             </button>
 
             <div>
               <div className="flex items-center justify-between font-mono text-[11px] font-bold">
-                <span>AC Compressor Hrs / Day</span>
-                <span>{summary.simulatedAcHours} hrs</span>
+                <span>{ins.compressorHrs}</span>
+                <span>{summary.simulatedAcHours} {ins.hrsUnit}</span>
               </div>
               <input
                 type="range"
@@ -156,7 +163,7 @@ export function RoomInspectorPanel({
               <div className="flex items-center justify-between font-mono text-[11px] font-bold">
                 <span className="inline-flex items-center gap-1">
                   <Thermometer className="h-3.5 w-3.5" />
-                  Setpoint Shift (°C warmer)
+                  {ins.setpointShift}
                 </span>
                 <span>
                   {summary.setpointDeltaC >= 0 ? "+" : ""}
@@ -173,13 +180,13 @@ export function RoomInspectorPanel({
                 className="mt-1.5 w-full accent-[#FACC15]"
               />
               <p className="mt-0.5 font-mono text-[10px] text-[#404040]">
-                BEE guidance: ~{beeSetpointPctPerDegree}% cooling reduction per +1°C toward 24°C (editable assumption).
+                {ins.beeNote(beeSetpointPctPerDegree)}
               </p>
             </div>
 
             <div>
               <label className="block font-mono text-[10px] font-bold uppercase text-[#404040]">
-                Quick Compare AC Replacement
+                {ins.quickCompareAc}
               </label>
               <select
                 value={override.acOptionId ?? ""}
@@ -188,7 +195,7 @@ export function RoomInspectorPanel({
                 }
                 className="mt-1 w-full border-2 border-[#0A0A0A] bg-white px-2 py-1.5 font-mono text-xs font-bold"
               >
-                <option value="">Existing {summary.acAppliance.brand} {summary.acAppliance.energyRating} ({summary.acAppliance.avgOperatingPowerWatts}W)</option>
+                <option value="">{ins.existingOption} {summary.acAppliance.brand} {summary.acAppliance.energyRating} ({summary.acAppliance.avgOperatingPowerWatts}W)</option>
                 {acOptions.map((opt) => (
                   <option key={opt.id} value={opt.id}>
                     {opt.brand} {opt.energyRating} ({opt.avgOperatingPowerWatts}W)
@@ -199,7 +206,7 @@ export function RoomInspectorPanel({
           </div>
         ) : (
           <div className="border-2 border-[#0A0A0A] bg-[#F4F1EA] p-3 font-mono text-xs text-[#404040]">
-            Non-AC room — fan, LEDs, and TV only.
+            {ins.nonAcNote}
           </div>
         )}
 
@@ -208,7 +215,7 @@ export function RoomInspectorPanel({
           <div className="border-2 border-[#0A0A0A] bg-white p-3">
             <label className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase text-[#404040]">
               <Wind className="h-3.5 w-3.5" />
-              Ceiling Fan Upgrade
+              {ins.ceilingFanUpgrade}
             </label>
             <select
               value={override.fanOptionId ?? ""}
@@ -217,7 +224,7 @@ export function RoomInspectorPanel({
               }
               className="mt-1 w-full border-2 border-[#0A0A0A] bg-white px-2 py-1.5 font-mono text-xs font-bold"
             >
-              <option value="">Existing {summary.fanAppliance.brand} ({summary.fanAppliance.avgOperatingPowerWatts}W)</option>
+              <option value="">{ins.existingOption} {summary.fanAppliance.brand} ({summary.fanAppliance.avgOperatingPowerWatts}W)</option>
               {fanOptions.map((opt) => (
                 <option key={opt.id} value={opt.id}>
                   {opt.brand} {opt.energyRating} ({opt.avgOperatingPowerWatts}W)
@@ -234,12 +241,12 @@ export function RoomInspectorPanel({
             className="btn-secondary w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs uppercase"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            Reset Room {room.roomNumber}
+            {ins.resetRoom(room.roomNumber)}
           </button>
         )}
 
         <p className="font-mono text-[10px] text-[#404040]">
-          Modelled Room-Level Estimates (Synthetic). Simulation updates run locally with zero AI calls.
+          {ins.footerNote}
         </p>
       </div>
     </aside>

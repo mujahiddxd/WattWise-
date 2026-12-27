@@ -27,6 +27,10 @@ import { useLanguageStore } from "@/store/languageStore";
 import { APP_STRINGS } from "@/lib/i18n/strings";
 import { PAGE_STRINGS } from "@/lib/i18n/page-strings";
 import {
+  translateActionCopy,
+  translateBusinessLoadSummary,
+} from "@/lib/i18n/dynamic-labels";
+import {
   useActiveInvestigationModel,
   type HotelPageInitialData,
 } from "@/lib/hooks/useActiveInvestigationModel";
@@ -296,7 +300,9 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
                         {pi.explainedBadge(businessLoadCheck.explainedPct)}
                       </span>
                     </div>
-                    <p className="text-[11px] text-[#0A0A0A]">{businessLoadCheck.checkSummary}</p>
+                    <p className="text-[11px] text-[#0A0A0A]">
+                      {translateBusinessLoadSummary(businessLoadCheck, lang)}
+                    </p>
                     <div className="flex flex-wrap gap-2 pt-0.5">
                       <span className="border border-[#0A0A0A] bg-white px-2 py-1 text-[10px]">
                         {pi.connectedLabel}{" "}
@@ -346,7 +352,7 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
                                   : `${pi.costPrefix} ${formatInr(act.investmentInr)}`}
                               </span>
                               <p className="font-display text-xs font-bold leading-snug text-[#0A0A0A]">
-                                {act.title}
+                                {translateActionCopy(act, lang).title}
                               </p>
                               <p className="font-mono text-[11px] font-bold text-[#22C55E]">
                                 {pi.estPrefix} +{formatInr(act.projectedMonthlySavingsInr)}/mo
