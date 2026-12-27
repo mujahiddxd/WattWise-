@@ -1,7 +1,8 @@
 "use client";
 
 import { ArrowRight, Check, Search, Zap, Scale, ShieldCheck } from "lucide-react";
-import { useLanguageStore } from "@/store/languageStore";
+import { useInvestigationStore } from "@/store/investigationStore";
+import type { SupportedLanguage } from "@/lib/i18n/translations";
 import type { AgentExecutionStatus, AgentId } from "@/types";
 
 interface CouncilWorkflowAnimationProps {
@@ -9,7 +10,7 @@ interface CouncilWorkflowAnimationProps {
 }
 
 const STAGE_META: Record<
-  "en" | "hi",
+  SupportedLanguage,
   Record<
     AgentId,
     {
@@ -90,6 +91,74 @@ const STAGE_META: Record<
       icon: ShieldCheck,
     },
   },
+  mr: {
+    forensics: {
+      title: "1. फॉरेन्सिक",
+      activeLabel: "बिले आणि अतिरिक्त दिवस तपासत आहे...",
+      tags: ["बिले वाचत आहे", "वाढ तपासत आहे"],
+      doneLabel: "बिल निष्कर्ष पाठवले",
+      accentBg: "bg-[#3B82F6] text-white",
+      icon: Search,
+    },
+    efficiency: {
+      title: "2. कार्यक्षमता",
+      activeLabel: "तुमच्या इमारतीची माहिती जुळवत आहे...",
+      tags: ["दर तपासणी", "वापर विश्लेषण"],
+      doneLabel: "वापर व दर संकेत पाठवले",
+      accentBg: "bg-[#22C55E] text-[#0A0A0A]",
+      icon: Zap,
+    },
+    skeptic: {
+      title: "3. समीक्षक",
+      activeLabel: "संकेतांची पुन्हा खात्री करत आहे...",
+      tags: ["दुहेरी मोजणी टाळणे", "अंदाज तपासणी"],
+      doneLabel: "संकेत तपासले",
+      accentBg: "bg-[#FB923C] text-[#0A0A0A]",
+      icon: Scale,
+    },
+    auditor: {
+      title: "4. मुख्य ऑडिटर",
+      activeLabel: "तुमचे सोपे उत्तर तयार करत आहे...",
+      tags: ["स्पष्ट उत्तर", "सारांश सोपा करणे"],
+      doneLabel: "तयार",
+      accentBg: "bg-[#A855F7] text-white",
+      icon: ShieldCheck,
+    },
+  },
+  ta: {
+    forensics: {
+      title: "1. பில் ஆய்வு",
+      activeLabel: "பில் மற்றும் கூடுதல் நாட்களை சரிபார்க்கிறது...",
+      tags: ["பில் வாசிப்பு", "உயர்வு ஆய்வு"],
+      doneLabel: "பில் தகவல்கள் பகிரப்பட்டன",
+      accentBg: "bg-[#3B82F6] text-white",
+      icon: Search,
+    },
+    efficiency: {
+      title: "2. திறன் ஆய்வு",
+      activeLabel: "உங்கள் கட்டிட விவரங்களை இணைக்கிறது...",
+      tags: ["மின் கட்டண ஆய்வு", "பயன்பாட்டு ஆய்வு"],
+      doneLabel: "கட்டண & பயன்பாட்டு குறிப்புகள் பகிரப்பட்டன",
+      accentBg: "bg-[#22C55E] text-[#0A0A0A]",
+      icon: Zap,
+    },
+    skeptic: {
+      title: "3. சரிபார்ப்பாளர்",
+      activeLabel: "தகவல்களை மீண்டும் சரிபார்க்கிறது...",
+      tags: ["இரட்டை கணக்கு தவிர்ப்பு", "அனுமான சரிபார்ப்பு"],
+      doneLabel: "தகவல்கள் உறுதிசெய்யப்பட்டன",
+      accentBg: "bg-[#FB923C] text-[#0A0A0A]",
+      icon: Scale,
+    },
+    auditor: {
+      title: "4. தலைமை தணிக்கையாளர்",
+      activeLabel: "உங்கள் எளிய பதிலை தயார் செய்கிறது...",
+      tags: ["தெளிவான பதில்", "சுருக்கம் தயாரிப்பு"],
+      doneLabel: "தயார்",
+      accentBg: "bg-[#A855F7] text-white",
+      icon: ShieldCheck,
+    },
+  },
 };
 
 function AgentNode({
@@ -99,7 +168,7 @@ function AgentNode({
 }: {
   id: AgentId;
   status: AgentExecutionStatus;
-  lang: "en" | "hi";
+  lang: SupportedLanguage;
 }) {
   const meta = STAGE_META[lang][id];
   const Icon = meta.icon;
@@ -211,24 +280,58 @@ function HandoffConnector({ active }: { active: boolean }) {
 }
 
 export function CouncilWorkflowAnimation({ statuses }: CouncilWorkflowAnimationProps) {
-  const lang = useLanguageStore((s) => s.lang);
-  const hi = lang === "hi";
+  const lang = useInvestigationStore((s) => s.language);
   const stage1Done =
     statuses.forensics === "completed" && statuses.efficiency === "completed";
   const stage2Done = statuses.skeptic === "completed";
 
+  const copyByLang: Record<
+    SupportedLanguage,
+    {
+      title: string;
+      liveBadge: (pct: number) => string;
+      auditor: string;
+      skeptic: string;
+      stage1: string;
+    }
+  > = {
+    en: {
+      title: "4 AI Reviewers Collaborating",
+      liveBadge: (pct) => `${pct}% · Passing Evidence Live`,
+      auditor: "Chief Auditor is fetching your plain-English answer...",
+      skeptic: "Skeptic is cross-checking Forensics & Efficiency clues...",
+      stage1: "Forensics & Efficiency are analyzing your bills and refining your info...",
+    },
+    hi: {
+      title: "4 AI विशेषज्ञ मिलकर जांच कर रहे हैं",
+      liveBadge: (pct) => `${pct}% · प्रमाण लाइव साझा`,
+      auditor: "मुख्य ऑडिटर आपका सरल और स्पष्ट जवाब तैयार कर रहे हैं...",
+      skeptic: "समीक्षक फ़ॉरेंसिक और दक्षता टीम के संकेतों की जांच कर रहे हैं...",
+      stage1: "फ़ॉरेंसिक और दक्षता टीम आपके बिल और जानकारी की जांच कर रही हैं...",
+    },
+    mr: {
+      title: "4 AI तज्ञ एकत्र तपासणी करत आहेत",
+      liveBadge: (pct) => `${pct}% · पुरावे थेट तपासणी`,
+      auditor: "मुख्य ऑडिटर तुमचे सोपे उत्तर तयार करत आहेत...",
+      skeptic: "समीक्षक दोन्ही टीमचे संकेत पुन्हा तपासत आहेत...",
+      stage1: "फॉरेन्सिक व कार्यक्षमता टीम तुमचे बिल आणि माहिती तपासत आहेत...",
+    },
+    ta: {
+      title: "4 AI நிபுணர்கள் இணைந்து ஆய்வு செய்கிறார்கள்",
+      liveBadge: (pct) => `${pct}% · நேரடி சான்று பகிர்வு`,
+      auditor: "தலைமை தணிக்கையாளர் உங்கள் எளிய பதிலை தயார் செய்கிறார்...",
+      skeptic: "சரிபார்ப்பாளர் முந்தைய குழு குறிப்புகளை சரிபார்க்கிறார்...",
+      stage1: "இரு குழுக்களும் உங்கள் பில் மற்றும் விவரங்களை ஆய்வு செய்கின்றன...",
+    },
+  };
+  const c = copyByLang[lang];
+
   const headline =
     statuses.auditor === "investigating"
-      ? hi
-        ? "मुख्य ऑडिटर आपका सरल और स्पष्ट जवाब तैयार कर रहे हैं..."
-        : "Chief Auditor is fetching your plain-English answer..."
+      ? c.auditor
       : statuses.skeptic === "investigating"
-        ? hi
-          ? "समीक्षक फ़ॉरेंसिक और दक्षता टीम के संकेतों की जांच कर रहे हैं..."
-          : "Skeptic is cross-checking Forensics & Efficiency clues..."
-        : hi
-          ? "फ़ॉरेंसिक और दक्षता टीम आपके बिल और जानकारी की जांच कर रही हैं..."
-          : "Forensics & Efficiency are analyzing your bills and refining your info...";
+        ? c.skeptic
+        : c.stage1;
 
   const progressPct =
     statuses.auditor === "investigating"
@@ -241,7 +344,7 @@ export function CouncilWorkflowAnimation({ statuses }: CouncilWorkflowAnimationP
     <section
       className="card-brutal-hero overflow-hidden bg-white"
       aria-live="polite"
-      aria-label={hi ? "4 AI विशेषज्ञ साथ काम कर रहे हैं" : "AI Reviewers Collaborating"}
+      aria-label={c.title}
     >
       <style>{`
         @keyframes wattwise-dash {
@@ -253,11 +356,11 @@ export function CouncilWorkflowAnimation({ statuses }: CouncilWorkflowAnimationP
         <div className="flex items-center gap-2.5">
           <span className="h-3 w-3 shrink-0 rounded-full border border-[#0A0A0A] bg-[#22C55E] animate-pulse" />
           <h2 className="font-display text-sm font-bold uppercase tracking-tight text-[#0A0A0A]">
-            {hi ? "4 AI विशेषज्ञ मिलकर जांच कर रहे हैं" : "4 AI Reviewers Collaborating"}
+            {c.title}
           </h2>
         </div>
         <span className="rounded-full border-2 border-[#0A0A0A] bg-white px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase">
-          {hi ? `${progressPct}% · प्रमाण लाइव साझा` : `${progressPct}% · Passing Evidence Live`}
+          {c.liveBadge(progressPct)}
         </span>
       </div>
 

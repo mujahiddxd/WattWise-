@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { formatInr, formatSignedPct } from "@/lib/calculations/format";
 import { useInvestigationStore } from "@/store/investigationStore";
+import { useLanguageStore } from "@/store/languageStore";
 import { LANGUAGE_OPTIONS, UI_COPY } from "@/lib/i18n/translations";
 
 interface LandingClientProps {
@@ -99,7 +100,10 @@ export function LandingClient({
                 <button
                   key={opt.code}
                   type="button"
-                  onClick={() => setLanguage(opt.code)}
+                  onClick={() => {
+                    setLanguage(opt.code);
+                    useLanguageStore.getState().setLang(opt.code === "hi" ? "hi" : "en");
+                  }}
                   className={`relative z-10 w-[70px] rounded-full py-1 text-center transition-colors duration-200 ${
                     language === opt.code
                       ? "text-[#FACC15]"

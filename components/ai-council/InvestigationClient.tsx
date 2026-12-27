@@ -229,7 +229,7 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
               {pi.subtitle}
             </p>
             <h1 className="mt-0.5 font-display text-3xl font-bold uppercase tracking-tight">
-              {ti.heading}
+              {copy.invTitle}
             </h1>
           </div>
 
@@ -239,7 +239,7 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
               className="btn-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs uppercase"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              {ti.backToOverview}
+              {copy.invBack}
             </Link>
             {investigationResult && (
               <button
@@ -248,7 +248,7 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
                 className="btn-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs uppercase"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                {ti.startNew}
+                {copy.invNew}
               </button>
             )}
           </div>
@@ -306,7 +306,7 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
               <div className="flex items-center gap-2 border-b-[3px] border-[#0A0A0A] bg-[#22C55E] px-5 py-3">
                 <CheckCircle2 className="h-5 w-5 text-[#0A0A0A]" />
                 <h2 className="font-display text-base font-bold uppercase tracking-tight text-[#0A0A0A]">
-                  {pi.quickAnswerTitle}
+                  {copy.invQuickAnswer}
                 </h2>
               </div>
               <div className="space-y-4 p-5">

@@ -9,10 +9,16 @@ export interface AgentContextInput {
 }
 
 export function buildLanguageDirective(language?: "en" | "hi" | "mr" | "ta"): string {
-  if (language !== "hi") return "";
+  if (!language || language === "en") return "";
+  const langLabel =
+    language === "hi"
+      ? "HINDI (Devanagari script — सरल हिंदी)"
+      : language === "mr"
+        ? "MARATHI (Devanagari script — साधी मराठी)"
+        : "TAMIL (Tamil script — எளிய தமிழ்)";
   return `
-LANGUAGE REQUIREMENT (HINDI):
-- Write "summary", "bullets[].text", and "limitations[]" in plain, natural Devanagari Hindi (सरल हिंदी) that an Indian hotel manager or shopkeeper can understand easily.
+LANGUAGE REQUIREMENT (${langLabel}):
+- Write "summary", "bullets[].text", and "limitations[]" in plain, natural ${langLabel} that an Indian hotel manager or shopkeeper can understand easily.
 - Keep ALL JSON keys, "agentId", "status", and "claimType" enum values in English exactly as specified.
 - Keep ALL Exhibit IDs (e.g. "E1", "E7"), room numbers (e.g. 204, 207), currency symbols/values (₹, Rs), kWh/W units, and time windows (00:00–05:00) exact and unchanged.`;
 }
