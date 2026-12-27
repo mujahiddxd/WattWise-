@@ -1,0 +1,9 @@
+room_number,floor,occupied,ac_hours,measured_kwh,ac_power_watts
+101,1,true,3.0,5.2,1200
+102,1,true,2.5,4.4,1200
+103,1,false,5.0,6.2,1200
+104,1,false,0.0,0.2,1200
+201,2,true,2.0,3.8,1200
+202,2,false,4.5,5.6,1200
+203,2,true,3.5,5.8,1200
+204,2,true,2.0,3.6,1200

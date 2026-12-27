@@ -106,7 +106,7 @@ export async function POST(req: Request) {
       })),
     });
 
-    const ctx = { exhibits, summaryJson };
+    const ctx = { exhibits, summaryJson, language: input.language };
     const [forensicsRes, efficiencyRes] = await Promise.all([
       runForensicsAgent(llmConfig, ctx),
       runEfficiencyAgent(llmConfig, ctx),

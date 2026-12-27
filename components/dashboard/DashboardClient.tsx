@@ -20,6 +20,9 @@ import { CsvUploadModal } from "./CsvUploadModal";
 import { QuickBillAnswer } from "./QuickBillAnswer";
 import { useInvestigationStore } from "@/store/investigationStore";
 import { useSimulationStore } from "@/store/simulationStore";
+import { useLanguageStore } from "@/store/languageStore";
+import { APP_STRINGS } from "@/lib/i18n/strings";
+import { PAGE_STRINGS } from "@/lib/i18n/page-strings";
 import { formatInr } from "@/lib/calculations/format";
 import type { HotelPageInitialData } from "@/lib/hooks/useActiveInvestigationModel";
 
@@ -30,6 +33,9 @@ interface DashboardClientProps {
 export function DashboardClient({ initialData }: DashboardClientProps) {
   const searchParams = useSearchParams();
   const [uploadOpen, setUploadOpen] = useState(false);
+  const lang = useLanguageStore((s) => s.lang);
+  const t = APP_STRINGS[lang].dashboard;
+  const pd = PAGE_STRINGS[lang].dashboard;
   const [sampleStep, setSampleStep] = useState<
     "closed" | "csv" | "loading" | "passbook"
   >("closed");
@@ -418,15 +424,15 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
           <div>
             <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#404040]">
               {isHotelDemo
-                ? `Sample 6-Month Hotel Bills · ${dataset.building.name}`
+                ? `${pd.sampleSubtitlePrefix} · ${dataset.building.name}`
                 : uploadedFileName === "sample-hotel-6m-bills.csv"
-                  ? "Sample 6-Month Hotel Bills (Assumed Entered)"
+                  ? pd.sampleEnteredSubtitle
                   : uploadedFileName
-                    ? `Uploaded Electricity Bills · ${uploadedFileName}`
-                    : "Uploaded Electricity Bills"}
+                    ? `${pd.uploadedSubtitlePrefix} · ${uploadedFileName}`
+                    : pd.uploadedSubtitleFallback}
             </p>
             <h1 className="mt-0.5 font-display text-3xl font-bold uppercase tracking-tight">
-              Overview Dashboard
+              {t.heading}
             </h1>
           </div>
 
@@ -438,7 +444,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
                 className="btn-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs uppercase"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                Reset Hotel Demo
+                {t.resetHotelDemo}
               </button>
             )}
             <button
@@ -447,7 +453,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
               className="btn-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs uppercase"
             >
               <Upload className="h-3.5 w-3.5" />
-              Upload CSV / Scan Bill
+              {t.uploadCsv}
             </button>
           </div>
         </div>
@@ -458,34 +464,33 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
             <div className="flex flex-wrap items-center gap-2">
               <CheckCircle2 className="h-4 w-4 text-[#22C55E]" />
               <span className="font-bold uppercase">
-                {recon.allMonthsReconciled
-                  ? "All 6 Months Reconciled (0 kWh drift)"
-                  : "Reconciliation Check Warning"}
+                {recon.allMonthsReconciled ? pd.allReconciled : pd.reconciledWarning}
               </span>
               <span className="border border-[#0A0A0A] bg-[#FACC15] px-1.5 py-0.5 text-[10px] font-bold uppercase">
-                Modelled Room-Level Estimates (Synthetic)
+                {pd.syntheticRoomBadge}
               </span>
               <span className="text-[#404040]">
-                ({dataset.rooms.length} rooms · {dataset.appliances.length} appliances ·{" "}
-                {dataset.hourlyConsumption.length.toLocaleString("en-IN")} hourly records)
+                ({dataset.rooms.length} {pd.roomsLabel} · {dataset.appliances.length}{" "}
+                {pd.appliancesLabel} ·{" "}
+                {dataset.hourlyConsumption.length.toLocaleString("en-IN")} {pd.hourlyLabel})
               </span>
             </div>
-            <span className="text-[#404040]">Click any [E#] badge to inspect raw evidence</span>
+            <span className="text-[#404040]">{pd.clickExhibitHint}</span>
           </div>
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-2 border-2 border-[#0A0A0A] bg-[#FFF3C4] px-4 py-2 font-mono text-xs shadow-[3px_3px_0px_#0A0A0A]">
             <span className="font-bold uppercase">
               {uploadedFileName === "sample-hotel-6m-bills.csv"
-                ? "6 Months of Sample Hotel Bills Loaded — Next, describe your building & situation to our AI"
+                ? pd.sampleLoadedBanner
                 : customBuilding
-                  ? `Building-Level Bills + ${customBuilding.originKind === "uploaded_room_csv" ? "Uploaded Room CSV" : "Custom Building"} (${customBuilding.building.name})`
-                  : "Building-Level Bills Only — Next, tell our AI about your building & equipment"}
+                  ? `${customBuilding.building.name} (${customBuilding.originKind === "uploaded_room_csv" ? "Room CSV" : "Custom Building"})`
+                  : pd.uploadedOnlyBanner}
             </span>
             <Link
               href="/investigation"
               className="font-bold uppercase underline decoration-2 hover:text-[#3B82F6]"
             >
-              Describe Building &amp; Investigate →
+              {pd.describeInvestigateLink}
             </Link>
           </div>
         )}
@@ -494,11 +499,9 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
           <div className="card-brutal flex flex-wrap items-center justify-between gap-3 border-t-[6px] border-t-[#3B82F6] bg-white p-4">
             <div className="font-mono text-xs">
               <p className="font-display text-sm font-bold uppercase">
-                Single Billing Period Loaded ({currentBill?.billLabel})
+                {pd.singlePeriodTitle} ({currentBill?.billLabel})
               </p>
-              <p className="mt-1 text-[#404040]">
-                Scan or upload a second billing period to unlock period-over-period Rupee Attribution and anomaly detection.
-              </p>
+              <p className="mt-1 text-[#404040]">{pd.singlePeriodBody}</p>
             </div>
             <button
               type="button"
@@ -506,7 +509,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
               className="btn-volt inline-flex items-center gap-1.5 px-4 py-2 text-xs"
             >
               <Upload className="h-3.5 w-3.5" />
-              Add Another Period
+              {pd.addAnotherPeriod}
             </button>
           </div>
         )}
@@ -523,7 +526,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
         {/* Collapsed Deep Analysis (KPIs, Charts, Tariff, Ledger) */}
         <details className="card-brutal bg-white">
           <summary className="cursor-pointer select-none px-5 py-3.5 font-display text-sm font-bold uppercase tracking-tight hover:bg-[#F4F1EA]">
-            View Deep Analysis (6-Month Charts, KPIs, Tariff &amp; Bill Ledger)
+            {pd.deepAnalysisSummary}
           </summary>
           <div className="space-y-6 border-t-2 border-[#0A0A0A] bg-[#F4F1EA]/50 p-5">
             {currentBill && (
@@ -549,25 +552,29 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
             <section className="card-brutal overflow-hidden">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#0A0A0A] bg-white px-5 py-3">
                 <h2 className="font-display text-sm font-bold uppercase tracking-tight">
-                  Billing History & Normalization Ledger
+                  {lang === "hi"
+                    ? "बिल इतिहास और दैनिक औसत तालिका"
+                    : "Billing History & Normalization Ledger"}
                 </h2>
                 <span className="font-mono text-[11px] text-[#404040]">
-                  Formula: daily kWh = total kWh ÷ billing days
+                  {lang === "hi"
+                    ? "सूत्र: दैनिक kWh = कुल kWh ÷ बिल दिन"
+                    : "Formula: daily kWh = total kWh ÷ billing days"}
                 </span>
               </div>
               <div className="overflow-x-auto bg-white">
                 <table className="w-full text-left font-mono text-xs">
                   <thead className="border-b-2 border-[#0A0A0A] bg-[#F4F1EA] uppercase">
                     <tr>
-                      <th className="px-4 py-2.5">Period</th>
-                      <th className="px-4 py-2.5">Dates</th>
-                      <th className="px-4 py-2.5 text-right">Days</th>
-                      <th className="px-4 py-2.5 text-right">Readings</th>
-                      <th className="px-4 py-2.5 text-right">Total kWh</th>
-                      <th className="px-4 py-2.5 text-right">kWh / Day</th>
-                      <th className="px-4 py-2.5 text-right">Total Bill</th>
-                      <th className="px-4 py-2.5 text-right">Daily Cost</th>
-                      <th className="px-4 py-2.5 text-center">Exhibit</th>
+                      <th className="px-4 py-2.5">{lang === "hi" ? "अवधि" : "Period"}</th>
+                      <th className="px-4 py-2.5">{lang === "hi" ? "तारीखें" : "Dates"}</th>
+                      <th className="px-4 py-2.5 text-right">{lang === "hi" ? "दिन" : "Days"}</th>
+                      <th className="px-4 py-2.5 text-right">{lang === "hi" ? "रीडिंग" : "Readings"}</th>
+                      <th className="px-4 py-2.5 text-right">{lang === "hi" ? "कुल kWh" : "Total kWh"}</th>
+                      <th className="px-4 py-2.5 text-right">{lang === "hi" ? "kWh / दिन" : "kWh / Day"}</th>
+                      <th className="px-4 py-2.5 text-right">{lang === "hi" ? "कुल बिल" : "Total Bill"}</th>
+                      <th className="px-4 py-2.5 text-right">{lang === "hi" ? "दैनिक खर्च" : "Daily Cost"}</th>
+                      <th className="px-4 py-2.5 text-center">{lang === "hi" ? "प्रमाण" : "Exhibit"}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -617,7 +624,13 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
         </details>
 
         <footer className="pb-6 font-mono text-xs text-[#404040]">
-          {isHotelDemo ? dataset.building.disclaimer : "Uploaded bill CSV — whole-building records only."}
+          {isHotelDemo
+            ? lang === "hi"
+              ? "सिंथेटिक डेमो डेटा — सभी खपत, उपस्थिति, घंटेवार प्रोफ़ाइल और उपकरण विवरण केवल प्रदर्शन और परीक्षण के लिए तैयार किए गए हैं। ये वास्तविक मीटर रीडिंग नहीं हैं।"
+              : dataset.building.disclaimer
+            : lang === "hi"
+              ? "अपलोड किया गया बिल CSV — केवल बिल्डिंग स्तर के रिकॉर्ड।"
+              : "Uploaded bill CSV — whole-building records only."}
         </footer>
       </main>
 

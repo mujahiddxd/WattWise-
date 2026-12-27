@@ -14,6 +14,7 @@ import {
 import { ExhibitBadge } from "@/components/ui/ExhibitBadge";
 import { formatInr } from "@/lib/calculations/format";
 import { calculateApplianceEnergy } from "@/lib/calculations/appliance-energy";
+import { useLanguageStore } from "@/store/languageStore";
 import type {
   ApplianceRecord,
   AttributionResult,
@@ -73,6 +74,8 @@ export function DashboardCharts({
   operatingSchedules,
   isHotelDemo,
 }: DashboardChartsProps) {
+  const lang = useLanguageStore((s) => s.lang);
+  const hi = lang === "hi";
   const latestLabel = normalizedBills[normalizedBills.length - 1]?.billLabel;
 
   // 1 & 2. Six-month expense + daily normalized consumption
@@ -96,14 +99,14 @@ export function DashboardCharts({
           fill: "#0A0A0A",
         },
         {
-          step: "+DAYS",
+          step: hi ? "+दिन" : "+DAYS",
           base: Math.min(attribution.previousBillInr, attribution.previousBillInr + attribution.billingPeriodImpactInr),
           amount: Math.abs(attribution.billingPeriodImpactInr),
           display: attribution.billingPeriodImpactInr,
           fill: "#3B82F6",
         },
         {
-          step: "+USAGE",
+          step: hi ? "+खपत" : "+USAGE",
           base: Math.min(
             attribution.previousBillInr + attribution.billingPeriodImpactInr,
             attribution.previousBillInr + attribution.billingPeriodImpactInr + attribution.usageIncreaseImpactInr
@@ -113,7 +116,7 @@ export function DashboardCharts({
           fill: "#FF4D4D",
         },
         {
-          step: "TARIFF",
+          step: hi ? "दर" : "TARIFF",
           base: Math.min(
             attribution.currentBillInr - attribution.tariffVarianceImpactInr,
             attribution.currentBillInr
@@ -174,14 +177,23 @@ export function DashboardCharts({
     const appMap = new Map(appliances.map((a) => [a.id, a]));
     const prevLabel = normalizedBills[normalizedBills.length - 2].billLabel;
     const currLabel = normalizedBills[normalizedBills.length - 1].billLabel;
-    const typeNames: Record<string, string> = {
-      ac: "ACs",
-      fan: "Fans",
-      water_heater: "Geysers",
-      refrigerator: "Fridges",
-      tv: "TVs",
-      led: "LEDs",
-    };
+    const typeNames: Record<string, string> = hi
+      ? {
+          ac: "AC",
+          fan: "पंखे",
+          water_heater: "गीज़र",
+          refrigerator: "फ्रिज",
+          tv: "TV",
+          led: "LED",
+        }
+      : {
+          ac: "ACs",
+          fan: "Fans",
+          water_heater: "Geysers",
+          refrigerator: "Fridges",
+          tv: "TVs",
+          led: "LEDs",
+        };
 
     const sumByType = (label: string) => {
       const res: Record<string, number> = {};
@@ -215,10 +227,12 @@ export function DashboardCharts({
           <div className="mb-3 flex items-center justify-between gap-2">
             <div>
               <h3 className="font-display text-sm font-bold uppercase tracking-tight">
-                Six-Month Electricity Expense (₹)
+                {hi ? "6-माह बिजली खर्च (₹)" : "Six-Month Electricity Expense (₹)"}
               </h3>
               <p className="font-mono text-[11px] text-[#404040]">
-                Total billed amount — affected by billing period length
+                {hi
+                  ? "कुल बिल राशि — बिल अवधि की लंबाई का असर शामिल"
+                  : "Total billed amount — affected by billing period length"}
               </p>
             </div>
             {attribution && <ExhibitBadge id={attribution.exhibitIds.currentBill} />}
@@ -244,10 +258,12 @@ export function DashboardCharts({
           <div className="mb-3 flex items-center justify-between gap-2">
             <div>
               <h3 className="font-display text-sm font-bold uppercase tracking-tight">
-                Daily Normalized Consumption (kWh/day)
+                {hi ? "दैनिक औसत बिजली खपत (kWh/दिन)" : "Daily Normalized Consumption (kWh/day)"}
               </h3>
               <p className="font-mono text-[11px] text-[#404040]">
-                Fair apples-to-apples comparison after dividing by billing days
+                {hi
+                  ? "बिल दिनों से भाग देकर निष्पक्ष तुलना"
+                  : "Fair apples-to-apples comparison after dividing by billing days"}
               </p>
             </div>
             {attribution && <ExhibitBadge id={attribution.exhibitIds.usageIncreaseImpact} />}
@@ -257,7 +273,13 @@ export function DashboardCharts({
               <BarChart data={monthlyData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                 <CartesianGrid stroke="#0A0A0A" strokeOpacity={0.15} strokeDasharray="3 3" vertical={false} />
                 <XAxis dataKey="label" tick={{ fill: "#0A0A0A", fontSize: 11, fontFamily: "monospace" }} stroke="#0A0A0A" strokeWidth={2} />
-                <YAxis tick={{ fill: "#0A0A0A", fontSize: 11, fontFamily: "monospace" }} stroke="#0A0A0A" strokeWidth={2} domain={[0, "dataMax + 20"]} />
+                <YAxis
+                  tick={{ fill: "#0A0A0A", fontSize: 11, fontFamily: "monospace" }}
+                  stroke="#0A0A0A"
+                  strokeWidth={2}
+                  domain={[0, (dataMax: number) => Math.ceil((dataMax + 20) / 20) * 20]}
+                  tickFormatter={(v) => String(Math.round(Number(v)))}
+                />
                 <Tooltip content={<BrutalTooltip formatter={(val) => `${val} kWh/day`} />} />
                 {attribution && (
                   <ReferenceLine
@@ -284,12 +306,16 @@ export function DashboardCharts({
           <div className="mb-3 flex items-center justify-between gap-2">
             <div>
               <h3 className="font-display text-sm font-bold uppercase tracking-tight">
-                Rupee Attribution Waterfall (₹)
+                {hi ? "बिल बढ़ोतरी का बंटवारा (₹)" : "Rupee Attribution Waterfall (₹)"}
               </h3>
               <p className="font-mono text-[11px] text-[#404040]">
                 {attribution
-                  ? `Decomposes exact ${formatInr(attribution.totalBillDifferenceInr)} change`
-                  : "Upload ≥2 billing periods to see attribution"}
+                  ? hi
+                    ? `सटीक ${formatInr(attribution.totalBillDifferenceInr)} के अंतर का विवरण`
+                    : `Decomposes exact ${formatInr(attribution.totalBillDifferenceInr)} change`
+                  : hi
+                    ? "तुलना के लिए ≥2 बिल अवधि अपलोड करें"
+                    : "Upload ≥2 billing periods to see attribution"}
               </p>
             </div>
             {attribution && <ExhibitBadge id={attribution.exhibitIds.totalDifference} />}
@@ -330,12 +356,16 @@ export function DashboardCharts({
           <div className="mb-3 flex items-center justify-between gap-2">
             <div>
               <h3 className="font-display text-sm font-bold uppercase tracking-tight">
-                Appliance Daily Breakdown (kWh/day)
+                {hi ? "उपकरणवार दैनिक खपत (kWh/दिन)" : "Appliance Daily Breakdown (kWh/day)"}
               </h3>
               <p className="font-mono text-[11px] text-[#404040]">
                 {isHotelDemo
-                  ? "Modelled Room-Level Estimates (Synthetic): Prior Month (Green) vs Current Month (Red)"
-                  : "Building-level CSV fallback — no room/appliance submeter data included"}
+                  ? hi
+                    ? "सिंथेटिक अनुमान: पिछला महीना (हरा) बनाम वर्तमान महीना (लाल)"
+                    : "Modelled Room-Level Estimates (Synthetic): Prior Month (Green) vs Current Month (Red)"
+                  : hi
+                    ? "केवल बिल्डिंग स्तर CSV — कमरा/उपकरण डेटा उपलब्ध नहीं"
+                    : "Building-level CSV fallback — no room/appliance submeter data included"}
               </p>
             </div>
           </div>
@@ -365,17 +395,19 @@ export function DashboardCharts({
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="font-display text-sm font-bold uppercase tracking-tight">
-              Hourly Consumption Heatmap (Avg kWh/hr)
+              {hi ? "घंटेवार बिजली खपत हीटमैप (औसत kWh/घंटा)" : "Hourly Consumption Heatmap (Avg kWh/hr)"}
             </h3>
             <p className="font-mono text-[11px] text-[#404040]">
-              Notice hours 00–05 (outlined box): August overnight base-load jumped sharply vs baseline
+              {hi
+                ? "सुबह 00–05 (घेरे हुए बॉक्स) देखें: अगस्त में रात का बेस-लोड सामान्य से तेज़ी से बढ़ा"
+                : "Notice hours 00–05 (outlined box): August overnight base-load jumped sharply vs baseline"}
             </p>
           </div>
           <div className="flex items-center gap-2 font-mono text-[10px] font-bold">
-            <span className="inline-flex items-center gap-1"><span className="inline-block h-3 w-3 border border-[#0A0A0A] bg-[#22C55E]" />LOW</span>
-            <span className="inline-flex items-center gap-1"><span className="inline-block h-3 w-3 border border-[#0A0A0A] bg-[#FACC15]" />MED</span>
-            <span className="inline-flex items-center gap-1"><span className="inline-block h-3 w-3 border border-[#0A0A0A] bg-[#FB923C]" />HIGH</span>
-            <span className="inline-flex items-center gap-1"><span className="inline-block h-3 w-3 border border-[#0A0A0A] bg-[#FF4D4D]" />SPIKE</span>
+            <span className="inline-flex items-center gap-1"><span className="inline-block h-3 w-3 border border-[#0A0A0A] bg-[#22C55E]" />{hi ? "कम" : "LOW"}</span>
+            <span className="inline-flex items-center gap-1"><span className="inline-block h-3 w-3 border border-[#0A0A0A] bg-[#FACC15]" />{hi ? "मध्यम" : "MED"}</span>
+            <span className="inline-flex items-center gap-1"><span className="inline-block h-3 w-3 border border-[#0A0A0A] bg-[#FB923C]" />{hi ? "उच्च" : "HIGH"}</span>
+            <span className="inline-flex items-center gap-1"><span className="inline-block h-3 w-3 border border-[#0A0A0A] bg-[#FF4D4D]" />{hi ? "उछाल" : "SPIKE"}</span>
           </div>
         </div>
 

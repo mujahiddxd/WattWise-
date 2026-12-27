@@ -8,12 +8,15 @@ import {
 } from "@/lib/calculations/client-engine";
 import { formatInr } from "@/lib/calculations/format";
 import { useInvestigationStore } from "@/store/investigationStore";
+import { useLanguageStore } from "@/store/languageStore";
 
 export function TariffBreakdownPanel() {
   const [expanded, setExpanded] = useState(false);
   const tariffConfig = useInvestigationStore((s) => s.tariffConfig);
   const breakdown = useInvestigationStore((s) => s.currentTariffBreakdown);
   const setTariffConfig = useInvestigationStore((s) => s.setTariffConfig);
+  const lang = useLanguageStore((s) => s.lang);
+  const hi = lang === "hi";
 
   if (!breakdown) return null;
 
@@ -35,15 +38,17 @@ export function TariffBreakdownPanel() {
             <SlidersHorizontal className="h-4 w-4" />
           </span>
           <span className="font-display text-sm font-bold uppercase tracking-tight">
-            Configurable Tariff Breakdown
+            {hi ? "कॉन्फ़िगरेबल टैरिफ विवरण" : "Configurable Tariff Breakdown"}
           </span>
           <span className="border-2 border-[#0A0A0A] bg-[#F4F1EA] px-2 py-0.5 font-mono text-[11px] font-bold">
             {tariffConfig.mode === "flat_demo"
-              ? `FLAT ₹${tariffConfig.flatRatePerKwh}/kWh`
-              : `ITEMIZED · EFF ₹${breakdown.effectiveRatePerKwh.toFixed(2)}/kWh`}
+              ? `${hi ? "समान दर" : "FLAT"} ₹${tariffConfig.flatRatePerKwh}/kWh`
+              : `${hi ? "विस्तृत" : "ITEMIZED"} · ₹${breakdown.effectiveRatePerKwh.toFixed(2)}/kWh`}
           </span>
           <span className="font-mono text-[11px] text-[#404040]">
-            (Editable assumption — not universal to all of Mumbai)
+            {hi
+              ? "(संपादन योग्य अनुमान — सभी शहरों/कंपनियों के लिए समान नहीं)"
+              : "(Editable assumption — not universal to all of Mumbai)"}
           </span>
         </div>
         {expanded ? <ChevronUp className="h-5 w-5" /> : <ChevronDown className="h-5 w-5" />}
@@ -61,7 +66,7 @@ export function TariffBreakdownPanel() {
                   : "bg-white"
               }`}
             >
-              Flat Demo Rate (₹10/kWh)
+              {hi ? "समान डेमो दर (₹10/kWh)" : "Flat Demo Rate (₹10/kWh)"}
             </button>
             <button
               type="button"
@@ -72,14 +77,14 @@ export function TariffBreakdownPanel() {
                   : "bg-white"
               }`}
             >
-              Itemized Tariff Template
+              {hi ? "विस्तृत टैरिफ टेम्पलेट" : "Itemized Tariff Template"}
             </button>
           </div>
 
           {tariffConfig.mode === "flat_demo" ? (
             <div className="card-brutal max-w-xs p-3 bg-white">
               <label className="block font-mono text-[11px] font-bold uppercase text-[#404040]">
-                Demo Rate (₹ / kWh)
+                {hi ? "डेमो दर (₹ / kWh)" : "Demo Rate (₹ / kWh)"}
               </label>
               <input
                 type="number"
@@ -94,7 +99,7 @@ export function TariffBreakdownPanel() {
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <div className="card-brutal p-3 bg-white">
                 <label className="block font-mono text-[11px] font-bold uppercase text-[#404040]">
-                  Energy Charge (₹/kWh)
+                  {hi ? "ऊर्जा शुल्क (₹/kWh)" : "Energy Charge (₹/kWh)"}
                 </label>
                 <input
                   type="number"
@@ -107,7 +112,7 @@ export function TariffBreakdownPanel() {
               </div>
               <div className="card-brutal p-3 bg-white">
                 <label className="block font-mono text-[11px] font-bold uppercase text-[#404040]">
-                  Fixed Charge (₹ / 30d)
+                  {hi ? "फिक्स्ड शुल्क (₹ / 30 दिन)" : "Fixed Charge (₹ / 30d)"}
                 </label>
                 <input
                   type="number"
@@ -120,7 +125,7 @@ export function TariffBreakdownPanel() {
               </div>
               <div className="card-brutal p-3 bg-white">
                 <label className="block font-mono text-[11px] font-bold uppercase text-[#404040]">
-                  FAC (₹/kWh)
+                  {hi ? "ईंधन समायोजन / FAC (₹/kWh)" : "FAC (₹/kWh)"}
                 </label>
                 <input
                   type="number"
@@ -133,7 +138,7 @@ export function TariffBreakdownPanel() {
               </div>
               <div className="card-brutal p-3 bg-white">
                 <label className="block font-mono text-[11px] font-bold uppercase text-[#404040]">
-                  Electricity Duty (%)
+                  {hi ? "बिजली कर / ड्यूटी (%)" : "Electricity Duty (%)"}
                 </label>
                 <input
                   type="number"
@@ -149,11 +154,15 @@ export function TariffBreakdownPanel() {
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
             <div className="border-2 border-[#0A0A0A] bg-white p-2.5">
-              <p className="font-mono text-[10px] uppercase text-[#404040]">Energy Charge</p>
+              <p className="font-mono text-[10px] uppercase text-[#404040]">
+                {hi ? "ऊर्जा शुल्क" : "Energy Charge"}
+              </p>
               <p className="tabular-nums-mono text-sm font-bold">{formatInr(breakdown.energyChargeInr, 2)}</p>
             </div>
             <div className="border-2 border-[#0A0A0A] bg-white p-2.5">
-              <p className="font-mono text-[10px] uppercase text-[#404040]">Fixed ({breakdown.billingDays}d)</p>
+              <p className="font-mono text-[10px] uppercase text-[#404040]">
+                {hi ? `फिक्स्ड (${breakdown.billingDays} दिन)` : `Fixed (${breakdown.billingDays}d)`}
+              </p>
               <p className="tabular-nums-mono text-sm font-bold">{formatInr(breakdown.fixedChargeInr, 2)}</p>
             </div>
             <div className="border-2 border-[#0A0A0A] bg-white p-2.5">
@@ -161,16 +170,24 @@ export function TariffBreakdownPanel() {
               <p className="tabular-nums-mono text-sm font-bold">{formatInr(breakdown.fuelAdjustmentChargeInr, 2)}</p>
             </div>
             <div className="border-2 border-[#0A0A0A] bg-white p-2.5">
-              <p className="font-mono text-[10px] uppercase text-[#404040]">Electricity Duty</p>
+              <p className="font-mono text-[10px] uppercase text-[#404040]">
+                {hi ? "बिजली ड्यूटी" : "Electricity Duty"}
+              </p>
               <p className="tabular-nums-mono text-sm font-bold">{formatInr(breakdown.electricityDutyInr, 2)}</p>
             </div>
             <div className="border-2 border-[#0A0A0A] bg-[#FACC15] p-2.5">
-              <p className="font-mono text-[10px] font-bold uppercase text-[#0A0A0A]">Estimated Total</p>
+              <p className="font-mono text-[10px] font-bold uppercase text-[#0A0A0A]">
+                {hi ? "अनुमानित कुल" : "Estimated Total"}
+              </p>
               <p className="tabular-nums-mono text-sm font-bold">{formatInr(breakdown.totalBillInr, 2)}</p>
             </div>
           </div>
 
-          <p className="font-mono text-xs text-[#404040]">{breakdown.assumptionsNote}</p>
+          <p className="font-mono text-xs text-[#404040]">
+            {hi && tariffConfig.mode === "flat_demo"
+              ? `समान संपादन योग्य डेमो अनुमान (₹${tariffConfig.flatRatePerKwh}/kWh)। ऊर्जा शुल्क, फिक्स्ड शुल्क, FAC और बिजली ड्यूटी बदलने के लिए विस्तृत मोड चुनें। यह सभी DISCOM के लिए समान नहीं है।`
+              : breakdown.assumptionsNote}
+          </p>
         </div>
       )}
     </section>

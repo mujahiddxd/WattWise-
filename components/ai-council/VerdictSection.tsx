@@ -1,7 +1,16 @@
 "use client";
 
-import { Check, Undo2, AlertCircle, ShieldAlert, CheckCircle2 } from "lucide-react";
+import { useState } from "react";
+import { Check, Undo2, AlertCircle, ShieldAlert, CheckCircle2, Send } from "lucide-react";
 import { ExhibitBadge } from "@/components/ui/ExhibitBadge";
+import { ReportFindingModal } from "@/components/report/ReportFindingModal";
+import { useInvestigationStore } from "@/store/investigationStore";
+import { useLanguageStore } from "@/store/languageStore";
+import { APP_STRINGS } from "@/lib/i18n/strings";
+import {
+  translateActionCopy,
+  translatePaybackLabel,
+} from "@/lib/i18n/dynamic-labels";
 import { formatInr } from "@/lib/calculations/format";
 import type { ConservationAction, VerdictRow } from "@/types";
 
@@ -24,9 +33,26 @@ export function VerdictSection({
   appliedActionIds,
   onToggleAction,
 }: VerdictSectionProps) {
+  const [reportOpen, setReportOpen] = useState(false);
+  const dataSourceMode = useInvestigationStore((s) => s.dataSourceMode);
+  const normalizedBills = useInvestigationStore((s) => s.normalizedBills);
+  const attribution = useInvestigationStore((s) => s.attribution);
+  const anomalies = useInvestigationStore((s) => s.anomalies);
+  const originalHotelDataset = useInvestigationStore((s) => s.originalHotelDataset);
+  const lang = useLanguageStore((s) => s.lang);
+  const t = APP_STRINGS[lang].investigation;
+
   const totalAppliedMonthlyInr = recommendedActions
     .filter((a) => appliedActionIds.includes(a.id))
     .reduce((sum, a) => sum + a.projectedMonthlySavingsInr, 0);
+
+  const currentBill = normalizedBills[normalizedBills.length - 1] ?? null;
+  const previousBill =
+    normalizedBills.length >= 2 ? normalizedBills[normalizedBills.length - 2] : undefined;
+  const buildingName =
+    dataSourceMode === "hotel_demo"
+      ? originalHotelDataset?.building.name ?? "GreenStay Hotel"
+      : "Uploaded Building";
 
   return (
     <div className="space-y-6">
@@ -34,8 +60,18 @@ export function VerdictSection({
       <section className="card-brutal-hero overflow-hidden bg-white">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-[#0A0A0A] bg-[#A855F7] px-5 py-3 text-white">
           <h2 className="font-display text-base font-bold uppercase tracking-tight">
-            Summary of What We Found
+            {t.summaryTitle}
           </h2>
+          {currentBill && (
+            <button
+              type="button"
+              onClick={() => setReportOpen(true)}
+              className="btn-volt inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px]"
+            >
+              <Send className="h-3.5 w-3.5" />
+              {t.reportFinding}
+            </button>
+          )}
         </div>
 
         <div className="overflow-x-auto">
@@ -89,10 +125,10 @@ export function VerdictSection({
         <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#0A0A0A] bg-[#22C55E] px-5 py-3">
           <div>
             <h2 className="font-display text-base font-bold uppercase tracking-tight text-[#0A0A0A]">
-              Suggested Ways to Save Money (Estimates)
+              {t.actionsTitle}
             </h2>
             <p className="font-mono text-[11px] text-[#0A0A0A]/80">
-              Select actions below to estimate your monthly savings.
+              {t.actionsSubtitle}
             </p>
           </div>
           {appliedActionIds.length > 0 && (
@@ -110,6 +146,7 @@ export function VerdictSection({
           <div className="divide-y-2 divide-[#0A0A0A]">
             {recommendedActions.map((action) => {
               const isApplied = appliedActionIds.includes(action.id);
+              const actText = translateActionCopy(action, lang);
               return (
                 <div
                   key={action.id}
@@ -120,24 +157,24 @@ export function VerdictSection({
                   <div className="space-y-1.5 max-w-2xl">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="border-2 border-[#0A0A0A] bg-[#F4F1EA] px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase">
-                        {action.investmentInr === 0 ? "₹0 Cost" : `Invest ${formatInr(action.investmentInr)}`}
+                        {action.investmentInr === 0
+                          ? lang === "hi"
+                            ? "₹0 खर्च"
+                            : "₹0 Cost"
+                          : `${lang === "hi" ? "निवेश" : "Invest"} ${formatInr(action.investmentInr)}`}
                       </span>
                       <span className="border border-[#0A0A0A] bg-[#FACC15] px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase">
-                        {action.paybackMonths === 0
-                          ? "Immediate Payback"
-                          : action.paybackMonths !== null
-                            ? `${action.paybackMonths} mo payback`
-                            : "No payback"}
+                        {translatePaybackLabel(action.paybackMonths, lang, "immediate")}
                       </span>
                       {action.evidenceIds.map((eid) => (
                         <ExhibitBadge key={eid} id={eid} />
                       ))}
                     </div>
                     <h3 className="font-display text-base font-bold uppercase tracking-tight">
-                      {action.title}
+                      {actText.title}
                     </h3>
-                    <p className="text-xs text-[#0A0A0A] leading-relaxed">{action.explanation}</p>
-                    <p className="font-mono text-[11px] text-[#404040]">{action.assumptionNote}</p>
+                    <p className="text-xs text-[#0A0A0A] leading-relaxed">{actText.explanation}</p>
+                    <p className="font-mono text-[11px] text-[#404040]">{actText.assumptionNote}</p>
                   </div>
 
                   <div className="flex shrink-0 flex-row items-center gap-4 md:flex-col md:items-end">
@@ -165,10 +202,10 @@ export function VerdictSection({
                       {isApplied ? (
                         <>
                           <Check className="h-3.5 w-3.5 text-[#22C55E]" />
-                          Applied · <Undo2 className="h-3.5 w-3.5" /> Undo
+                          <Undo2 className="h-3.5 w-3.5" /> {t.appliedUndo}
                         </>
                       ) : (
-                        "Apply Action"
+                        t.applyAction
                       )}
                     </button>
                   </div>
@@ -178,6 +215,17 @@ export function VerdictSection({
           </div>
         )}
       </section>
+
+      <ReportFindingModal
+        open={reportOpen}
+        onClose={() => setReportOpen(false)}
+        buildingName={buildingName}
+        currentBill={currentBill}
+        previousBill={previousBill}
+        attribution={attribution}
+        anomalies={anomalies}
+        dataSourceMode={dataSourceMode}
+      />
     </div>
   );
 }

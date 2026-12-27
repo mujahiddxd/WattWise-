@@ -1,7 +1,7 @@
 import type { AgentFinding } from "@/types";
 import { callLlmJson, type LlmConfig } from "./llm-client";
 import { AgentFindingSchema, sanitizeAgentFinding } from "./schemas";
-import type { AgentContextInput } from "./forensics";
+import { buildLanguageDirective, type AgentContextInput } from "./forensics";
 
 const SYSTEM_PROMPT = `You are the Chief Auditor on WattWise.
 Give the user a clear, simple final answer on why their bill changed and what to check first:
@@ -20,7 +20,7 @@ export async function runAuditorAgent(
   prior: { forensics: AgentFinding; efficiency: AgentFinding; skeptic: AgentFinding }
 ): Promise<{ finding: AgentFinding; strippedCount: number } | null> {
   const prompt = `${ctx.summaryJson}\n\nCOUNCIL_FINDINGS:\n${JSON.stringify(prior)}`;
-  const raw = await callLlmJson(config, SYSTEM_PROMPT, prompt);
+  const raw = await callLlmJson(config, `${SYSTEM_PROMPT}${buildLanguageDirective(ctx.language)}`, prompt);
   const parsed = AgentFindingSchema.safeParse(raw);
   if (!parsed.success) return null;
   return sanitizeAgentFinding({ ...parsed.data, agentId: "auditor" }, ctx.exhibits);

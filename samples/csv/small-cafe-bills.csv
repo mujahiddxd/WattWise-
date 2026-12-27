@@ -1,0 +1,5 @@
+bill_label,start_date,end_date,billing_days,total_kwh,total_bill_inr,tariff_rate_per_kwh,tariff_category
+May 2026,2026-05-01,2026-05-31,31,620,6820,11,Small Commercial
+June 2026,2026-06-01,2026-06-30,30,600,6600,11,Small Commercial
+July 2026,2026-07-01,2026-07-30,30,630,6930,11,Small Commercial
+August 2026,2026-07-31,2026-08-30,31,930,10230,11,Small Commercial

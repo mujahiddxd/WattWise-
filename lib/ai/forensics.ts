@@ -5,6 +5,16 @@ import { AgentFindingSchema, sanitizeAgentFinding } from "./schemas";
 export interface AgentContextInput {
   exhibits: ExhibitMap;
   summaryJson: string;
+  language?: "en" | "hi" | "mr" | "ta";
+}
+
+export function buildLanguageDirective(language?: "en" | "hi" | "mr" | "ta"): string {
+  if (language !== "hi") return "";
+  return `
+LANGUAGE REQUIREMENT (HINDI):
+- Write "summary", "bullets[].text", and "limitations[]" in plain, natural Devanagari Hindi (सरल हिंदी) that an Indian hotel manager or shopkeeper can understand easily.
+- Keep ALL JSON keys, "agentId", "status", and "claimType" enum values in English exactly as specified.
+- Keep ALL Exhibit IDs (e.g. "E1", "E7"), room numbers (e.g. 204, 207), currency symbols/values (₹, Rs), kWh/W units, and time windows (00:00–05:00) exact and unchanged.`;
 }
 
 const COMMON_RULES = `
@@ -27,7 +37,7 @@ export async function runForensicsAgent(
   config: LlmConfig,
   ctx: AgentContextInput
 ): Promise<{ finding: AgentFinding; strippedCount: number } | null> {
-  const system = `You are the Forensics Agent on WattWise's 4-Member AI Council. Analyze billing days, normalized daily kWh, rupee attribution, and overnight base-load anomalies.${COMMON_RULES}`;
+  const system = `You are the Forensics Agent on WattWise's 4-Member AI Council. Analyze billing days, normalized daily kWh, rupee attribution, and overnight base-load anomalies.${COMMON_RULES}${buildLanguageDirective(ctx.language)}`;
   const raw = await callLlmJson(config, system, ctx.summaryJson);
   const parsed = AgentFindingSchema.safeParse(raw);
   if (!parsed.success) return null;

@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowRight, Check, Search, Zap, Scale, ShieldCheck } from "lucide-react";
+import { useLanguageStore } from "@/store/languageStore";
 import type { AgentExecutionStatus, AgentId } from "@/types";
 
 interface CouncilWorkflowAnimationProps {
@@ -8,61 +9,103 @@ interface CouncilWorkflowAnimationProps {
 }
 
 const STAGE_META: Record<
-  AgentId,
-  {
-    title: string;
-    activeLabel: string;
-    tags: string[];
-    doneLabel: string;
-    accentBg: string;
-    icon: typeof Search;
-  }
+  "en" | "hi",
+  Record<
+    AgentId,
+    {
+      title: string;
+      activeLabel: string;
+      tags: string[];
+      doneLabel: string;
+      accentBg: string;
+      icon: typeof Search;
+    }
+  >
 > = {
-  forensics: {
-    title: "1. Forensics",
-    activeLabel: "Checking bills & extra days...",
-    tags: ["Reading bills", "Checking spikes"],
-    doneLabel: "Shared bill findings",
-    accentBg: "bg-[#3B82F6] text-white",
-    icon: Search,
+  en: {
+    forensics: {
+      title: "1. Forensics",
+      activeLabel: "Checking bills & extra days...",
+      tags: ["Reading bills", "Checking spikes"],
+      doneLabel: "Shared bill findings",
+      accentBg: "bg-[#3B82F6] text-white",
+      icon: Search,
+    },
+    efficiency: {
+      title: "2. Efficiency",
+      activeLabel: "Refining your building info...",
+      tags: ["Checking rates", "Refining your info"],
+      doneLabel: "Shared load & rate clues",
+      accentBg: "bg-[#22C55E] text-[#0A0A0A]",
+      icon: Zap,
+    },
+    skeptic: {
+      title: "3. Skeptic",
+      activeLabel: "Double-checking clues...",
+      tags: ["Preventing double-counts", "Checking assumptions"],
+      doneLabel: "Verified clues",
+      accentBg: "bg-[#FB923C] text-[#0A0A0A]",
+      icon: Scale,
+    },
+    auditor: {
+      title: "4. Chief Auditor",
+      activeLabel: "Fetching your best answer...",
+      tags: ["Fetching good answer", "Simplifying summary"],
+      doneLabel: "Ready",
+      accentBg: "bg-[#A855F7] text-white",
+      icon: ShieldCheck,
+    },
   },
-  efficiency: {
-    title: "2. Efficiency",
-    activeLabel: "Refining your building info...",
-    tags: ["Checking rates", "Refining your info"],
-    doneLabel: "Shared load & rate clues",
-    accentBg: "bg-[#22C55E] text-[#0A0A0A]",
-    icon: Zap,
-  },
-  skeptic: {
-    title: "3. Skeptic",
-    activeLabel: "Double-checking clues...",
-    tags: ["Preventing double-counts", "Checking assumptions"],
-    doneLabel: "Verified clues",
-    accentBg: "bg-[#FB923C] text-[#0A0A0A]",
-    icon: Scale,
-  },
-  auditor: {
-    title: "4. Chief Auditor",
-    activeLabel: "Fetching your best answer...",
-    tags: ["Fetching good answer", "Simplifying summary"],
-    doneLabel: "Ready",
-    accentBg: "bg-[#A855F7] text-white",
-    icon: ShieldCheck,
+  hi: {
+    forensics: {
+      title: "1. फ़ॉरेंसिक",
+      activeLabel: "बिल और अतिरिक्त दिन जांचे जा रहे हैं...",
+      tags: ["बिल पढ़ना", "असामान्य उछाल जांच"],
+      doneLabel: "बिल निष्कर्ष साझा किए",
+      accentBg: "bg-[#3B82F6] text-white",
+      icon: Search,
+    },
+    efficiency: {
+      title: "2. दक्षता",
+      activeLabel: "बिल्डिंग की जानकारी मिलाई जा रही है...",
+      tags: ["बिजली दर जांच", "लोड विश्लेषण"],
+      doneLabel: "लोड और दर संकेत साझा किए",
+      accentBg: "bg-[#22C55E] text-[#0A0A0A]",
+      icon: Zap,
+    },
+    skeptic: {
+      title: "3. समीक्षक",
+      activeLabel: "संकेतों की दोबारा जांच हो रही है...",
+      tags: ["दोहरी गिनती रोकना", "अनुमानों की जांच"],
+      doneLabel: "संकेत सत्यापित",
+      accentBg: "bg-[#FB923C] text-[#0A0A0A]",
+      icon: Scale,
+    },
+    auditor: {
+      title: "4. मुख्य ऑडिटर",
+      activeLabel: "सबसे सटीक जवाब तैयार हो रहा है...",
+      tags: ["स्पष्ट उत्तर", "सारांश सरल बनाना"],
+      doneLabel: "तैयार",
+      accentBg: "bg-[#A855F7] text-white",
+      icon: ShieldCheck,
+    },
   },
 };
 
 function AgentNode({
   id,
   status,
+  lang,
 }: {
   id: AgentId;
   status: AgentExecutionStatus;
+  lang: "en" | "hi";
 }) {
-  const meta = STAGE_META[id];
+  const meta = STAGE_META[lang][id];
   const Icon = meta.icon;
   const isActive = status === "investigating";
   const isDone = status === "completed";
+  const hi = lang === "hi";
 
   return (
     <div
@@ -77,7 +120,7 @@ function AgentNode({
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <span
-            className={`flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#0A0A0A] ${meta.accentBg}`}
+            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-[#0A0A0A] ${meta.accentBg}`}
           >
             <Icon className="h-4 w-4" />
           </span>
@@ -87,15 +130,15 @@ function AgentNode({
         </div>
 
         {isActive && (
-          <span className="inline-flex items-center gap-1 rounded-full border border-[#0A0A0A] bg-[#FACC15] px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#0A0A0A]">
-            <span className="h-2 w-2 rounded-full bg-[#0A0A0A] animate-ping" />
-            Working
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#0A0A0A] bg-[#FACC15] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-[#0A0A0A]">
+            <span className="h-2 w-2 shrink-0 rounded-full bg-[#0A0A0A] animate-pulse" />
+            {hi ? "कार्यरत" : "Working"}
           </span>
         )}
         {isDone && (
-          <span className="inline-flex items-center gap-1 rounded-full border border-[#0A0A0A] bg-[#22C55E] px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#0A0A0A]">
-            <Check className="h-3 w-3" />
-            Done
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#0A0A0A] bg-[#22C55E] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-[#0A0A0A]">
+            <Check className="h-3 w-3 shrink-0" />
+            {hi ? "पूर्ण" : "Done"}
           </span>
         )}
       </div>
@@ -105,7 +148,9 @@ function AgentNode({
           ? meta.activeLabel
           : isDone
             ? meta.doneLabel
-            : "Waiting for handoff..."}
+            : hi
+              ? "बारी की प्रतीक्षा..."
+              : "Waiting for handoff..."}
       </p>
 
       {isActive && (
@@ -166,16 +211,24 @@ function HandoffConnector({ active }: { active: boolean }) {
 }
 
 export function CouncilWorkflowAnimation({ statuses }: CouncilWorkflowAnimationProps) {
+  const lang = useLanguageStore((s) => s.lang);
+  const hi = lang === "hi";
   const stage1Done =
     statuses.forensics === "completed" && statuses.efficiency === "completed";
   const stage2Done = statuses.skeptic === "completed";
 
   const headline =
     statuses.auditor === "investigating"
-      ? "Chief Auditor is fetching your plain-English answer..."
+      ? hi
+        ? "मुख्य ऑडिटर आपका सरल और स्पष्ट जवाब तैयार कर रहे हैं..."
+        : "Chief Auditor is fetching your plain-English answer..."
       : statuses.skeptic === "investigating"
-        ? "Skeptic is cross-checking Forensics & Efficiency clues..."
-        : "Forensics & Efficiency are analyzing your bills and refining your info...";
+        ? hi
+          ? "समीक्षक फ़ॉरेंसिक और दक्षता टीम के संकेतों की जांच कर रहे हैं..."
+          : "Skeptic is cross-checking Forensics & Efficiency clues..."
+        : hi
+          ? "फ़ॉरेंसिक और दक्षता टीम आपके बिल और जानकारी की जांच कर रही हैं..."
+          : "Forensics & Efficiency are analyzing your bills and refining your info...";
 
   const progressPct =
     statuses.auditor === "investigating"
@@ -188,7 +241,7 @@ export function CouncilWorkflowAnimation({ statuses }: CouncilWorkflowAnimationP
     <section
       className="card-brutal-hero overflow-hidden bg-white"
       aria-live="polite"
-      aria-label="AI Reviewers Collaborating"
+      aria-label={hi ? "4 AI विशेषज्ञ साथ काम कर रहे हैं" : "AI Reviewers Collaborating"}
     >
       <style>{`
         @keyframes wattwise-dash {
@@ -197,14 +250,14 @@ export function CouncilWorkflowAnimation({ statuses }: CouncilWorkflowAnimationP
         }
       `}</style>
       <div className="flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-[#0A0A0A] bg-[#FACC15] px-5 py-3">
-        <div className="flex items-center gap-2">
-          <span className="h-3 w-3 rounded-full border border-[#0A0A0A] bg-[#22C55E] animate-ping" />
+        <div className="flex items-center gap-2.5">
+          <span className="h-3 w-3 shrink-0 rounded-full border border-[#0A0A0A] bg-[#22C55E] animate-pulse" />
           <h2 className="font-display text-sm font-bold uppercase tracking-tight text-[#0A0A0A]">
-            4 AI Reviewers Collaborating
+            {hi ? "4 AI विशेषज्ञ मिलकर जांच कर रहे हैं" : "4 AI Reviewers Collaborating"}
           </h2>
         </div>
         <span className="rounded-full border-2 border-[#0A0A0A] bg-white px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase">
-          {progressPct}% · Passing Evidence Live
+          {hi ? `${progressPct}% · प्रमाण लाइव साझा` : `${progressPct}% · Passing Evidence Live`}
         </span>
       </div>
 
@@ -222,19 +275,19 @@ export function CouncilWorkflowAnimation({ statuses }: CouncilWorkflowAnimationP
         <div className="grid grid-cols-1 items-center gap-3 lg:grid-cols-[1.2fr_auto_1fr_auto_1fr]">
           {/* Stage 1: Forensics + Efficiency working in parallel */}
           <div className="space-y-3">
-            <AgentNode id="forensics" status={statuses.forensics} />
-            <AgentNode id="efficiency" status={statuses.efficiency} />
+            <AgentNode id="forensics" status={statuses.forensics} lang={lang} />
+            <AgentNode id="efficiency" status={statuses.efficiency} lang={lang} />
           </div>
 
           <HandoffConnector active={stage1Done || statuses.skeptic === "investigating"} />
 
           {/* Stage 2: Skeptic */}
-          <AgentNode id="skeptic" status={statuses.skeptic} />
+          <AgentNode id="skeptic" status={statuses.skeptic} lang={lang} />
 
           <HandoffConnector active={stage2Done || statuses.auditor === "investigating"} />
 
           {/* Stage 3: Chief Auditor */}
-          <AgentNode id="auditor" status={statuses.auditor} />
+          <AgentNode id="auditor" status={statuses.auditor} lang={lang} />
         </div>
       </div>
     </section>

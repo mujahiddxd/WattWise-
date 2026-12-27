@@ -1,14 +1,16 @@
 "use client";
 
 import { useCallback, useState, useRef } from "react";
-import { Upload, Download, AlertTriangle, CheckCircle2, X, RotateCcw, ScanLine } from "lucide-react";
+import { Upload, Download, AlertTriangle, CheckCircle2, X, RotateCcw, ScanLine, Building2, Coffee } from "lucide-react";
 import {
   SAMPLE_BILLS_CSV_TEMPLATE,
   parseAndValidateBillsCsv,
   type ParsedBillsCsvResult,
 } from "@/lib/csv/bills-csv";
+import { CSV_SAMPLE_PRESETS, type CsvSamplePreset } from "@/lib/csv/sample-presets";
 import { formatInr } from "@/lib/calculations/format";
 import { useInvestigationStore } from "@/store/investigationStore";
+import { useLanguageStore } from "@/store/languageStore";
 import { OcrBillScannerPanel } from "@/components/dashboard/OcrBillScannerPanel";
 
 type UploadModalTab = "csv" | "ocr";
@@ -22,6 +24,8 @@ export function CsvUploadModal({ open, onClose }: CsvUploadModalProps) {
   const applyUploadedBills = useInvestigationStore((s) => s.applyUploadedBills);
   const resetToHotelDemo = useInvestigationStore((s) => s.resetToHotelDemo);
   const dataSourceMode = useInvestigationStore((s) => s.dataSourceMode);
+  const lang = useLanguageStore((s) => s.lang);
+  const hi = lang === "hi";
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [activeTab, setActiveTab] = useState<UploadModalTab>("csv");
@@ -66,6 +70,11 @@ export function CsvUploadModal({ open, onClose }: CsvUploadModalProps) {
     setFileName(file.name);
     const text = await file.text();
     setParsed(parseAndValidateBillsCsv(text, file.name));
+  };
+
+  const handleLoadPreset = (preset: CsvSamplePreset) => {
+    setFileName(preset.fileName);
+    setParsed(parseAndValidateBillsCsv(preset.csv, preset.fileName));
   };
 
   const handleConfirm = () => {
@@ -164,24 +173,53 @@ export function CsvUploadModal({ open, onClose }: CsvUploadModalProps) {
             </button>
           </div>
 
-          <div className="card-brutal border-dashed border-[3px] p-6 text-center bg-white">
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".csv,text/csv"
-              onChange={handleFileChange}
-              className="hidden"
-            />
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="btn-volt inline-flex items-center gap-2 px-5 py-2.5 text-sm"
-            >
-              <Upload className="h-4 w-4" />
-              {fileName ? `Replace: ${fileName}` : "Select CSV File"}
-            </button>
-            <p className="mt-2 font-mono text-xs text-[#404040]">
-              Validated locally in your browser. Checks columns, missing values, duplicates, and overlapping periods.
+          <div className="card-brutal border-dashed border-[3px] p-6 text-center bg-white space-y-4">
+            <div>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".csv,text/csv"
+                onChange={handleFileChange}
+                className="hidden"
+              />
+              <div className="flex flex-wrap items-center justify-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="btn-volt inline-flex items-center gap-2 px-5 py-2.5 text-sm"
+                >
+                  <Upload className="h-4 w-4" />
+                  {fileName
+                    ? `${hi ? "बदलें:" : "Replace:"} ${fileName}`
+                    : hi
+                      ? "CSV फ़ाइल चुनें"
+                      : "Select CSV File"}
+                </button>
+                {CSV_SAMPLE_PRESETS.map((preset) => {
+                  const Icon = preset.id === "hostel_aliases" ? Building2 : Coffee;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => handleLoadPreset(preset)}
+                      className="btn-secondary inline-flex flex-col items-start px-3.5 py-1.5 text-left"
+                    >
+                      <span className="inline-flex items-center gap-1.5 font-display text-xs font-bold uppercase">
+                        <Icon className="h-3.5 w-3.5" />
+                        {hi ? preset.labelHi : preset.labelEn}
+                      </span>
+                      <span className="font-mono text-[10px] font-normal text-[#404040]">
+                        {hi ? preset.tagHi : preset.tagEn}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            <p className="font-mono text-xs text-[#404040]">
+              {hi
+                ? "ब्राउज़र में तुरंत जांच: कॉलम नाम मिलान (alias), खाली मान, डुप्लीकेट और तारीख ओवरलैप जांच।"
+                : "Validated locally in your browser. Checks columns, missing values, duplicates, and overlapping periods."}
             </p>
           </div>
 

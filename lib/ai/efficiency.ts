@@ -1,7 +1,7 @@
 import type { AgentFinding } from "@/types";
 import { callLlmJson, type LlmConfig } from "./llm-client";
 import { AgentFindingSchema, sanitizeAgentFinding } from "./schemas";
-import type { AgentContextInput } from "./forensics";
+import { buildLanguageDirective, type AgentContextInput } from "./forensics";
 
 const SYSTEM_PROMPT = `You are the Efficiency Reviewer on WattWise.
 Explain which electricity rates, equipment, or savings ideas matter, using ONLY the provided EVIDENCE.
@@ -20,7 +20,7 @@ export async function runEfficiencyAgent(
   config: LlmConfig,
   ctx: AgentContextInput
 ): Promise<{ finding: AgentFinding; strippedCount: number } | null> {
-  const raw = await callLlmJson(config, SYSTEM_PROMPT, ctx.summaryJson);
+  const raw = await callLlmJson(config, `${SYSTEM_PROMPT}${buildLanguageDirective(ctx.language)}`, ctx.summaryJson);
   const parsed = AgentFindingSchema.safeParse(raw);
   if (!parsed.success) return null;
   return sanitizeAgentFinding({ ...parsed.data, agentId: "efficiency" }, ctx.exhibits);

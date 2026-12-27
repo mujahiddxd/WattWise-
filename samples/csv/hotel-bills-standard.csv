@@ -1,0 +1,7 @@
+id,bill_label,start_date,end_date,billing_days,total_kwh,total_bill_inr,tariff_rate_per_kwh,tariff_category,consumer_number,meter_id,previous_reading_kwh,current_reading_kwh,sanctioned_load_kw,max_demand_kw
+sr-2026-03,March 2026,2026-03-01,2026-03-31,31,1860,18600,10,Commercial LT (Sample),SR-MUM-2041,MTR-55102,4200,6060,18,12.1
+sr-2026-04,April 2026,2026-04-01,2026-04-30,30,1830,18300,10,Commercial LT (Sample),SR-MUM-2041,MTR-55102,6060,7890,18,12.4
+sr-2026-05,May 2026,2026-05-01,2026-05-31,31,1953,19530,10,Commercial LT (Sample),SR-MUM-2041,MTR-55102,7890,9843,18,13.0
+sr-2026-06,June 2026,2026-06-01,2026-06-30,30,1800,18000,10,Commercial LT (Sample),SR-MUM-2041,MTR-55102,9843,11643,18,12.2
+sr-2026-07,July 2026,2026-07-01,2026-07-30,30,1800,18000,10,Commercial LT (Sample),SR-MUM-2041,MTR-55102,11643,13443,18,12.5
+sr-2026-08,August 2026,2026-07-31,2026-09-04,36,2700,27000,10,Commercial LT (Sample),SR-MUM-2041,MTR-55102,13443,16143,18,16.8

@@ -15,6 +15,7 @@ import {
 import { useInvestigationStore } from "@/store/investigationStore";
 import { useSimulationStore } from "@/store/simulationStore";
 import { LANGUAGE_OPTIONS, UI_COPY } from "@/lib/i18n/translations";
+import { useLanguageStore } from "@/store/languageStore";
 import { formatInr } from "@/lib/calculations/format";
 import { PROPERTY_TYPE_OPTIONS } from "@/lib/ai/questionnaire-schema";
 
@@ -121,7 +122,10 @@ export function TopNav() {
                 <button
                   key={opt.code}
                   type="button"
-                  onClick={() => setLanguage(opt.code)}
+                  onClick={() => {
+                    setLanguage(opt.code);
+                    useLanguageStore.getState().setLang(opt.code === "hi" ? "hi" : "en");
+                  }}
                   title={opt.label}
                   className={`relative z-10 w-[68px] rounded-full py-1 text-center transition-colors duration-200 ${
                     language === opt.code
