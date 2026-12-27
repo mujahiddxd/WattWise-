@@ -12,7 +12,11 @@ import {
   calculatePercentageChange,
   calculateSavings,
   compareApplianceAlternative,
+  computeWeightedMeterRatePerKwh,
+  deriveTariffConfigFromBills,
+  normalizeAllBills,
   normalizeConsumption,
+  runClientInvestigationEngine,
   validateBillingPeriods,
   validateUniqueAppliances,
 } from "@/lib/calculations";
@@ -209,5 +213,89 @@ describe("Electricity calculation engine unit tests", () => {
     const setpoint = calculateAcSetpointSavings(1000, 2, 6);
     expect(setpoint.reductionPct).toBe(12);
     expect(setpoint.projectedAcKwh).toBe(880);
+  });
+
+  it("uses all prior bills, meter readings, and itemized/weighted meter rates across the dataset", () => {
+    const bills: BillRecord[] = [
+      {
+        id: "m1",
+        billLabel: "May 2026",
+        startDate: "2026-05-01",
+        endDate: "2026-05-30",
+        billingDays: 30,
+        totalKwh: 900,
+        totalBillInr: 9900,
+        tariffRatePerKwh: 9,
+        tariffCategory: "Commercial LT",
+        fixedChargeInr: 900,
+        electricityDutyInr: 900,
+        previousReadingKwh: 1000,
+        currentReadingKwh: 1900,
+        syntheticData: false,
+        sourceFile: "utility.csv",
+      },
+      {
+        id: "m2",
+        billLabel: "Jun 2026",
+        startDate: "2026-05-31",
+        endDate: "2026-06-29",
+        billingDays: 30,
+        totalKwh: 1110,
+        totalBillInr: 12000,
+        tariffRatePerKwh: 9.2,
+        tariffCategory: "Commercial LT",
+        fixedChargeInr: 900,
+        electricityDutyInr: 1000,
+        previousReadingKwh: 1900,
+        currentReadingKwh: 3010,
+        syntheticData: false,
+        sourceFile: "utility.csv",
+      },
+      {
+        id: "m3",
+        billLabel: "Jul 2026",
+        startDate: "2026-06-30",
+        endDate: "2026-07-29",
+        billingDays: 30,
+        totalKwh: 1170,
+        totalBillInr: 12900,
+        tariffRatePerKwh: 9.5,
+        tariffCategory: "Commercial LT",
+        fixedChargeInr: 900,
+        electricityDutyInr: 1100,
+        previousReadingKwh: 3010,
+        currentReadingKwh: 4180,
+        syntheticData: false,
+        sourceFile: "utility.csv",
+      },
+    ];
+
+    const normalized = normalizeAllBills(bills);
+    const weighted = computeWeightedMeterRatePerKwh(normalized);
+    expect(weighted).toBeCloseTo(34800 / 3180, 3);
+
+    const derivedConfig = deriveTariffConfigFromBills(normalized);
+    expect(derivedConfig.mode).toBe("itemized");
+    expect(derivedConfig.fixedChargePerCycleInr).toBe(900);
+    expect(derivedConfig.energyChargePerKwh).toBeGreaterThan(8.5);
+    expect(derivedConfig.electricityDutyPercent).toBeGreaterThan(8);
+
+    const engine = runClientInvestigationEngine({
+      bills,
+      tariffConfig: derivedConfig,
+    });
+    const hist = engine.attribution?.fullHistorySummary;
+    expect(hist).toBeDefined();
+    expect(hist?.totalMonthsCount).toBe(3);
+    expect(hist?.totalKwhAllBills).toBe(3180);
+    expect(hist?.totalBillInrAllBills).toBe(34800);
+    expect(hist?.previousMonthsCount).toBe(2);
+    // Prior 2 months avg = (900 + 1110) / 60 days = 33.5 kWh/day; July = 39 kWh/day (+16.42%)
+    expect(hist?.previousMonthsAvgDailyKwh).toBe(33.5);
+    expect(hist?.totalMeteredDiffKwh).toBe(3180);
+    // Even though Jun -> Jul was < 10% (+5.4%), Jul vs 2-month baseline (+16.4%) triggers chronic spike detection!
+    expect(
+      engine.anomalies.some((a) => a.type === "elevated_daily_consumption")
+    ).toBe(true);
   });
 });

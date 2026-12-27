@@ -86,6 +86,26 @@ export interface TariffBreakdown {
   assumptionsNote: string;
 }
 
+export interface FullBillHistorySummary {
+  totalMonthsCount: number;
+  totalDaysCovered: number;
+  totalKwhAllBills: number;
+  totalBillInrAllBills: number;
+  weightedMeterRatePerKwh: number;
+  previousMonthsCount: number;
+  previousMonthsAvgBillInr: number;
+  previousMonthsAvgDailyKwh: number;
+  previousMonthsAvgRatePerKwh: number;
+  previousMonthsAvgBillingDays: number;
+  previousRatePerKwh: number;
+  currentRatePerKwh: number;
+  currentVsHistoryDailyKwhPct: number;
+  currentVsHistoryRatePerKwhDelta: number;
+  totalMeteredDiffKwh?: number;
+  totalFixedChargeInr?: number;
+  totalElectricityDutyInr?: number;
+}
+
 export interface AttributionResult {
   previousBillLabel: string;
   currentBillLabel: string;
@@ -110,6 +130,7 @@ export interface AttributionResult {
   reconciledSumInr: number;
   reconciliationDeltaInr: number;
   isReconciled: boolean;
+  fullHistorySummary?: FullBillHistorySummary;
   exhibitIds: {
     previousBill: string;
     currentBill: string;

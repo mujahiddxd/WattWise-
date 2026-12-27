@@ -165,5 +165,75 @@ describe("POST /api/ocr-bill route handler", () => {
     expect(json.code).toBe("OCR_VALIDATION_FAILED");
     expect(json.issues.length).toBeGreaterThan(0);
   });
+
+  it("accepts camera HEIC uploads, multi-provider formatted bills, and retries without response_format on 400", async () => {
+    process.env.GEMINI_API_KEY = "test-gemini-key";
+    const fetchMock = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(
+        new Response("Unsupported response_format json_object for image", {
+          status: 400,
+        })
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            choices: [
+              {
+                message: {
+                  content: JSON.stringify({
+                    provider_name: "BESCOM Bengaluru",
+                    bill_label: "Sep 2026",
+                    start_date: "05/08/2026",
+                    end_date: "04/09/2026",
+                    billing_days: "31 Days",
+                    total_kwh: "2,150 kWh",
+                    total_bill_inr: "₹ 23,650.00",
+                    tariff_category: "LT-3 Commercial",
+                    consumer_number: "9876543210",
+                    confidence: {
+                      total_kwh: 0.92,
+                      total_bill_inr: 0.94,
+                    },
+                  }),
+                },
+              },
+            ],
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        )
+      );
+
+    const form = new FormData();
+    form.append(
+      "file",
+      new File([new Uint8Array([0, 0, 0, 24])], "phone-shot.heic", {
+        type: "",
+      })
+    );
+    const req = new Request("http://localhost/api/ocr-bill", {
+      method: "POST",
+      body: form,
+    });
+    const res = await POST(req);
+    expect(res.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const json = (await res.json()) as {
+      extracted: {
+        provider_name?: string;
+        total_kwh: number;
+        total_bill_inr: number;
+        billing_days: number;
+        start_date: string;
+        end_date: string;
+      };
+    };
+    expect(json.extracted.provider_name).toBe("BESCOM Bengaluru");
+    expect(json.extracted.start_date).toBe("2026-08-05");
+    expect(json.extracted.end_date).toBe("2026-09-04");
+    expect(json.extracted.billing_days).toBe(31);
+    expect(json.extracted.total_kwh).toBe(2150);
+    expect(json.extracted.total_bill_inr).toBe(23650);
+  });
 });
 

@@ -92,10 +92,21 @@ export function useActiveInvestigationModel(
   const targetLabel = latestBill?.billLabel ?? "August 2026";
   const actualBilledDailyKwh = latestBill?.dailyKwh ?? 0;
 
+  // Compute cycle days across prior bills (or all uploaded bills), defaulting to 30 for standard demo.
+  const billingCycleDays = useMemo(() => {
+    if (bills.length === 0) return 30;
+    const refBills = bills.length >= 2 ? bills.slice(0, -1) : bills;
+    const avg =
+      refBills.reduce((s, b) => s + b.billingDays, 0) / refBills.length;
+    const rounded = Math.round(avg);
+    return rounded > 0 ? rounded : 30;
+  }, [bills]);
+
   const ratePerKwh = resolveActiveRatePerKwh({
     tariffConfig,
     currentTariffBreakdown: activeTariffBreakdown,
     latestBill,
+    bills,
   });
 
   const activeModel = useMemo(
@@ -118,9 +129,9 @@ export function useActiveInvestigationModel(
         unitCount: questionnaireAnswers?.roomCount,
         actualBilledDailyKwh,
         ratePerKwh,
-        daysPerMonth: 30,
+        daysPerMonth: billingCycleDays,
       }),
-    [questionnaireAnswers, actualBilledDailyKwh, ratePerKwh]
+    [questionnaireAnswers, actualBilledDailyKwh, ratePerKwh, billingCycleDays]
   );
 
   const availableActions = useMemo(() => {
@@ -133,14 +144,14 @@ export function useActiveInvestigationModel(
           normalizedBills: bills,
           anomalies: activeAnomalies,
           ratePerKwh,
-          daysPerMonth: 30,
+          daysPerMonth: billingCycleDays,
         })
       : [];
 
     const enteredActions = buildEnteredApplianceActions({
       loadCheck: businessLoadCheck,
       ratePerKwh,
-      daysPerMonth: 30,
+      daysPerMonth: billingCycleDays,
     });
 
     const buildingPlanActions = buildBuildingPlanActions({
@@ -150,7 +161,7 @@ export function useActiveInvestigationModel(
       questionnaireAnswers,
       ratePerKwh,
       beeSetpointPctPerDegree,
-      daysPerMonth: 30,
+      daysPerMonth: billingCycleDays,
     });
 
     const seen = new Set<string>();
@@ -173,6 +184,7 @@ export function useActiveInvestigationModel(
     bills,
     activeAnomalies,
     ratePerKwh,
+    billingCycleDays,
     businessLoadCheck,
     dataSourceMode,
     activeAttribution,
@@ -195,7 +207,7 @@ export function useActiveInvestigationModel(
             globalControls,
             beeSetpointPctPerDegree,
             ratePerKwh,
-            daysPerMonth: 30,
+            daysPerMonth: billingCycleDays,
           })
         : null,
     [
@@ -208,6 +220,7 @@ export function useActiveInvestigationModel(
       globalControls,
       beeSetpointPctPerDegree,
       ratePerKwh,
+      billingCycleDays,
     ]
   );
 
@@ -228,6 +241,7 @@ export function useActiveInvestigationModel(
     prevLabel,
     targetLabel,
     actualBilledDailyKwh,
+    billingCycleDays,
     activeAttribution,
     activeAnomalies,
     activeExhibits,

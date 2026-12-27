@@ -247,6 +247,31 @@ export function QuickBillAnswer({
           </div>
         </div>
 
+        {/* Full-History & Meter-Rate Strip (all bills + previous months + meter rates) */}
+        {attribution.fullHistorySummary && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-[#0A0A0A] bg-[#F4F1EA] px-4 py-2.5 font-mono text-xs">
+            <span className="font-bold text-[#0A0A0A]">
+              All {attribution.fullHistorySummary.totalMonthsCount} Bills ({attribution.fullHistorySummary.totalDaysCovered}d):{" "}
+              {attribution.fullHistorySummary.totalKwhAllBills.toLocaleString("en-IN")} kWh ·{" "}
+              {formatInr(attribution.fullHistorySummary.totalBillInrAllBills)}
+            </span>
+            <span className="text-[#404040]">
+              Prior {attribution.fullHistorySummary.previousMonthsCount}-mo avg:{" "}
+              <strong>{attribution.fullHistorySummary.previousMonthsAvgDailyKwh} kWh/day</strong> @{" "}
+              <strong>₹{attribution.fullHistorySummary.previousMonthsAvgRatePerKwh.toFixed(2)}/kWh</strong>
+              {" · "}
+              Weighted meter rate:{" "}
+              <strong>₹{attribution.fullHistorySummary.weightedMeterRatePerKwh.toFixed(2)}/kWh</strong>
+              {attribution.fullHistorySummary.totalMeteredDiffKwh !== undefined && (
+                <>
+                  {" · "}Meter diff sum:{" "}
+                  <strong>{attribution.fullHistorySummary.totalMeteredDiffKwh.toLocaleString("en-IN")} kWh</strong>
+                </>
+              )}
+            </span>
+          </div>
+        )}
+
         {/* 4. Action Strip */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#0A0A0A]/15 pt-4">
           <p className="inline-flex items-center gap-2 text-sm text-[#404040]">

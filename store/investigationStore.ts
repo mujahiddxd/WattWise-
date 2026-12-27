@@ -15,10 +15,11 @@ import type {
 } from "@/types";
 import {
   DEFAULT_DEMO_TARIFF,
+  deriveTariffConfigFromBills,
   runClientInvestigationEngine,
   type SerializableHotelDataset,
 } from "@/lib/calculations/client-engine";
-import { roundTo, validateBillingPeriods } from "@/lib/calculations/normalization";
+import { validateBillingPeriods } from "@/lib/calculations/normalization";
 import {
   QuestionnaireAnswersSchema,
   formatQuestionnaireSummary,
@@ -108,16 +109,9 @@ function buildUploadedBillsState(params: {
     bills,
     tariffConfig,
   });
-  const latest = provisional.normalizedBills[provisional.normalizedBills.length - 1];
-  const nextTariffConfig: TariffConfig =
-    !userModifiedTariff && latest && latest.effectiveRatePerKwh > 0
-      ? {
-          ...tariffConfig,
-          mode: "flat_demo",
-          flatRatePerKwh: roundTo(latest.effectiveRatePerKwh, 2),
-          tariffLabel: `Derived from Uploaded Bill (₹${roundTo(latest.effectiveRatePerKwh, 2)}/kWh, editable)`,
-        }
-      : tariffConfig;
+  const nextTariffConfig: TariffConfig = !userModifiedTariff
+    ? deriveTariffConfigFromBills(provisional.normalizedBills, tariffConfig)
+    : tariffConfig;
   const recomputed =
     nextTariffConfig === tariffConfig
       ? provisional
@@ -234,15 +228,9 @@ export const useInvestigationStore = create<InvestigationStoreState>((set, get) 
       nextTariffConfig = getIllustrativeTariffTemplate(nextDiscomId, nextCategory);
       nextUserModified = true;
     } else if (patch.discomId === "") {
-      const latest = state.normalizedBills[state.normalizedBills.length - 1];
       nextTariffConfig =
-        state.dataSourceMode === "uploaded_csv" && latest && latest.effectiveRatePerKwh > 0
-          ? {
-              ...DEFAULT_DEMO_TARIFF,
-              mode: "flat_demo",
-              flatRatePerKwh: roundTo(latest.effectiveRatePerKwh, 2),
-              tariffLabel: `Derived from Uploaded Bill (₹${roundTo(latest.effectiveRatePerKwh, 2)}/kWh, editable)`,
-            }
+        state.dataSourceMode === "uploaded_csv" && state.normalizedBills.length > 0
+          ? deriveTariffConfigFromBills(state.normalizedBills, DEFAULT_DEMO_TARIFF)
           : DEFAULT_DEMO_TARIFF;
       nextUserModified = false;
     }
