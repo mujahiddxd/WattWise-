@@ -104,12 +104,33 @@ function getFollowUpPresets(name: string): {
       ],
     };
   }
+  if (/\b(fridge|refrigerator|freezer|deep\s*freeze|cold\s*room|visicooler)\b/i.test(name)) {
+    return {
+      question: "What cooling size / compressor wattage per unit?",
+      presets: [
+        { label: "160W Fridge", watts: 160 },
+        { label: "300W Freezer", watts: 300 },
+        { label: "600W Cold Room", watts: 600 },
+      ],
+    };
+  }
+  if (/\b(oven|geyser|heater|boiler|espresso|coffee|fryer|induction|kettle|iron|dryer)\b/i.test(name)) {
+    return {
+      question: "What heating / element wattage per unit?",
+      presets: [
+        { label: "1000W Small", watts: 1000 },
+        { label: "1500W Standard", watts: 1500 },
+        { label: "2500W Commercial", watts: 2500 },
+      ],
+    };
+  }
   return {
-    question: "Approx. wattage per unit?",
+    question: `What is the power rating & daily runtime per ${name}?`,
     presets: [
       { label: "100W Light", watts: 100 },
       { label: "300W Medium", watts: 300 },
-      { label: "1200W Heavy", watts: 1200 },
+      { label: "1000W Heavy", watts: 1000 },
+      { label: "2000W Industrial", watts: 2000 },
     ],
   };
 }
