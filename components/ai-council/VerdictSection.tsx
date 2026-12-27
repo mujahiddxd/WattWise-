@@ -78,9 +78,9 @@ export function VerdictSection({
           <table className="w-full text-left text-xs">
             <thead className="border-b-2 border-[#0A0A0A] bg-[#F4F1EA] font-mono uppercase">
               <tr>
-                <th className="px-4 py-2.5">Finding</th>
-                <th className="px-4 py-2.5">Status</th>
-                <th className="px-4 py-2.5">Evidence</th>
+                <th className="px-4 py-2.5">{lang === "hi" ? "निष्कर्ष" : "Finding"}</th>
+                <th className="px-4 py-2.5">{lang === "hi" ? "स्थिति" : "Status"}</th>
+                <th className="px-4 py-2.5">{lang === "hi" ? "प्रमाण" : "Evidence"}</th>
               </tr>
             </thead>
             <tbody>
@@ -133,14 +133,17 @@ export function VerdictSection({
           </div>
           {appliedActionIds.length > 0 && (
             <span className="border-2 border-[#0A0A0A] bg-white px-2.5 py-1 font-mono text-xs font-bold">
-              Selected: {formatInr(totalAppliedMonthlyInr)}/mo est.
+              {lang === "hi" ? "चयनित:" : "Selected:"} {formatInr(totalAppliedMonthlyInr)}
+              {lang === "hi" ? "/माह अनुमान" : "/mo est."}
             </span>
           )}
         </div>
 
         {recommendedActions.length === 0 ? (
           <div className="p-5 font-mono text-xs text-[#404040]">
-            Whole-building bill CSV does not include appliance or room schedules. Use the GreenStay Hotel demo to explore appliance-level actions.
+            {lang === "hi"
+              ? "पूरे भवन के CSV में कमरा या उपकरण शेड्यूल शामिल नहीं है। उपकरण-स्तर के उपाय देखने के लिए ग्रीनस्टे होटल डेमो खोलें।"
+              : "Whole-building bill CSV does not include appliance or room schedules. Use the GreenStay Hotel demo to explore appliance-level actions."}
           </div>
         ) : (
           <div className="divide-y-2 divide-[#0A0A0A]">
@@ -180,13 +183,15 @@ export function VerdictSection({
                   <div className="flex shrink-0 flex-row items-center gap-4 md:flex-col md:items-end">
                     <div className="text-left md:text-right">
                       <p className="font-mono text-[10px] font-bold uppercase text-[#404040]">
-                        Projected Monthly Savings
+                        {lang === "hi" ? "अनुमानित मासिक बचत" : "Projected Monthly Savings"}
                       </p>
                       <p className="tabular-nums-mono text-2xl font-bold text-[#0A0A0A]">
                         {formatInr(action.projectedMonthlySavingsInr)}
                       </p>
                       <p className="font-mono text-[11px] text-[#404040]">
-                        {action.estimatedMonthlyKwhReduction} kWh/mo · {formatInr(action.projectedAnnualSavingsInr)}/yr est.
+                        {action.estimatedMonthlyKwhReduction} {lang === "hi" ? "kWh/माह" : "kWh/mo"} ·{" "}
+                        {formatInr(action.projectedAnnualSavingsInr)}
+                        {lang === "hi" ? "/वर्ष अनुमान" : "/yr est."}
                       </p>
                     </div>
 

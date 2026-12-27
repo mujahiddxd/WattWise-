@@ -122,6 +122,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
       ),
     ].join("\n");
 
+    const hi = lang === "hi";
     return (
       <div className="min-h-screen bg-canvas text-ink-primary">
         <TopNav />
@@ -154,10 +155,10 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
               <div className="flex items-center justify-between border-b-[3px] border-[#0A0A0A] bg-[#FACC15] px-5 py-3">
                 <div>
                   <p className="font-mono text-[10px] font-bold uppercase text-[#0A0A0A]/80">
-                    Step 1 of 2 · Sample Hotel Demo
+                    {hi ? "चरण 1 / 2 · सैंपल होटल डेमो" : "Step 1 of 2 · Sample Hotel Demo"}
                   </p>
                   <h1 className="font-display text-xl font-bold uppercase tracking-tight text-[#0A0A0A]">
-                    Add Hotel Electricity Bill CSV
+                    {hi ? "होटल बिजली बिल CSV जोड़ें" : "Add Hotel Electricity Bill CSV"}
                   </h1>
                 </div>
                 <a
@@ -171,8 +172,9 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
 
               <div className="space-y-4 p-6">
                 <p className="text-sm leading-relaxed text-[#404040]">
-                  We&rsquo;re attaching a 6-month electricity bill CSV (March–August 2026) so
-                  WattWise can verify meter readings, billing days, and usage spikes:
+                  {hi
+                    ? "डैशबोर्ड देखने से पहले 6 महीने के सैंपल होटल बिजली बिल CSV जोड़ें ताकि WattWise मासिक बिलों की जांच कर सके:"
+                    : "We’re attaching a 6-month electricity bill CSV (March–August 2026) so WattWise can verify meter readings, billing days, and usage spikes:"}
                 </p>
 
                 <div className="space-y-3 rounded-xl border-2 border-dashed border-[#0A0A0A] bg-[#F4F1EA] p-4">
@@ -182,7 +184,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
                       sample-hotel-6m-bills.csv
                     </span>
                     <span className="rounded-full border border-[#0A0A0A] bg-[#22C55E] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase">
-                      Ready · 6 Rows
+                      {hi ? "तैयार · 6 रिकॉर्ड" : "Ready · 6 Rows"}
                     </span>
                   </div>
                   <pre className="overflow-x-auto rounded-lg border border-[#0A0A0A]/25 bg-white p-3 font-mono text-[11px] leading-relaxed text-[#0A0A0A]">
@@ -234,7 +236,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
 
                 <div className="flex items-center justify-between gap-3 pt-1">
                   <Link href="/" className="btn-secondary px-4 py-2.5 text-xs uppercase">
-                    ← Cancel
+                    {hi ? "← रद्द करें" : "← Cancel"}
                   </Link>
                   <button
                     type="button"
@@ -251,7 +253,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
                     }}
                     className="btn-volt px-5 py-2.5 text-sm"
                   >
-                    Import CSV to Passbook →
+                    {hi ? "पासबुक में CSV लोड करें →" : "Import CSV to Passbook →"}
                   </button>
                 </div>
               </div>
@@ -335,29 +337,40 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
               <div className="flex items-center justify-between border-b-[3px] border-[#0A0A0A] bg-[#FACC15] px-5 py-3">
                 <div>
                   <p className="font-mono text-[10px] font-bold uppercase text-[#0A0A0A]/80">
-                    Step 2 of 2 · Sample Hotel Demo
+                    {hi ? "चरण 2 / 2 · सैंपल होटल डेमो" : "Step 2 of 2 · Sample Hotel Demo"}
                   </p>
                   <h1 className="font-display text-xl font-bold uppercase tracking-tight text-[#0A0A0A]">
-                    Electricity Bill Passbook (6 Months)
+                    {hi
+                      ? "बिजली बिल पासबुक (6 महीने)"
+                      : "Electricity Bill Passbook (6 Months)"}
                   </h1>
                 </div>
               </div>
 
               <div className="space-y-5 p-6">
                 <p className="text-sm leading-relaxed text-[#404040]">
-                  Imported <strong>sample-hotel-6m-bills.csv</strong>. Here is your 6-month
-                  electricity passbook before we break down why the latest bill jumped:
+                  {hi ? (
+                    <>
+                      <strong>sample-hotel-6m-bills.csv</strong> लोड हो गई है। ताज़ा बिल बढ़ने का कारण
+                      देखने से पहले आपकी 6 महीने की पासबुक देखें:
+                    </>
+                  ) : (
+                    <>
+                      Imported <strong>sample-hotel-6m-bills.csv</strong>. Here is your 6-month
+                      electricity passbook before we break down why the latest bill jumped:
+                    </>
+                  )}
                 </p>
 
                 <div className="overflow-x-auto border-2 border-[#0A0A0A]">
                   <table className="w-full text-left font-mono text-xs">
                     <thead className="border-b-2 border-[#0A0A0A] bg-[#F4F1EA] uppercase">
                       <tr>
-                        <th className="px-3 py-2">Month</th>
-                        <th className="px-3 py-2 text-right">Days</th>
-                        <th className="px-3 py-2 text-right">Meter Reading</th>
-                        <th className="px-3 py-2 text-right">Units</th>
-                        <th className="px-3 py-2 text-right">Bill</th>
+                        <th className="px-3 py-2">{hi ? "महीना" : "Month"}</th>
+                        <th className="px-3 py-2 text-right">{hi ? "दिन" : "Days"}</th>
+                        <th className="px-3 py-2 text-right">{hi ? "मीटर रीडिंग" : "Meter Reading"}</th>
+                        <th className="px-3 py-2 text-right">{hi ? "यूनिट" : "Units"}</th>
+                        <th className="px-3 py-2 text-right">{hi ? "बिल" : "Bill"}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -371,7 +384,10 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
                             }`}
                           >
                             <td className="px-3 py-2">{b.billLabel}</td>
-                            <td className="px-3 py-2 text-right">{b.billingDays}d</td>
+                            <td className="px-3 py-2 text-right">
+                              {b.billingDays}
+                              {hi ? " दिन" : "d"}
+                            </td>
                             <td className="px-3 py-2 text-right text-[#404040]">
                               {b.previousReadingKwh !== undefined && b.currentReadingKwh !== undefined
                                 ? `${b.previousReadingKwh.toLocaleString("en-IN")} → ${b.currentReadingKwh.toLocaleString("en-IN")}`
@@ -396,14 +412,14 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
                     onClick={() => setSampleStep("csv")}
                     className="btn-secondary px-4 py-2.5 text-xs uppercase"
                   >
-                    ← Back
+                    {hi ? "← वापस" : "← Back"}
                   </button>
                   <button
                     type="button"
                     onClick={() => setSampleStep("closed")}
                     className="btn-volt px-5 py-2.5 text-sm"
                   >
-                    Open Overview Dashboard →
+                    {hi ? "डैशबोर्ड खोलें →" : "Open Overview Dashboard →"}
                   </button>
                 </div>
               </div>

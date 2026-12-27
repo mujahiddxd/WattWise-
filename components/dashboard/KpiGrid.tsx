@@ -39,7 +39,7 @@ export function KpiGrid({ currentBill, previousBill, attribution }: KpiGridProps
         ? `${attribution.totalBillDifferenceInr >= 0 ? "+" : ""}${formatInr(attribution.totalBillDifferenceInr)}`
         : "—",
       sub: attribution
-        ? `${attribution.isReconciled ? t.reconciledMatch : "Check delta"}`
+        ? `${attribution.isReconciled ? t.reconciledMatch : lang === "hi" ? "अंतर जांचें" : "Check delta"}`
         : t.uploadTwoBills,
       strip: attribution && attribution.totalBillDifferenceInr > 0 ? "border-t-[#FF4D4D]" : "border-t-[#22C55E]",
       exhibitId: attribution?.exhibitIds.totalDifference,
@@ -55,8 +55,8 @@ export function KpiGrid({ currentBill, previousBill, attribution }: KpiGridProps
       label: t.normalizedDailyChange,
       value: attribution ? formatSignedPct(attribution.dailyKwhPctChange) : "—",
       sub: previousBill
-        ? `${previousBill.dailyKwh} → ${currentBill.dailyKwh} kWh/day`
-        : `${currentBill.dailyKwh} kWh/day`,
+        ? `${previousBill.dailyKwh} → ${currentBill.dailyKwh} ${lang === "hi" ? "kWh/दिन" : "kWh/day"}`
+        : `${currentBill.dailyKwh} ${lang === "hi" ? "kWh/दिन" : "kWh/day"}`,
       strip: "border-t-[#A855F7]",
       exhibitId: attribution?.exhibitIds.usageIncreaseImpact,
     },
@@ -64,8 +64,8 @@ export function KpiGrid({ currentBill, previousBill, attribution }: KpiGridProps
       label: t.billingDuration,
       value: `${currentBill.billingDays} ${t.daysWord}`,
       sub: previousBill
-        ? `${previousBill.billingDays} ${t.daysWord} (${currentBill.billingDays - previousBill.billingDays >= 0 ? "+" : ""}${currentBill.billingDays - previousBill.billingDays} d)`
-        : `${currentBill.startDate} to ${currentBill.endDate}`,
+        ? `${previousBill.billingDays} ${t.daysWord} (${currentBill.billingDays - previousBill.billingDays >= 0 ? "+" : ""}${currentBill.billingDays - previousBill.billingDays} ${lang === "hi" ? "दिन" : "d"})`
+        : `${currentBill.startDate} → ${currentBill.endDate}`,
       strip: "border-t-[#3B82F6]",
       exhibitId: attribution?.exhibitIds.billingPeriodImpact,
     },

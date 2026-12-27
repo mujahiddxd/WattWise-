@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Zap, AlertCircle } from "lucide-react";
+import { useLanguageStore } from "@/store/languageStore";
 
 interface MiniBillCard {
   month: string;
@@ -36,6 +37,8 @@ interface SixMonthBillStackLoaderProps {
  */
 export function SixMonthBillStackLoader({ onComplete }: SixMonthBillStackLoaderProps) {
   const [augustHighlighted, setAugustHighlighted] = useState(false);
+  const lang = useLanguageStore((s) => s.lang);
+  const hi = lang === "hi";
 
   useEffect(() => {
     const highlightTimer = window.setTimeout(() => {
@@ -62,11 +65,11 @@ export function SixMonthBillStackLoader({ onComplete }: SixMonthBillStackLoaderP
               <Zap className="h-4 w-4 fill-[#0A0A0A] text-[#0A0A0A]" />
             </span>
             <h1 className="font-display text-xl font-bold tracking-tight text-[#0A0A0A] sm:text-2xl">
-              Loading 6-Month Hotel Bills...
+              {hi ? "6 महीने के होटल बिल लोड हो रहे हैं..." : "Loading 6-Month Hotel Bills..."}
             </h1>
           </div>
           <span className="rounded-full border-2 border-[#0A0A0A] bg-[#FACC15] px-3 py-1 font-mono text-[11px] font-bold uppercase text-[#0A0A0A]">
-            GreenStay Demo
+            {hi ? "ग्रीनस्टे डेमो" : "GreenStay Demo"}
           </span>
         </div>
 
@@ -132,15 +135,19 @@ export function SixMonthBillStackLoader({ onComplete }: SixMonthBillStackLoaderP
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="font-mono text-xs font-bold text-[#0A0A0A]" aria-live="polite">
               {augustHighlighted
-                ? "Spotted +₹12,000 jump in August!"
-                : "Reading 6 monthly bills..."}
+                ? hi
+                  ? "अगस्त में +₹12,000 की बढ़ोतरी मिली!"
+                  : "Spotted +₹12,000 jump in August!"
+                : hi
+                  ? "6 मासिक बिल पढ़े जा रहे हैं..."
+                  : "Reading 6 monthly bills..."}
             </p>
             <button
               type="button"
               onClick={onComplete}
               className="rounded-full border-2 border-[#0A0A0A] bg-white px-3 py-0.5 font-mono text-[10px] font-bold uppercase text-[#0A0A0A] hover:bg-[#F4F1EA]"
             >
-              Skip →
+              {hi ? "आगे बढ़ें →" : "Skip →"}
             </button>
           </div>
         </div>

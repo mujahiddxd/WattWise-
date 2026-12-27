@@ -7,6 +7,12 @@ import {
   EDITABLE_ITEMIZED_TARIFF_TEMPLATE,
 } from "@/lib/calculations/client-engine";
 import { formatInr } from "@/lib/calculations/format";
+import { INDIA_DISCOMS } from "@/lib/report/build-complaint-draft";
+import {
+  CONSUMER_CATEGORIES,
+  DISCOM_NAMES_HI,
+  type ConsumerCategory,
+} from "@/lib/utilities/provider-profile";
 import { useInvestigationStore } from "@/store/investigationStore";
 import { useLanguageStore } from "@/store/languageStore";
 
@@ -15,8 +21,12 @@ export function TariffBreakdownPanel() {
   const tariffConfig = useInvestigationStore((s) => s.tariffConfig);
   const breakdown = useInvestigationStore((s) => s.currentTariffBreakdown);
   const setTariffConfig = useInvestigationStore((s) => s.setTariffConfig);
+  const selectedDiscomId = useInvestigationStore((s) => s.selectedDiscomId);
+  const consumerCategory = useInvestigationStore((s) => s.consumerCategory);
+  const setProviderProfile = useInvestigationStore((s) => s.setProviderProfile);
   const lang = useLanguageStore((s) => s.lang);
   const hi = lang === "hi";
+  const activeCategoryMeta = CONSUMER_CATEGORIES.find((c) => c.value === consumerCategory);
 
   if (!breakdown) return null;
 
@@ -56,6 +66,52 @@ export function TariffBreakdownPanel() {
 
       {expanded && (
         <div className="border-t-2 border-[#0A0A0A] bg-[#F4F1EA] p-5 space-y-4">
+          {/* Optional Electricity Provider (DISCOM) & Consumer Category */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 border-2 border-[#0A0A0A] bg-white p-3.5">
+            <div>
+              <label className="block font-mono text-[10px] font-bold uppercase text-[#404040]">
+                {hi ? "बिजली कंपनी / DISCOM (वैकल्पिक)" : "Electricity Provider / DISCOM (Optional)"}
+              </label>
+              <select
+                value={selectedDiscomId}
+                onChange={(e) => setProviderProfile({ discomId: e.target.value })}
+                className="mt-1 w-full border-2 border-[#0A0A0A] bg-white px-2.5 py-1.5 font-mono text-xs font-bold"
+              >
+                <option value="">
+                  {hi ? "चयनित नहीं (बिल दर उपयोग करें)" : "Not specified (use bill rate)"}
+                </option>
+                {INDIA_DISCOMS.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {hi ? DISCOM_NAMES_HI[d.id] ?? d.name : `${d.name} (${d.region})`}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block font-mono text-[10px] font-bold uppercase text-[#404040]">
+                {hi ? "कनेक्शन श्रेणी (वैकल्पिक)" : "Consumer Category (Optional)"}
+              </label>
+              <select
+                value={consumerCategory}
+                onChange={(e) =>
+                  setProviderProfile({ consumerCategory: e.target.value as ConsumerCategory })
+                }
+                className="mt-1 w-full border-2 border-[#0A0A0A] bg-white px-2.5 py-1.5 font-mono text-xs font-bold"
+              >
+                {CONSUMER_CATEGORIES.map((cat) => (
+                  <option key={cat.value} value={cat.value}>
+                    {hi ? cat.labelHi : cat.labelEn}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <p className="sm:col-span-2 font-mono text-[11px] text-[#404040]">
+              {hi
+                ? `${activeCategoryMeta?.noteHi ?? ""} कंपनी या श्रेणी बदलने पर नीचे का संपादन योग्य टैरिफ टेम्पलेट, 3D मॉडल और बचत लैब की दर (₹${breakdown.effectiveRatePerKwh.toFixed(2)}/kWh) तुरंत अपडेट हो जाती है। अपलोड बिल की असली राशि नहीं बदलती।`
+                : `${activeCategoryMeta?.noteEn ?? ""} Switching provider/category updates this editable tariff template and the active ₹/kWh rate (₹${breakdown.effectiveRatePerKwh.toFixed(2)}/kWh) across Digital Twin, Savings Lab, and Report — without altering actual uploaded bill totals.`}
+            </p>
+          </div>
+
           <div className="flex flex-wrap gap-2">
             <button
               type="button"

@@ -18,6 +18,14 @@ import {
   QuestionnaireAnswersSchema,
   buildSkippedQuestionnaireAnswers,
 } from "@/lib/ai/questionnaire-schema";
+import { useLanguageStore } from "@/store/languageStore";
+import { useInvestigationStore } from "@/store/investigationStore";
+import { INDIA_DISCOMS } from "@/lib/report/build-complaint-draft";
+import {
+  CONSUMER_CATEGORIES,
+  DISCOM_NAMES_HI,
+  type ConsumerCategory,
+} from "@/lib/utilities/provider-profile";
 import type {
   AcSetpointRange,
   ApplianceRecord,
@@ -73,6 +81,16 @@ export function ContextualQuestionnaire({
         return acc;
       }, {}),
     [appliances]
+  );
+  const lang = useLanguageStore((s) => s.lang);
+  const hi = lang === "hi";
+  const selectedDiscomId = useInvestigationStore((s) => s.selectedDiscomId);
+  const consumerCategory = useInvestigationStore((s) => s.consumerCategory);
+  const setProviderProfile = useInvestigationStore((s) => s.setProviderProfile);
+  const ratePerKwh = useInvestigationStore((s) =>
+    s.tariffConfig.mode === "flat_demo"
+      ? s.tariffConfig.flatRatePerKwh
+      : s.tariffConfig.energyChargePerKwh
   );
 
   const hasAcInInventory = (counts.ac ?? 0) > 0;
@@ -382,6 +400,66 @@ export function ContextualQuestionnaire({
       <div className="space-y-6 p-5">
         {step === 1 ? (
           <>
+            {/* Optional Electricity Provider (DISCOM) & Consumer Category */}
+            <div className="grid grid-cols-1 gap-4 rounded-xl border border-[#0A0A0A]/20 bg-[#F4F1EA]/60 p-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="q-discom"
+                  className="block font-display text-xs font-bold uppercase tracking-tight"
+                >
+                  {hi ? "बिजली कंपनी / DISCOM (वैकल्पिक)" : "Electricity Provider / DISCOM (Optional)"}
+                </label>
+                <select
+                  id="q-discom"
+                  value={selectedDiscomId}
+                  onChange={(e) => setProviderProfile({ discomId: e.target.value })}
+                  className="w-full rounded-lg border-2 border-[#0A0A0A] bg-white px-3 py-2 font-mono text-xs font-bold"
+                >
+                  <option value="">
+                    {hi ? "चयनित नहीं (बिल दर उपयोग करें)" : "Not specified (use bill rate)"}
+                  </option>
+                  {INDIA_DISCOMS.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {hi ? DISCOM_NAMES_HI[d.id] ?? d.name : `${d.name} (${d.region})`}
+                    </option>
+                  ))}
+                </select>
+                <p className="font-mono text-[10px] text-[#404040]">
+                  {hi
+                    ? `अनुमानित प्रभावी दर: ₹${ratePerKwh}/kWh · शिकायत पोर्टल अपने आप चुना जाएगा।`
+                    : `Active est. rate: ₹${ratePerKwh}/kWh · Auto-selects complaint portal.`}
+                </p>
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="q-consumer-category"
+                  className="block font-display text-xs font-bold uppercase tracking-tight"
+                >
+                  {hi ? "कनेक्शन श्रेणी (वैकल्पिक)" : "Tariff / Connection Category (Optional)"}
+                </label>
+                <select
+                  id="q-consumer-category"
+                  value={consumerCategory}
+                  onChange={(e) =>
+                    setProviderProfile({ consumerCategory: e.target.value as ConsumerCategory })
+                  }
+                  className="w-full rounded-lg border-2 border-[#0A0A0A] bg-white px-3 py-2 font-mono text-xs font-bold"
+                >
+                  {CONSUMER_CATEGORIES.map((cat) => (
+                    <option key={cat.value} value={cat.value}>
+                      {hi ? cat.labelHi : cat.labelEn}
+                    </option>
+                  ))}
+                </select>
+                <p className="font-mono text-[10px] text-[#404040]">
+                  {hi
+                    ? "स्लैब दरें कंपनी के अनुसार बदलती हैं — अपना प्रिंटेड बिल देखें।"
+                    : "Slab rates vary by DISCOM & tariff order — verify on your bill."}
+                </p>
+              </div>
+            </div>
+
             {/* Free-text Situation First so AI reads user's actual story */}
             <div className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">

@@ -2,6 +2,7 @@
 
 import { Search, Zap, Scale, ShieldCheck } from "lucide-react";
 import { ExhibitBadge } from "@/components/ui/ExhibitBadge";
+import { useLanguageStore } from "@/store/languageStore";
 import type { AgentExecutionStatus, AgentFinding, AgentId } from "@/types";
 
 interface AiCouncilGridProps {
@@ -10,50 +11,83 @@ interface AiCouncilGridProps {
 }
 
 const AGENT_STYLE: Record<
-  AgentId,
-  {
-    name: string;
-    question: string;
-    headerBg: string;
-    icon: typeof Search;
-  }
+  "en" | "hi",
+  Record<
+    AgentId,
+    {
+      name: string;
+      question: string;
+      headerBg: string;
+      icon: typeof Search;
+    }
+  >
 > = {
-  forensics: {
-    name: "1. Forensics",
-    question: "Why did the bill change?",
-    headerBg: "bg-[#3B82F6] text-white",
-    icon: Search,
+  en: {
+    forensics: {
+      name: "1. Forensics",
+      question: "Why did the bill change?",
+      headerBg: "bg-[#3B82F6] text-white",
+      icon: Search,
+    },
+    efficiency: {
+      name: "2. Efficiency",
+      question: "Which charges or loads matter?",
+      headerBg: "bg-[#22C55E] text-[#0A0A0A]",
+      icon: Zap,
+    },
+    skeptic: {
+      name: "3. Skeptic",
+      question: "What else could explain it?",
+      headerBg: "bg-[#FB923C] text-[#0A0A0A]",
+      icon: Scale,
+    },
+    auditor: {
+      name: "4. Chief Auditor",
+      question: "What should you do first?",
+      headerBg: "bg-[#A855F7] text-white",
+      icon: ShieldCheck,
+    },
   },
-  efficiency: {
-    name: "2. Efficiency",
-    question: "Which charges or loads matter?",
-    headerBg: "bg-[#22C55E] text-[#0A0A0A]",
-    icon: Zap,
-  },
-  skeptic: {
-    name: "3. Skeptic",
-    question: "What else could explain it?",
-    headerBg: "bg-[#FB923C] text-[#0A0A0A]",
-    icon: Scale,
-  },
-  auditor: {
-    name: "4. Chief Auditor",
-    question: "What should you do first?",
-    headerBg: "bg-[#A855F7] text-white",
-    icon: ShieldCheck,
+  hi: {
+    forensics: {
+      name: "1. फ़ॉरेंसिक",
+      question: "बिल क्यों बदला?",
+      headerBg: "bg-[#3B82F6] text-white",
+      icon: Search,
+    },
+    efficiency: {
+      name: "2. दक्षता",
+      question: "कौन से शुल्क या लोड महत्वपूर्ण हैं?",
+      headerBg: "bg-[#22C55E] text-[#0A0A0A]",
+      icon: Zap,
+    },
+    skeptic: {
+      name: "3. समीक्षक",
+      question: "इसकी और क्या वजह हो सकती है?",
+      headerBg: "bg-[#FB923C] text-[#0A0A0A]",
+      icon: Scale,
+    },
+    auditor: {
+      name: "4. मुख्य ऑडिटर",
+      question: "पहले क्या करना चाहिए?",
+      headerBg: "bg-[#A855F7] text-white",
+      icon: ShieldCheck,
+    },
   },
 };
 
 export function AiCouncilGrid({ agents, statuses }: AiCouncilGridProps) {
+  const lang = useLanguageStore((s) => s.lang);
+  const hi = lang === "hi";
   const order: AgentId[] = ["forensics", "efficiency", "skeptic", "auditor"];
 
   return (
     <section
       className="grid grid-cols-1 gap-5 md:grid-cols-2"
-      aria-label="Four AI Reviewers"
+      aria-label={hi ? "4 AI विशेषज्ञ" : "Four AI Reviewers"}
     >
       {order.map((id) => {
-        const meta = AGENT_STYLE[id];
+        const meta = AGENT_STYLE[lang][id];
         const Icon = meta.icon;
         const status = statuses[id];
         const finding = agents?.[id];
@@ -82,14 +116,16 @@ export function AiCouncilGrid({ agents, statuses }: AiCouncilGridProps) {
               </div>
               {status === "investigating" && (
                 <span className="border-2 border-[#0A0A0A] bg-[#FACC15] px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#0A0A0A]">
-                  Checking...
+                  {hi ? "जांच जारी..." : "Checking..."}
                 </span>
               )}
             </header>
 
             <div className="flex flex-1 flex-col justify-between space-y-3 p-4">
               {status === "waiting" && (
-                <p className="text-sm text-[#404040]">Waiting to review your bills...</p>
+                <p className="text-sm text-[#404040]">
+                  {hi ? "बिल की समीक्षा के लिए प्रतीक्षारत..." : "Waiting to review your bills..."}
+                </p>
               )}
 
               {status === "investigating" && (
@@ -106,7 +142,7 @@ export function AiCouncilGrid({ agents, statuses }: AiCouncilGridProps) {
                   {uniqueEvidenceIds.length > 0 && (
                     <div className="flex flex-wrap items-center gap-1.5 border-b border-[#0A0A0A]/15 pb-2.5">
                       <span className="font-mono text-[11px] font-bold uppercase text-[#404040]">
-                        Evidence:
+                        {hi ? "प्रमाण:" : "Evidence:"}
                       </span>
                       {uniqueEvidenceIds.map((eid) => (
                         <ExhibitBadge key={eid} id={eid} />
