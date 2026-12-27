@@ -436,10 +436,11 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
                   {dataSourceMode === "hotel_demo" || activeModel ? (
                     <Link
                       href="/digital-twin"
-                      className="btn-secondary inline-flex items-center gap-1.5 px-4 py-2 text-xs uppercase"
+                      className="inline-flex items-center gap-2.5 rounded-full border-2 border-[#0A0A0A] bg-[#3B82F6] px-6 py-3 font-display text-sm font-bold uppercase tracking-wide text-white shadow-[4px_4px_0px_#0A0A0A] transition-transform hover:-translate-y-0.5 hover:bg-[#2563EB] active:translate-y-0"
                     >
-                      <Building2 className="h-3.5 w-3.5" />
-                      {pi.inspect3d}
+                      <Building2 className="h-5 w-5 shrink-0" />
+                      <span>{pi.inspect3d}</span>
+                      <ArrowRight className="h-4 w-4 shrink-0" />
                     </Link>
                   ) : (
                     <span className="font-mono text-xs text-[#404040]">
