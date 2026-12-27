@@ -30,6 +30,13 @@ export interface OcrDraftFormState {
   tariff_category: string;
   fixed_charge: string;
   electricity_duty: string;
+  consumer_number: string;
+  meter_id: string;
+  previous_reading_kwh: string;
+  current_reading_kwh: string;
+  sanctioned_load_kw: string;
+  max_demand_kw: string;
+  due_date: string;
 }
 
 const EMPTY_DRAFT: OcrDraftFormState = {
@@ -42,6 +49,13 @@ const EMPTY_DRAFT: OcrDraftFormState = {
   tariff_category: "",
   fixed_charge: "",
   electricity_duty: "",
+  consumer_number: "",
+  meter_id: "",
+  previous_reading_kwh: "",
+  current_reading_kwh: "",
+  sanctioned_load_kw: "",
+  max_demand_kw: "",
+  due_date: "",
 };
 
 interface OcrApiSuccessResponse {
@@ -203,6 +217,18 @@ export function OcrBillScannerPanel({
         fixed_charge: ex.fixed_charge !== undefined ? String(ex.fixed_charge) : "",
         electricity_duty:
           ex.electricity_duty !== undefined ? String(ex.electricity_duty) : "",
+        consumer_number: ex.consumer_number ?? "",
+        meter_id: ex.meter_id ?? "",
+        previous_reading_kwh:
+          ex.previous_reading_kwh !== undefined
+            ? String(ex.previous_reading_kwh)
+            : "",
+        current_reading_kwh:
+          ex.current_reading_kwh !== undefined ? String(ex.current_reading_kwh) : "",
+        sanctioned_load_kw:
+          ex.sanctioned_load_kw !== undefined ? String(ex.sanctioned_load_kw) : "",
+        max_demand_kw: ex.max_demand_kw !== undefined ? String(ex.max_demand_kw) : "",
+        due_date: ex.due_date ?? "",
       });
       setConfidence(ex.confidence);
       setLowConfidenceFields(payload.lowConfidenceFields ?? []);
@@ -253,6 +279,7 @@ export function OcrBillScannerPanel({
       return;
     }
 
+    const optStr = (v: string) => (v.trim() === "" ? undefined : v.trim());
     const built = ocrDraftToBillingRecord(
       {
         bill_label: draft.bill_label,
@@ -262,9 +289,15 @@ export function OcrBillScannerPanel({
         total_kwh: draft.total_kwh,
         total_bill_inr: draft.total_bill_inr,
         tariff_category: draft.tariff_category,
-        fixed_charge: draft.fixed_charge === "" ? undefined : draft.fixed_charge,
-        electricity_duty:
-          draft.electricity_duty === "" ? undefined : draft.electricity_duty,
+        fixed_charge: optStr(draft.fixed_charge),
+        electricity_duty: optStr(draft.electricity_duty),
+        consumer_number: optStr(draft.consumer_number),
+        meter_id: optStr(draft.meter_id),
+        previous_reading_kwh: optStr(draft.previous_reading_kwh),
+        current_reading_kwh: optStr(draft.current_reading_kwh),
+        sanctioned_load_kw: optStr(draft.sanctioned_load_kw),
+        max_demand_kw: optStr(draft.max_demand_kw),
+        due_date: optStr(draft.due_date),
       },
       selectedFile?.name || "manual-bill-entry",
       activeBills.map((b) => b.id),
@@ -302,9 +335,14 @@ export function OcrBillScannerPanel({
 
   const isPdf = selectedFile?.type === "application/pdf";
 
-  const fieldBorderClass = (key: OcrFieldKey) => {
+  const fieldBorderClass = (key: keyof OcrDraftFormState) => {
     if (fieldErrors[key]) return "border-[#FF4D4D] bg-[#FF4D4D]/5";
-    if (isLowConf(key)) return "border-[#FB923C] bg-[#FB923C]/10";
+    if (
+      reviewMode === "ocr" &&
+      (lowConfidenceFields as string[]).includes(key)
+    ) {
+      return "border-[#FB923C] bg-[#FB923C]/10";
+    }
     return "border-[#0A0A0A] bg-white";
   };
 
@@ -724,6 +762,182 @@ export function OcrBillScannerPanel({
                     />
                   </div>
                 </div>
+
+                {/* Extended Utility & Meter Fields (Optional) */}
+                <details
+                  className="border-2 border-[#0A0A0A] bg-[#F4F1EA]"
+                  open={Boolean(
+                    draft.consumer_number ||
+                      draft.meter_id ||
+                      draft.previous_reading_kwh ||
+                      draft.current_reading_kwh ||
+                      draft.sanctioned_load_kw ||
+                      draft.max_demand_kw ||
+                      draft.due_date
+                  )}
+                >
+                  <summary className="cursor-pointer select-none px-3 py-2 font-mono text-[11px] font-bold uppercase text-[#0A0A0A]">
+                    Meter Readings, Demand &amp; Account Details (Optional)
+                  </summary>
+                  <div className="grid grid-cols-1 gap-3 border-t-2 border-[#0A0A0A] bg-white p-3 sm:grid-cols-2">
+                    <div>
+                      <div className="mb-1 flex items-center justify-between gap-2">
+                        <label
+                          htmlFor="ocr-consumer-number"
+                          className="font-mono text-[11px] font-bold uppercase"
+                        >
+                          Consumer No
+                        </label>
+                        <ConfidenceBadge score={confidence?.consumer_number} />
+                      </div>
+                      <input
+                        id="ocr-consumer-number"
+                        type="text"
+                        value={draft.consumer_number}
+                        onChange={(e) =>
+                          updateField("consumer_number", e.target.value)
+                        }
+                        placeholder="e.g. CA-9081234"
+                        className={`w-full border-2 px-2.5 py-1.5 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-[#FACC15] ${fieldBorderClass("consumer_number")}`}
+                      />
+                    </div>
+
+                    <div>
+                      <div className="mb-1 flex items-center justify-between gap-2">
+                        <label
+                          htmlFor="ocr-meter-id"
+                          className="font-mono text-[11px] font-bold uppercase"
+                        >
+                          Meter ID
+                        </label>
+                        <ConfidenceBadge score={confidence?.meter_id} />
+                      </div>
+                      <input
+                        id="ocr-meter-id"
+                        type="text"
+                        value={draft.meter_id}
+                        onChange={(e) => updateField("meter_id", e.target.value)}
+                        placeholder="e.g. MTR-4410"
+                        className={`w-full border-2 px-2.5 py-1.5 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-[#FACC15] ${fieldBorderClass("meter_id")}`}
+                      />
+                    </div>
+
+                    <div>
+                      <div className="mb-1 flex items-center justify-between gap-2">
+                        <label
+                          htmlFor="ocr-prev-reading"
+                          className="font-mono text-[11px] font-bold uppercase"
+                        >
+                          Prev Meter Reading (kWh)
+                        </label>
+                        <ConfidenceBadge score={confidence?.previous_reading_kwh} />
+                      </div>
+                      <input
+                        id="ocr-prev-reading"
+                        type="number"
+                        min={0}
+                        step="any"
+                        value={draft.previous_reading_kwh}
+                        onChange={(e) =>
+                          updateField("previous_reading_kwh", e.target.value)
+                        }
+                        placeholder="Optional"
+                        className={`w-full border-2 px-2.5 py-1.5 font-mono text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-[#FACC15] ${fieldBorderClass("previous_reading_kwh")}`}
+                      />
+                    </div>
+
+                    <div>
+                      <div className="mb-1 flex items-center justify-between gap-2">
+                        <label
+                          htmlFor="ocr-curr-reading"
+                          className="font-mono text-[11px] font-bold uppercase"
+                        >
+                          Curr Meter Reading (kWh)
+                        </label>
+                        <ConfidenceBadge score={confidence?.current_reading_kwh} />
+                      </div>
+                      <input
+                        id="ocr-curr-reading"
+                        type="number"
+                        min={0}
+                        step="any"
+                        value={draft.current_reading_kwh}
+                        onChange={(e) =>
+                          updateField("current_reading_kwh", e.target.value)
+                        }
+                        placeholder="Optional"
+                        className={`w-full border-2 px-2.5 py-1.5 font-mono text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-[#FACC15] ${fieldBorderClass("current_reading_kwh")}`}
+                      />
+                    </div>
+
+                    <div>
+                      <div className="mb-1 flex items-center justify-between gap-2">
+                        <label
+                          htmlFor="ocr-sanctioned-load"
+                          className="font-mono text-[11px] font-bold uppercase"
+                        >
+                          Sanctioned Load (kW)
+                        </label>
+                        <ConfidenceBadge score={confidence?.sanctioned_load_kw} />
+                      </div>
+                      <input
+                        id="ocr-sanctioned-load"
+                        type="number"
+                        min={0}
+                        step="any"
+                        value={draft.sanctioned_load_kw}
+                        onChange={(e) =>
+                          updateField("sanctioned_load_kw", e.target.value)
+                        }
+                        placeholder="Optional"
+                        className={`w-full border-2 px-2.5 py-1.5 font-mono text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-[#FACC15] ${fieldBorderClass("sanctioned_load_kw")}`}
+                      />
+                    </div>
+
+                    <div>
+                      <div className="mb-1 flex items-center justify-between gap-2">
+                        <label
+                          htmlFor="ocr-max-demand"
+                          className="font-mono text-[11px] font-bold uppercase"
+                        >
+                          Max Demand (kW)
+                        </label>
+                        <ConfidenceBadge score={confidence?.max_demand_kw} />
+                      </div>
+                      <input
+                        id="ocr-max-demand"
+                        type="number"
+                        min={0}
+                        step="any"
+                        value={draft.max_demand_kw}
+                        onChange={(e) =>
+                          updateField("max_demand_kw", e.target.value)
+                        }
+                        placeholder="Optional"
+                        className={`w-full border-2 px-2.5 py-1.5 font-mono text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-[#FACC15] ${fieldBorderClass("max_demand_kw")}`}
+                      />
+                    </div>
+
+                    <div className="sm:col-span-2">
+                      <div className="mb-1 flex items-center justify-between gap-2">
+                        <label
+                          htmlFor="ocr-due-date"
+                          className="font-mono text-[11px] font-bold uppercase"
+                        >
+                          Due Date
+                        </label>
+                        <ConfidenceBadge score={confidence?.due_date} />
+                      </div>
+                      <input
+                        id="ocr-due-date"
+                        type="date"
+                        value={draft.due_date}
+                        onChange={(e) => updateField("due_date", e.target.value)}
+                        className={`w-full border-2 px-2.5 py-1.5 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-[#FACC15] ${fieldBorderClass("due_date")}`}
+                      />
+                    </div>
+                  </div>
+                </details>
 
                 {reviewMode === "ocr" && lowConfidenceFields.length > 0 && (
                   <label className="flex cursor-pointer items-start gap-2 border-2 border-[#0A0A0A] bg-[#FB923C]/20 p-2.5 font-mono text-xs">

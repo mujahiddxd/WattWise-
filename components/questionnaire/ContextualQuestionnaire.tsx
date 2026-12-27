@@ -453,6 +453,40 @@ export function ContextualQuestionnaire({
     equipmentItems,
   });
 
+  const goToStep2 = () => {
+    if (resolvedDescriberAppliances.length > 0) {
+      const nextItems = [...equipmentItems];
+      for (const detected of resolvedDescriberAppliances) {
+        const lower = detected.name.trim().toLowerCase();
+        const existingIdx = nextItems.findIndex(
+          (item) =>
+            item.name.trim().toLowerCase() === lower ||
+            (isAcEquipmentName(item.name) && isAcEquipmentName(detected.name))
+        );
+        if (existingIdx >= 0) {
+          nextItems[existingIdx] = {
+            ...nextItems[existingIdx],
+            count: detected.quantity,
+            currentDailyHours: detected.dailyHours,
+          };
+        } else {
+          nextItems.push({
+            name: detected.name,
+            count: detected.quantity,
+            previousDailyHours: Math.max(
+              0,
+              Math.round(detected.dailyHours * 0.7 * 2) / 2
+            ),
+            currentDailyHours: detected.dailyHours,
+          });
+        }
+      }
+      setEquipmentItems(nextItems);
+      syncAcPresenceFromItems(nextItems);
+    }
+    setStep(2);
+  };
+
   const handleSubmit = () => {
     const parsedRoomCount =
       roomCountInput.trim() === "" ? undefined : Number(roomCountInput);
@@ -583,7 +617,7 @@ export function ContextualQuestionnaire({
         </button>
         <button
           type="button"
-          onClick={() => setStep(2)}
+          onClick={goToStep2}
           className={`flex items-center gap-2.5 border-l-[3px] border-[#0A0A0A] px-5 py-3 text-left transition-colors ${
             step === 2
               ? "bg-[#0A0A0A] text-[#FACC15]"
@@ -1145,7 +1179,7 @@ export function ContextualQuestionnaire({
             {step === 1 ? (
               <button
                 type="button"
-                onClick={() => setStep(2)}
+                onClick={goToStep2}
                 className="btn-volt inline-flex items-center gap-2 px-5 py-2.5 text-sm"
               >
                 Next: Your Equipment

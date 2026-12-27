@@ -18,6 +18,7 @@ import { DashboardCharts } from "./DashboardCharts";
 import { TariffBreakdownPanel } from "./TariffBreakdownPanel";
 import { CsvUploadModal } from "./CsvUploadModal";
 import { QuickBillAnswer } from "./QuickBillAnswer";
+import { SixMonthBillStackLoader } from "./SixMonthBillStackLoader";
 import { useInvestigationStore } from "@/store/investigationStore";
 import { useSimulationStore } from "@/store/simulationStore";
 import { useLanguageStore } from "@/store/languageStore";
@@ -69,14 +70,6 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
       setSampleStep("csv");
     }
   }, [searchParams]);
-
-  useEffect(() => {
-    if (sampleStep !== "loading") return;
-    const timer = window.setTimeout(() => {
-      setSampleStep("passbook");
-    }, 1600);
-    return () => window.clearTimeout(timer);
-  }, [sampleStep]);
 
   // Fall back to server props on initial SSR/hydration frame to avoid empty flash
   const bills = hydrated ? normalizedBills : initialData.normalizedBills;
@@ -259,79 +252,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
               </div>
             </div>
           ) : sampleStep === "loading" ? (
-            <div className="card-brutal-hero overflow-hidden bg-white">
-              <style>{`
-                @keyframes wattwise-card-pop {
-                  0% { opacity: 0; transform: translateY(18px) scale(0.75); }
-                  70% { opacity: 1; transform: translateY(-2px) scale(1.04); }
-                  100% { opacity: 1; transform: translateY(0) scale(1); }
-                }
-                @keyframes wattwise-aug-flash {
-                  0%, 60% { background-color: #FFFFFF; }
-                  80%, 100% { background-color: #FF4D4D; }
-                }
-                @keyframes wattwise-load-bar {
-                  from { width: 10%; }
-                  to { width: 100%; }
-                }
-              `}</style>
-              <div className="flex items-center justify-between border-b-[3px] border-[#0A0A0A] bg-[#FACC15] px-5 py-3">
-                <span className="font-display text-base font-bold uppercase tracking-tight text-[#0A0A0A]">
-                  Loading 6-Month Hotel Bills...
-                </span>
-                <span className="rounded-full border-2 border-[#0A0A0A] bg-white px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase">
-                  6 Bills
-                </span>
-              </div>
-
-              <div className="space-y-5 p-6">
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-6">
-                  {initialData.dataset.bills.map((b, idx) => {
-                    const isAug = idx === initialData.dataset.bills.length - 1;
-                    const shortMonth = b.billLabel.split(" ")[0]?.slice(0, 3) ?? b.billLabel;
-                    return (
-                      <div
-                        key={b.id}
-                        className="relative rounded-2xl border-2 border-[#0A0A0A] bg-white p-3 text-center shadow-[3px_3px_0px_#0A0A0A]"
-                        style={{
-                          opacity: 0,
-                          animation: isAug
-                            ? `wattwise-card-pop 0.35s ease-out ${idx * 150}ms forwards, wattwise-aug-flash 1.4s ease-out forwards`
-                            : `wattwise-card-pop 0.35s ease-out ${idx * 150}ms forwards`,
-                        }}
-                      >
-                        {isAug && (
-                          <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border-2 border-[#0A0A0A] bg-[#FACC15] px-2 py-0.5 font-mono text-[9px] font-bold text-[#0A0A0A] animate-pulse">
-                            +₹12,000 !
-                          </span>
-                        )}
-                        <p className="font-mono text-[11px] font-bold uppercase text-[#404040]">
-                          {shortMonth}
-                        </p>
-                        <p className="mt-1 font-display text-sm font-bold text-[#0A0A0A]">
-                          {formatInr(b.totalBillInr)}
-                        </p>
-                        <p className="font-mono text-[10px] text-[#404040]">
-                          {b.billingDays}d
-                        </p>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                <div className="space-y-2">
-                  <div className="h-2.5 w-full overflow-hidden rounded-full border-2 border-[#0A0A0A] bg-[#F4F1EA]">
-                    <div
-                      className="h-full bg-[#22C55E]"
-                      style={{ animation: "wattwise-load-bar 1.5s ease-out forwards" }}
-                    />
-                  </div>
-                  <p className="text-center font-mono text-xs font-bold text-[#404040]">
-                    Reading 6 monthly bills · Spotted +₹12,000 jump in August!
-                  </p>
-                </div>
-              </div>
-            </div>
+            <SixMonthBillStackLoader onComplete={() => setSampleStep("passbook")} />
           ) : (
             <div className="card-brutal-hero overflow-hidden bg-white">
               <div className="flex items-center justify-between border-b-[3px] border-[#0A0A0A] bg-[#FACC15] px-5 py-3">
