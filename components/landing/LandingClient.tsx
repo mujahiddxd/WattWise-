@@ -16,6 +16,7 @@ import { formatInr, formatSignedPct } from "@/lib/calculations/format";
 import { useInvestigationStore } from "@/store/investigationStore";
 import { useLanguageStore } from "@/store/languageStore";
 import { LANGUAGE_OPTIONS, UI_COPY } from "@/lib/i18n/translations";
+import { HowItWorksAnimation } from "@/components/landing/HowItWorksAnimation";
 
 interface LandingClientProps {
   previousBillInr: number;
@@ -273,33 +274,16 @@ export function LandingClient({
           </div>
         </section>
 
-        {/* Clean 3-Step Overview */}
-        <section className="space-y-5">
-          <h2 className="font-display text-2xl font-bold uppercase tracking-tight">
-            {copy.howItWorks}
-          </h2>
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-            {steps.map((s) => {
-              const Icon = s.icon;
-              return (
-                <div key={s.num} className="card-brutal flex flex-col gap-3 p-5">
-                  <div className="flex items-center justify-between">
-                    <span
-                      className={`flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#0A0A0A] ${s.bg}`}
-                    >
-                      <Icon className="h-5 w-5 text-[#0A0A0A]" />
-                    </span>
-                    <span className="font-mono text-xs font-bold text-[#404040]">
-                      STEP {s.num}
-                    </span>
-                  </div>
-                  <h3 className="font-display text-lg font-bold text-[#0A0A0A]">{s.title}</h3>
-                  <p className="text-sm leading-relaxed text-[#404040]">{s.body}</p>
-                </div>
-              );
-            })}
-          </div>
-        </section>
+        {/* Animated 4-Stage Walkthrough */}
+        <HowItWorksAnimation
+          heading={copy.howItWorks}
+          step1Title={copy.step1Title}
+          step1Body={copy.step1Body}
+          step2Title={copy.step2Title}
+          step2Body={copy.step2Body}
+          step3Title={copy.step3Title}
+          step3Body={copy.step3Body}
+        />
       </main>
     </div>
   );
