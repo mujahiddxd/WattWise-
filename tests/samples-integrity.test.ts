@@ -3,6 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { parseAndValidateBillsCsv } from "@/lib/csv/bills-csv";
 import { parseAndValidateRoomCsv } from "@/lib/csv/rooms-csv";
+import { CSV_SAMPLE_PRESETS } from "@/lib/csv/sample-presets";
 
 const SAMPLES_DIR = path.join(process.cwd(), "samples");
 
@@ -38,5 +39,17 @@ describe("Sample CSV test files integrity", () => {
     const res = parseAndValidateRoomCsv(raw);
     expect(res.valid).toBe(true);
     expect(res.records).toHaveLength(8);
+  });
+
+  it("keeps 1-click UI sample presets synced with samples/csv files", () => {
+    for (const preset of CSV_SAMPLE_PRESETS) {
+      const diskRaw = fs
+        .readFileSync(path.join(SAMPLES_DIR, "csv", preset.fileName), "utf-8")
+        .replace(/\r\n/g, "\n")
+        .trim();
+      expect(preset.csv.trim()).toBe(diskRaw);
+      const parsed = parseAndValidateBillsCsv(preset.csv, preset.fileName);
+      expect(parsed.valid).toBe(true);
+    }
   });
 });
