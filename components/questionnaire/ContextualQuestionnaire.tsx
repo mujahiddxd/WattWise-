@@ -43,28 +43,79 @@ interface ContextualQuestionnaireProps {
   onStartInvestigation: (answers: QuestionnaireAnswers) => void;
 }
 
-const EQUIPMENT_PRESETS = [
+export const EQUIPMENT_PRESETS = [
   "Air Conditioners (AC)",
   "Water Heaters / Geysers",
+  "Room Heaters / Space Heaters",
   "Refrigerators / Chillers",
+  "Deep Freezers / Cold Storage",
   "LED / Common Lighting",
+  "Signage / Exterior Lighting",
   "Ceiling Fans",
-  "Kitchen Ovens / Appliances",
-  "Water Pumps / Motors",
+  "Air Coolers / Exhaust Fans",
+  "Kitchen Ovens / Induction / Fryers",
+  "Espresso / Coffee Machines",
+  "Water Pumps / Borewell Motors",
+  "Washing Machines / Dryers",
+  "Dishwashers",
+  "Elevators / Lifts",
+  "TVs / Computers / POS / Servers",
+  "EV Chargers",
+  "UPS / Inverter Backup",
   "Other Equipment",
-];
+] as const;
+
+const EQUIPMENT_PRESET_SET = new Set<string>(EQUIPMENT_PRESETS);
+
+export function isAcEquipmentName(name: string): boolean {
+  const lower = name.trim().toLowerCase();
+  return (
+    /\bacs?\b/.test(lower) ||
+    lower.includes("air conditioner") ||
+    lower.includes("air conditioning") ||
+    lower.includes("hvac")
+  );
+}
+
+export function shouldShowAcSetpoint(params: {
+  acCountInput: string;
+  equipmentItems: ReadonlyArray<Pick<EquipmentUsageEntry, "name">>;
+}): boolean {
+  const trimmed = params.acCountInput.trim();
+  if (trimmed === "0") return false;
+  if (params.equipmentItems.some((item) => isAcEquipmentName(item.name))) {
+    return true;
+  }
+  const parsed = trimmed !== "" ? Number(trimmed) : NaN;
+  return Number.isFinite(parsed) && parsed > 0;
+}
 
 function inferPrimaryCategory(
   items: EquipmentUsageEntry[]
 ): QuestionnaireAnswers["primaryHeavyAppliance"] {
+  if (items.some((i) => isAcEquipmentName(i.name))) return "ac";
   const joined = items.map((i) => i.name.toLowerCase()).join(" ");
-  if (joined.includes("ac") || joined.includes("air conditioner")) return "ac";
-  if (joined.includes("heater") || joined.includes("geyser")) return "water_heater";
-  if (joined.includes("fridge") || joined.includes("refrigerator") || joined.includes("chiller"))
+  if (joined.includes("geyser") || joined.includes("water heater") || joined.includes("heater"))
+    return "water_heater";
+  if (
+    joined.includes("fridge") ||
+    joined.includes("refrigerator") ||
+    joined.includes("chiller") ||
+    joined.includes("freezer") ||
+    joined.includes("cold storage")
+  )
     return "refrigerator";
-  if (joined.includes("light") || joined.includes("led")) return "led";
-  if (joined.includes("fan")) return "fan";
-  if (joined.includes("tv")) return "tv";
+  if (joined.includes("light") || joined.includes("led") || joined.includes("signage"))
+    return "led";
+  if (joined.includes("fan") || joined.includes("cooler") || joined.includes("exhaust"))
+    return "fan";
+  if (
+    joined.includes("tv") ||
+    joined.includes("computer") ||
+    joined.includes("pos") ||
+    joined.includes("server")
+  )
+    return "tv";
   return "none";
 }
 
@@ -99,6 +150,9 @@ export function ContextualQuestionnaire({
     if (initialAnswers?.equipmentItems && initialAnswers.equipmentItems.length > 0) {
       return initialAnswers.equipmentItems;
     }
+    if (initialAnswers && !initialAnswers.skipped && initialAnswers.acCount === 0) {
+      return [];
+    }
     if (appliances.length > 0) {
       const items: EquipmentUsageEntry[] = [];
       if ((counts.ac ?? 0) > 0) {
@@ -117,7 +171,7 @@ export function ContextualQuestionnaire({
           currentDailyHours: 10,
         });
       }
-      if (items.length > 0) return items;
+      return items;
     }
     return [
       {
@@ -127,7 +181,7 @@ export function ContextualQuestionnaire({
         currentDailyHours: 8,
       },
     ];
-  }, [appliances.length, counts.ac, counts.led, initialAnswers?.equipmentItems]);
+  }, [appliances.length, counts.ac, counts.led, initialAnswers]);
 
   const [step, setStep] = useState<1 | 2>(1);
   const [propertyType, setPropertyType] = useState<PropertyType>(
@@ -177,23 +231,13 @@ export function ContextualQuestionnaire({
 
   const syncAcEquipmentCount = (count: number) => {
     setEquipmentItems((prev) => {
-      const hasAcRow = prev.some((e) =>
-        e.name.toLowerCase().includes("ac") ||
-        e.name.toLowerCase().includes("air conditioner")
-      );
+      const hasAcRow = prev.some((e) => isAcEquipmentName(e.name));
       if (count <= 0) {
-        return prev.filter(
-          (e) =>
-            !e.name.toLowerCase().includes("ac") &&
-            !e.name.toLowerCase().includes("air conditioner")
-        );
+        return prev.filter((e) => !isAcEquipmentName(e.name));
       }
       if (hasAcRow) {
         return prev.map((e) =>
-          e.name.toLowerCase().includes("ac") ||
-          e.name.toLowerCase().includes("air conditioner")
-            ? { ...e, count }
-            : e
+          isAcEquipmentName(e.name) ? { ...e, count } : e
         );
       }
       return [
@@ -218,6 +262,7 @@ export function ContextualQuestionnaire({
     const n = Number(val);
     if (val.trim() !== "" && Number.isFinite(n) && n > 0) {
       syncAcEquipmentCount(Math.min(500, Math.round(n)));
+      setAcSetpointRange((prev) => (prev === "no_ac" ? "23_24" : prev));
     }
   };
 
@@ -233,18 +278,44 @@ export function ContextualQuestionnaire({
     ]);
   };
 
+  const syncAcPresenceFromItems = (nextItems: EquipmentUsageEntry[]) => {
+    const nextHasAc = nextItems.some((item) => isAcEquipmentName(item.name));
+    if (nextHasAc) {
+      if (acCountInput.trim() === "0") {
+        setAcCountInput("");
+      }
+      setAcSetpointRange((prev) => (prev === "no_ac" ? "23_24" : prev));
+    } else {
+      if (acCountInput.trim() !== "" && Number(acCountInput) > 0) {
+        setAcCountInput("0");
+      }
+      setAcSetpointRange("no_ac");
+    }
+  };
+
   const updateEquipmentRow = (
     idx: number,
     patch: Partial<EquipmentUsageEntry>
   ) => {
-    setEquipmentItems((prev) =>
-      prev.map((item, i) => (i === idx ? { ...item, ...patch } : item))
+    const nextItems = equipmentItems.map((item, i) =>
+      i === idx ? { ...item, ...patch } : item
     );
+    setEquipmentItems(nextItems);
+    if (patch.name !== undefined) {
+      syncAcPresenceFromItems(nextItems);
+    }
   };
 
   const removeEquipmentRow = (idx: number) => {
-    setEquipmentItems((prev) => prev.filter((_, i) => i !== idx));
+    const nextItems = equipmentItems.filter((_, i) => i !== idx);
+    setEquipmentItems(nextItems);
+    syncAcPresenceFromItems(nextItems);
   };
+
+  const hasAcPresent = shouldShowAcSetpoint({
+    acCountInput,
+    equipmentItems,
+  });
 
   const handleSubmit = () => {
     const parsedRoomCount =
@@ -267,23 +338,12 @@ export function ContextualQuestionnaire({
     let validEquip = equipmentItems.filter((e) => e.name.trim().length > 0);
     if (parsedAcCount !== undefined && !Number.isNaN(parsedAcCount)) {
       if (parsedAcCount === 0) {
-        validEquip = validEquip.filter(
-          (e) =>
-            !e.name.toLowerCase().includes("ac") &&
-            !e.name.toLowerCase().includes("air conditioner")
-        );
+        validEquip = validEquip.filter((e) => !isAcEquipmentName(e.name));
       } else {
-        const hasAcRow = validEquip.some(
-          (e) =>
-            e.name.toLowerCase().includes("ac") ||
-            e.name.toLowerCase().includes("air conditioner")
-        );
+        const hasAcRow = validEquip.some((e) => isAcEquipmentName(e.name));
         validEquip = hasAcRow
           ? validEquip.map((e) =>
-              e.name.toLowerCase().includes("ac") ||
-              e.name.toLowerCase().includes("air conditioner")
-                ? { ...e, count: parsedAcCount }
-                : e
+              isAcEquipmentName(e.name) ? { ...e, count: parsedAcCount } : e
             )
           : [
               {
@@ -298,6 +358,9 @@ export function ContextualQuestionnaire({
     }
 
     const firstEquip = validEquip[0];
+    const finalHasAc =
+      (parsedAcCount !== undefined && parsedAcCount > 0) ||
+      validEquip.some((e) => isAcEquipmentName(e.name));
 
     const candidate: QuestionnaireAnswers = {
       skipped: false,
@@ -320,7 +383,11 @@ export function ContextualQuestionnaire({
             currentDailyHours: firstEquip.currentDailyHours,
           }
         : {}),
-      acSetpointRange: parsedAcCount === 0 ? "no_ac" : acSetpointRange,
+      acSetpointRange: finalHasAc
+        ? acSetpointRange === "no_ac"
+          ? "23_24"
+          : acSetpointRange
+        : "no_ac",
       maintenanceStatus,
     };
     const parsed = QuestionnaireAnswersSchema.parse(candidate);
@@ -603,6 +670,11 @@ export function ContextualQuestionnaire({
               </div>
 
               <div className="space-y-2.5">
+                {equipmentItems.length === 0 && (
+                  <p className="rounded-xl border-2 border-dashed border-[#0A0A0A]/40 bg-[#F4F1EA]/70 px-4 py-3 font-mono text-xs text-[#404040]">
+                    No equipment listed yet. Click <strong>Add Equipment</strong> above to add heaters, chillers, lights, motors, or other loads.
+                  </p>
+                )}
                 {equipmentItems.map((item, idx) => (
                   <div
                     key={idx}
@@ -614,7 +686,7 @@ export function ContextualQuestionnaire({
                       </label>
                       <select
                         value={
-                          EQUIPMENT_PRESETS.includes(item.name)
+                          EQUIPMENT_PRESET_SET.has(item.name)
                             ? item.name
                             : "Other Equipment"
                         }
@@ -723,30 +795,32 @@ export function ContextualQuestionnaire({
 
             <div
               className={`grid grid-cols-1 gap-4 border-t border-dashed border-[#0A0A0A]/30 pt-4 ${
-                acCountInput.trim() === "0" ? "md:grid-cols-1" : "md:grid-cols-2"
+                hasAcPresent ? "md:grid-cols-2" : "md:grid-cols-1"
               }`}
             >
-              {acCountInput.trim() !== "0" && (
+              {hasAcPresent && (
                 <div className="space-y-1.5">
                   <label
                     htmlFor="q-ac-setpoint"
                     className="block font-display text-xs font-bold uppercase tracking-tight"
                   >
-                    Typical AC Setpoint (If Applicable)
+                    Typical AC Setpoint
                   </label>
                   <select
                     id="q-ac-setpoint"
-                    value={acSetpointRange}
+                    value={acSetpointRange === "no_ac" ? "23_24" : acSetpointRange}
                     onChange={(e) =>
                       setAcSetpointRange(e.target.value as AcSetpointRange)
                     }
                     className="w-full rounded-xl border-2 border-[#0A0A0A] bg-white px-3 py-2.5 font-mono text-xs font-bold text-[#0A0A0A] shadow-[3px_3px_0px_#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[#FACC15]"
                   >
-                    {AC_SETPOINT_OPTIONS.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </option>
-                    ))}
+                    {AC_SETPOINT_OPTIONS.filter((opt) => opt.value !== "no_ac").map(
+                      (opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      )
+                    )}
                   </select>
                 </div>
               )}

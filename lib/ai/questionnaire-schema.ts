@@ -191,9 +191,13 @@ export function formatQuestionnaireSummary(answers: QuestionnaireAnswers): strin
       (c) => PERIOD_CHANGE_OPTIONS.find((o) => o.value === c)?.label ?? c
     )
     .join(", ");
-  const setpointLabel =
-    AC_SETPOINT_OPTIONS.find((o) => o.value === answers.acSetpointRange)?.label ??
-    answers.acSetpointRange;
+  const setpointPart =
+    answers.acSetpointRange !== "no_ac"
+      ? ` · AC ${
+          AC_SETPOINT_OPTIONS.find((o) => o.value === answers.acSetpointRange)
+            ?.label ?? answers.acSetpointRange
+        }`
+      : "";
   const notes = answers.situationDescription?.trim()
     ? ` · "${answers.situationDescription.trim()}"`
     : "";
@@ -203,5 +207,5 @@ export function formatQuestionnaireSummary(answers: QuestionnaireAnswers): strin
           .map((e) => `${e.name} (${e.previousDailyHours}→${e.currentDailyHours}h)`)
           .join(", ")}`
       : "";
-  return `${propLabel}${scaleLabel} · ${changesLabel} · AC ${setpointLabel}${equip}${notes}`;
+  return `${propLabel}${scaleLabel} · ${changesLabel}${setpointPart}${equip}${notes}`;
 }

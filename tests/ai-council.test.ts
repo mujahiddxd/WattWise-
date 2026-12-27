@@ -11,6 +11,11 @@ import {
   sanitizeAgentFinding,
 } from "@/lib/ai/schemas";
 import { buildSkippedQuestionnaireAnswers } from "@/lib/ai/questionnaire-schema";
+import {
+  EQUIPMENT_PRESETS,
+  isAcEquipmentName,
+  shouldShowAcSetpoint,
+} from "@/components/questionnaire/ContextualQuestionnaire";
 import { useInvestigationStore } from "@/store/investigationStore";
 
 describe("Phase 4–6 AI Council, citation guardrails & conservation actions", () => {
@@ -201,5 +206,54 @@ describe("Phase 4–6 AI Council, citation guardrails & conservation actions", (
         maintenanceStatus: "unknown",
       })
     ).toThrow();
+  });
+
+  it("shows AC setpoint option only when AC is present and avoids matching words like Machine/Space", () => {
+    expect(EQUIPMENT_PRESETS.length).toBeGreaterThan(8);
+    expect(EQUIPMENT_PRESETS).toContain("Espresso / Coffee Machines");
+    expect(EQUIPMENT_PRESETS).toContain("EV Chargers");
+
+    expect(isAcEquipmentName("Air Conditioners (AC)")).toBe(true);
+    expect(isAcEquipmentName("Split AC")).toBe(true);
+    expect(isAcEquipmentName("Espresso / Coffee Machines")).toBe(false);
+    expect(isAcEquipmentName("Room Heaters / Space Heaters")).toBe(false);
+    expect(isAcEquipmentName("Washing Machines / Dryers")).toBe(false);
+
+    // Shown when AC row is present or AC count > 0
+    expect(
+      shouldShowAcSetpoint({
+        acCountInput: "",
+        equipmentItems: [{ name: "Air Conditioners (AC)" }],
+      })
+    ).toBe(true);
+    expect(
+      shouldShowAcSetpoint({
+        acCountInput: "4",
+        equipmentItems: [],
+      })
+    ).toBe(true);
+
+    // Hidden when no AC in equipment list or acCountInput is 0
+    expect(
+      shouldShowAcSetpoint({
+        acCountInput: "",
+        equipmentItems: [
+          { name: "Espresso / Coffee Machines" },
+          { name: "LED / Common Lighting" },
+        ],
+      })
+    ).toBe(false);
+    expect(
+      shouldShowAcSetpoint({
+        acCountInput: "0",
+        equipmentItems: [{ name: "Air Conditioners (AC)" }],
+      })
+    ).toBe(false);
+    expect(
+      shouldShowAcSetpoint({
+        acCountInput: "",
+        equipmentItems: [],
+      })
+    ).toBe(false);
   });
 });

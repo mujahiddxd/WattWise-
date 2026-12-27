@@ -242,8 +242,12 @@ export function buildFallbackAgentFindings(
     const situationText = questionnaireAnswers.situationDescription?.trim()
       ? `; user note: "${questionnaireAnswers.situationDescription.trim()}"`
       : "";
+    const setpointClause =
+      questionnaireAnswers.acSetpointRange !== "no_ac"
+        ? `, typical AC setpoint ${setpointLabel}`
+        : ", no AC reported";
     skepticBullets.push({
-      text: `USER REPORTED ≠ METER EVIDENCE (${propLabel}${buildingScaleText}): reported "${changeLabels}"${hoursDetail}${equipDetail}, typical AC setpoint ${setpointLabel}, maintenance status "${maintLabel}"${situationText} — treated strictly as self-reported context, distinct from meter evidence.`,
+      text: `USER REPORTED ≠ METER EVIDENCE (${propLabel}${buildingScaleText}): reported "${changeLabels}"${hoursDetail}${equipDetail}${setpointClause}, maintenance status "${maintLabel}"${situationText} — treated strictly as self-reported context, distinct from meter evidence.`,
       evidenceIds: firstValid(exhibits, userExId ?? totalId),
       claimType: "user_reported",
     });
