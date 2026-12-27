@@ -641,6 +641,11 @@ export function DigitalTwinClient({ initialData }: DigitalTwinClientProps) {
           <div className="lg:col-span-4">
             <RoomInspectorPanel
               summary={selectedSummary}
+              selectedZone={
+                selectedRoomNumber === "RECEPTION" || selectedRoomNumber === "KITCHEN"
+                  ? selectedRoomNumber
+                  : null
+              }
               replacementOptions={baseDataset.replacementOptions}
               beeSetpointPctPerDegree={beeSetpointPctPerDegree}
               onClose={() => selectRoom(null)}

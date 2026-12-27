@@ -62,35 +62,81 @@ export function HotelFloor3D({
 
       {/* Ground floor common areas */}
       {floorNumber === 1 && showReception && (
-        <>
-          <mesh position={[-wingOffset, -0.1, 0]}>
+        <group>
+          <mesh
+            position={[-wingOffset, -0.1, 0]}
+            onClick={(e) => {
+              e.stopPropagation();
+              onSelectRoom("RECEPTION");
+            }}
+            onPointerOver={(e) => {
+              e.stopPropagation();
+              document.body.style.cursor = "pointer";
+            }}
+            onPointerOut={() => {
+              document.body.style.cursor = "auto";
+            }}
+          >
             <boxGeometry args={[1.6, 1.2, 3.6]} />
-            <meshStandardMaterial color="#FACC15" roughness={0.92} metalness={0} flatShading />
-            <Edges color="#0A0A0A" threshold={15} />
+            <meshStandardMaterial
+              color={selectedRoomNumber === "RECEPTION" ? "#FEF08A" : "#FACC15"}
+              emissive={selectedRoomNumber === "RECEPTION" ? "#FACC15" : "#000000"}
+              emissiveIntensity={selectedRoomNumber === "RECEPTION" ? 0.25 : 0}
+              roughness={0.92}
+              metalness={0}
+              flatShading
+            />
+            <Edges
+              color={selectedRoomNumber === "RECEPTION" ? "#FFFFFF" : "#0A0A0A"}
+              threshold={15}
+            />
           </mesh>
           <LabelSprite3D
             text="RECEPTION"
             position={[-wingOffset, 1.0, 0]}
-            bgColor="#FFFFFF"
+            bgColor={selectedRoomNumber === "RECEPTION" ? "#FACC15" : "#FFFFFF"}
             scale={[1.85, 0.56, 1]}
           />
-        </>
+        </group>
       )}
 
       {floorNumber === 1 && showKitchen && (
-        <>
-          <mesh position={[wingOffset, -0.1, 0]}>
+        <group>
+          <mesh
+            position={[wingOffset, -0.1, 0]}
+            onClick={(e) => {
+              e.stopPropagation();
+              onSelectRoom("KITCHEN");
+            }}
+            onPointerOver={(e) => {
+              e.stopPropagation();
+              document.body.style.cursor = "pointer";
+            }}
+            onPointerOut={() => {
+              document.body.style.cursor = "auto";
+            }}
+          >
             <boxGeometry args={[1.6, 1.2, 3.6]} />
-            <meshStandardMaterial color="#FB923C" roughness={0.92} metalness={0} flatShading />
-            <Edges color="#0A0A0A" threshold={15} />
+            <meshStandardMaterial
+              color={selectedRoomNumber === "KITCHEN" ? "#FDBA74" : "#FB923C"}
+              emissive={selectedRoomNumber === "KITCHEN" ? "#FB923C" : "#000000"}
+              emissiveIntensity={selectedRoomNumber === "KITCHEN" ? 0.25 : 0}
+              roughness={0.92}
+              metalness={0}
+              flatShading
+            />
+            <Edges
+              color={selectedRoomNumber === "KITCHEN" ? "#FFFFFF" : "#0A0A0A"}
+              threshold={15}
+            />
           </mesh>
           <LabelSprite3D
             text="KITCHEN"
             position={[wingOffset, 1.0, 0]}
-            bgColor="#FFFFFF"
+            bgColor={selectedRoomNumber === "KITCHEN" ? "#FB923C" : "#FFFFFF"}
             scale={[1.7, 0.56, 1]}
           />
-        </>
+        </group>
       )}
 
       {/* Reusable Room Modules arranged across front & back rows */}

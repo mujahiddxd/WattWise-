@@ -11,6 +11,7 @@ import type { ReplacementOption } from "@/types";
 
 interface RoomInspectorPanelProps {
   summary: SimulatedRoomSummary | null;
+  selectedZone?: "RECEPTION" | "KITCHEN" | null;
   replacementOptions: ReplacementOption[];
   beeSetpointPctPerDegree: number;
   onClose: () => void;
@@ -18,6 +19,7 @@ interface RoomInspectorPanelProps {
 
 export function RoomInspectorPanel({
   summary,
+  selectedZone = null,
   replacementOptions,
   beeSetpointPctPerDegree,
   onClose,
@@ -31,6 +33,77 @@ export function RoomInspectorPanel({
   const resetRoomOverrides = useSimulationStore((s) => s.resetRoomOverrides);
   const lang = useLanguageStore((s) => s.lang);
   const ins = SAVINGS_TWIN_STRINGS[lang].inspector;
+
+  if (!summary && selectedZone) {
+    const isReception = selectedZone === "RECEPTION";
+    return (
+      <aside className="card-brutal flex flex-col overflow-hidden bg-white">
+        <div
+          style={{ backgroundColor: isReception ? "#FACC15" : "#FB923C" }}
+          className="flex items-center justify-between border-b-2 border-[#0A0A0A] px-4 py-3"
+        >
+          <div>
+            <p className="font-mono text-[10px] font-bold uppercase text-[#0A0A0A]">
+              {ins.floorLabel} 1 · Ground Common Area
+            </p>
+            <h2 className="font-display text-xl font-bold uppercase tracking-tight text-[#0A0A0A]">
+              {isReception ? "Reception & Lobby" : "Commercial Kitchen"}
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="btn-secondary p-1.5"
+            aria-label="Close zone inspector"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <div className="space-y-3 p-4 font-mono text-xs">
+          <div className="grid grid-cols-2 gap-2.5">
+            <div className="border-2 border-[#0A0A0A] bg-[#F4F1EA] p-2.5">
+              <p className="text-[10px] font-bold uppercase text-[#404040]">Zone Type</p>
+              <p className="mt-0.5 font-bold">
+                {isReception ? "24/7 Front Desk" : "Heavy Service"}
+              </p>
+            </div>
+            <div className="border-2 border-[#0A0A0A] bg-[#F4F1EA] p-2.5">
+              <p className="text-[10px] font-bold uppercase text-[#404040]">Typical Load</p>
+              <p className="mt-0.5 font-bold">
+                {isReception ? "~14–22 kWh/day" : "~28–45 kWh/day"}
+              </p>
+            </div>
+          </div>
+
+          <div className="border-2 border-[#0A0A0A] bg-[#FFFDF7] p-3">
+            <p className="text-[10px] font-bold uppercase text-[#404040]">Key Equipment</p>
+            <ul className="mt-1.5 list-disc space-y-1 pl-4 text-[11px] font-medium text-[#0A0A0A]">
+              {isReception ? (
+                <>
+                  <li>Lobby Split AC &amp; Ceiling Fans</li>
+                  <li>Front-Desk POS, Router &amp; Monitor (24h)</li>
+                  <li>Lobby &amp; Exterior Signage LEDs</li>
+                </>
+              ) : (
+                <>
+                  <li>Deep Freezer &amp; Commercial Fridge (24h)</li>
+                  <li>Induction / Electric Fryer / Espresso Machine</li>
+                  <li>High-CFM Kitchen Exhaust Hood</li>
+                </>
+              )}
+            </ul>
+          </div>
+
+          <p className="text-[11px] text-[#404040]">
+            {isReception
+              ? "Tip: Set lobby AC to 24°C and put exterior signage on a dusk-to-midnight timer."
+              : "Tip: Clean freezer condenser coils and stagger heavy heating appliances off peak hours."}
+          </p>
+        </div>
+      </aside>
+    );
+  }
 
   if (!summary) {
     return (

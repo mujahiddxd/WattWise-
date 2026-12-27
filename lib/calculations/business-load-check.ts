@@ -200,11 +200,17 @@ export function extractEquipmentFromQuestionnaire(
       "running", "used", "using", "last", "this", "daily", "every", "all",
       "as", "well", "too", "also", "added", "add", "more", "extra", "new",
     ]);
-    const mentionRegex = /\b(\d{1,4})\s+([a-zA-Z][a-zA-Z0-9-]*(?:\s+[a-zA-Z][a-zA-Z0-9-]*){0,2})/g;
+    const wordNumbers: Record<string, number> = {
+      one: 1, two: 2, three: 3, four: 4, five: 5,
+      six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+      couple: 2,
+    };
+    const mentionRegex = /\b(\d{1,4}|one|two|three|four|five|six|seven|eight|nine|ten|couple)\s+([a-zA-Z][a-zA-Z0-9-]*(?:\s+[a-zA-Z][a-zA-Z0-9-]*){0,2})/gi;
     let m: RegExpExecArray | null;
     let idx = 0;
     while ((m = mentionRegex.exec(desc)) !== null) {
-      const qty = Number.parseInt(m[1], 10);
+      const qtyToken = m[1].toLowerCase();
+      const qty = wordNumbers[qtyToken] ?? Number.parseInt(qtyToken, 10);
       const words = m[2].trim().split(/\s+/);
       const kept: string[] = [];
       for (const w of words) {

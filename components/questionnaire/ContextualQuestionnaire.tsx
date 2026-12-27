@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -363,9 +363,11 @@ export function ContextualQuestionnaire({
 
   const [aiDescriberResult, setAiDescriberResult] = useState<{
     text: string;
+    source: string;
     items: ParsedDescriberItem[];
   } | null>(null);
   const [isParsingDescriber, setIsParsingDescriber] = useState(false);
+  const syncedDescriberNamesRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     const trimmed = situationDescription.trim();
@@ -391,7 +393,11 @@ export function ContextualQuestionnaire({
           items?: ParsedDescriberItem[];
         };
         if (Array.isArray(data.items) && !controller.signal.aborted) {
-          setAiDescriberResult({ text: trimmed, items: data.items });
+          setAiDescriberResult({
+            text: trimmed,
+            source: data.source ?? "ai",
+            items: data.items,
+          });
         }
       } catch {
         // Ignore abort / network errors; local fallback remains active
@@ -400,7 +406,7 @@ export function ContextualQuestionnaire({
           setIsParsingDescriber(false);
         }
       }
-    }, 600);
+    }, 350);
 
     return () => {
       clearTimeout(timer);
@@ -411,7 +417,7 @@ export function ContextualQuestionnaire({
   const detectedFromDescriber = useMemo<ParsedDescriberItem[]>(() => {
     const trimmed = situationDescription.trim();
     if (!trimmed) return [];
-    if (aiDescriberResult && aiDescriberResult.text === trimmed && aiDescriberResult.items.length > 0) {
+    if (aiDescriberResult && aiDescriberResult.text === trimmed) {
       return aiDescriberResult.items;
     }
     return extractEquipmentFromQuestionnaire({
@@ -516,8 +522,17 @@ export function ContextualQuestionnaire({
   });
 
   const goToStep2 = () => {
+    const prevSynced = syncedDescriberNamesRef.current;
+    const currentNames = new Set(
+      resolvedDescriberAppliances.map((d) => d.name.trim().toLowerCase())
+    );
+    // Remove previously auto-added describer rows that are no longer in the latest description
+    const nextItems = equipmentItems.filter((item) => {
+      const lower = item.name.trim().toLowerCase();
+      return !prevSynced.has(lower) || currentNames.has(lower);
+    });
+
     if (resolvedDescriberAppliances.length > 0) {
-      const nextItems = [...equipmentItems];
       for (const detected of resolvedDescriberAppliances) {
         const lower = detected.name.trim().toLowerCase();
         const existingIdx = nextItems.findIndex(
@@ -543,9 +558,11 @@ export function ContextualQuestionnaire({
           });
         }
       }
-      setEquipmentItems(nextItems);
-      syncAcPresenceFromItems(nextItems);
     }
+
+    syncedDescriberNamesRef.current = currentNames;
+    setEquipmentItems(nextItems);
+    syncAcPresenceFromItems(nextItems);
     setStep(2);
   };
 
@@ -795,9 +812,18 @@ export function ContextualQuestionnaire({
               {resolvedDescriberAppliances.length > 0 && liveDescriberCheck && (
                 <div className="space-y-3 rounded-xl border-2 border-[#0A0A0A] bg-[#FFFDF7] p-4 shadow-[3px_3px_0px_#0A0A0A]">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-display text-xs font-bold uppercase tracking-tight text-[#0A0A0A]">
-                      Detected Equipment — Quick Follow-Up Questions
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="font-display text-xs font-bold uppercase tracking-tight text-[#0A0A0A]">
+                        Detected Equipment — Quick Follow-Up Questions
+                      </span>
+                      {aiDescriberResult?.text === situationDescription.trim() &&
+                        aiDescriberResult.source === "ai" && (
+                          <span className="inline-flex items-center gap-1 rounded-full border border-[#0A0A0A] bg-[#DCFCE7] px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#14532D]">
+                            <Sparkles className="h-2.5 w-2.5" />
+                            AI Parsed
+                          </span>
+                        )}
+                    </div>
                     <span
                       className={`rounded-full border border-[#0A0A0A] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase ${
                         liveDescriberCheck.status === "over_estimated"

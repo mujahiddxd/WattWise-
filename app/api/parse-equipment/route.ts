@@ -12,50 +12,53 @@ const RequestSchema = z.object({
   text: z.string().max(600),
 });
 
-const ParsedPresetSchema = z.object({
-  label: z.string().min(1).max(40),
-  watts: z.number().min(1).max(50000),
+const RawPresetSchema = z.object({
+  label: z.string().min(1),
+  watts: z.coerce.number().finite().positive(),
 });
 
-const ParsedEquipmentItemSchema = z.object({
-  name: z.string().min(1).max(80),
-  quantity: z.number().min(1).max(1000),
-  watts: z.number().min(1).max(50000),
-  dailyHours: z.number().min(0.1).max(24),
-  followUpQuestion: z.string().min(1).max(140).optional(),
-  presets: z.array(ParsedPresetSchema).min(2).max(4).optional(),
+const RawEquipmentItemSchema = z.object({
+  name: z.string().min(1),
+  quantity: z.coerce.number().finite().optional().default(1),
+  watts: z.coerce.number().finite().optional(),
+  dailyHours: z.coerce.number().finite().optional(),
+  followUpQuestion: z.string().optional(),
+  presets: z.array(RawPresetSchema).optional(),
 });
 
 const LlmResponseSchema = z.object({
-  items: z.array(ParsedEquipmentItemSchema).max(12),
+  items: z.array(RawEquipmentItemSchema).max(20),
 });
 
-const SYSTEM_PROMPT = `You extract electrical appliances and equipment from a user's plain-English description of what changed in their home or business electricity usage this month.
+const SYSTEM_PROMPT = `You extract electrical appliances, equipment, and usage scenarios from a user's plain-English description of what changed in their home or business electricity usage this month.
 
 Return strictly valid JSON with this shape:
 {
   "items": [
     {
-      "name": "Clean canonical appliance name (e.g. 'PlayStation 5 (PS5)', 'Air Fryer', '1.5-Ton Split AC')",
-      "quantity": 5,
-      "watts": 200,
-      "dailyHours": 4,
-      "followUpQuestion": "Short device-specific wattage/usage question (e.g. 'What mode / power draw per PS5?')",
+      "name": "Clean canonical appliance name (e.g. 'Coffee Machine', 'PlayStation 5 (PS5)', 'Air Fryer', '1.5-Ton Split AC')",
+      "quantity": 2,
+      "watts": 1200,
+      "dailyHours": 2,
+      "followUpQuestion": "Short device-specific wattage/usage question (e.g. 'What type of coffee machine (drip, espresso, commercial)?')",
       "presets": [
-        { "label": "100W Idle/Menu", "watts": 100 },
-        { "label": "200W Active Gaming", "watts": 200 },
-        { "label": "220W 4K Heavy", "watts": 220 }
+        { "label": "800W Drip", "watts": 800 },
+        { "label": "1200W Espresso", "watts": 1200 },
+        { "label": "2200W Commercial", "watts": 2200 }
       ]
     }
   ]
 }
 
 Rules:
-- Strip filler words like "add", "as well", "also", "too", "more", "extra", "we got" from the equipment name.
-- Use realistic real-world average operating wattage (e.g. PS5 ~200W, Air Fryer ~1500W, Gaming PC ~400W, 1.5-Ton AC ~1500W, Ceiling Fan ~75W).
-- If the user didn't specify hours/day, pick a realistic typical dailyHours for that device.
+- Handle ANY appliance or scenario:
+  - Explicit counts ("5 ps5", "two coffee machine", "a dozen fans") -> exact quantity.
+  - Singular / unnumbered mentions ("bought an air fryer", "new geyser", "installed an EV charger") -> quantity: 1.
+  - Scenarios ("ACs stayed on 14 hours in 6 rooms", "guests left heaters on all night") -> extract the equipment, inferred quantity, and inferred dailyHours (e.g. 14).
+- Strip filler words ("add", "as well", "also", "too", "more", "extra", "we got", "bought", "installed").
+- Use realistic real-world average operating watts (e.g. PS5 ~200W, Air Fryer ~1500W, Coffee Machine ~1200W, Gaming PC ~400W, 1.5-Ton AC ~1500W, Geyser ~2000W, Ceiling Fan ~75W).
 - Provide 3 realistic wattage presets tailored to that specific appliance.
-- If no electrical equipment is mentioned, return {"items": []}.`;
+- If no electrical equipment or power-using scenario is mentioned, return {"items": []}.`;
 
 export async function POST(req: Request) {
   try {
@@ -76,21 +79,47 @@ export async function POST(req: Request) {
         llmConfig,
         SYSTEM_PROMPT,
         `User description:\n"""\n${text}\n"""`,
-        12000
+        15000
       );
       const validated = LlmResponseSchema.safeParse(raw);
       if (validated.success) {
+        const normalized = validated.data.items.slice(0, 12).map((item, idx) => {
+          const cleanName = item.name.trim().slice(0, 80);
+          const def = estimateEquipmentDefaults(cleanName);
+          const qty = Math.max(1, Math.min(1000, Math.round(item.quantity || 1)));
+          const watts = Math.max(
+            1,
+            Math.min(50000, Math.round(item.watts && item.watts > 0 ? item.watts : def.watts))
+          );
+          const dailyHours = Math.max(
+            0.1,
+            Math.min(
+              24,
+              Math.round((item.dailyHours && item.dailyHours > 0 ? item.dailyHours : def.dailyHours) * 10) / 10
+            )
+          );
+          const presets =
+            item.presets && item.presets.length > 0
+              ? item.presets.slice(0, 4).map((p) => ({
+                  label: p.label.trim().slice(0, 40),
+                  watts: Math.max(1, Math.min(50000, Math.round(p.watts))),
+                }))
+              : undefined;
+
+          return {
+            id: `ai-eq-${idx + 1}`,
+            name: cleanName,
+            quantity: qty,
+            watts,
+            dailyHours,
+            followUpQuestion: item.followUpQuestion?.trim().slice(0, 140),
+            presets,
+          };
+        });
+
         return NextResponse.json({
           source: "ai",
-          items: validated.data.items.map((item, idx) => ({
-            id: `ai-eq-${idx + 1}`,
-            name: item.name.trim(),
-            quantity: Math.max(1, Math.round(item.quantity)),
-            watts: Math.round(item.watts),
-            dailyHours: Math.round(item.dailyHours * 10) / 10,
-            followUpQuestion: item.followUpQuestion,
-            presets: item.presets,
-          })),
+          items: normalized,
         });
       }
     }
