@@ -168,7 +168,7 @@ body {
   }
 
   .bill-progress-fill {
-    animation: bill-progress-fill 1.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    animation: bill-progress-fill 5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
   }
 
   @keyframes bill-progress-fill {

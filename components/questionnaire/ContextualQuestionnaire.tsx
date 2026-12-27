@@ -627,7 +627,17 @@ export function ContextualQuestionnaire({
         : {}),
       ...(validEquip.length > 0 ? { equipmentItems: validEquip } : {}),
       ...(resolvedDescriberAppliances.length > 0
-        ? { enteredAppliances: resolvedDescriberAppliances }
+        ? {
+            enteredAppliances: resolvedDescriberAppliances.map(
+              ({ id, name, quantity, watts, dailyHours }) => ({
+                id,
+                name,
+                quantity,
+                watts,
+                dailyHours,
+              })
+            ),
+          }
         : {}),
       primaryHeavyAppliance: inferPrimaryCategory(validEquip),
       ...(firstEquip

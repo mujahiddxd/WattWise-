@@ -43,11 +43,11 @@ export function SixMonthBillStackLoader({ onComplete }: SixMonthBillStackLoaderP
   useEffect(() => {
     const highlightTimer = window.setTimeout(() => {
       setAugustHighlighted(true);
-    }, 900);
+    }, 2600);
 
     const completeTimer = window.setTimeout(() => {
       onComplete();
-    }, 1550);
+    }, 5000);
 
     return () => {
       window.clearTimeout(highlightTimer);
@@ -56,8 +56,8 @@ export function SixMonthBillStackLoader({ onComplete }: SixMonthBillStackLoaderP
   }, [onComplete]);
 
   return (
-    <div className="flex min-h-[72vh] items-center justify-center bg-[#F4F1EA] px-4 py-10">
-      <div className="w-full max-w-3xl rounded-2xl border-[3px] border-[#0A0A0A] bg-white p-6 shadow-[4px_4px_0px_#0A0A0A] sm:p-8">
+    <div className="flex min-h-[72vh] items-center justify-center bg-[#F4F1EA] px-4 py-8">
+      <div className="w-full max-w-2xl rounded-2xl border-[3px] border-[#0A0A0A] bg-white p-5 shadow-[4px_4px_0px_#0A0A0A] sm:p-6">
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
@@ -87,7 +87,7 @@ export function SixMonthBillStackLoader({ onComplete }: SixMonthBillStackLoaderP
                 )}
 
                 <div
-                  style={{ animationDelay: `${idx * 150}ms` }}
+                  style={{ animationDelay: `${idx * 250}ms` }}
                   className={`bill-card-pop relative flex flex-col justify-between rounded-2xl border-2 border-[#0A0A0A] p-3 transition-colors duration-200 shadow-[4px_4px_0px_#0A0A0A] ${
                     isHighlighted
                       ? "bg-[#FF4D4D] text-[#0A0A0A] ring-2 ring-[#0A0A0A]"
@@ -145,7 +145,7 @@ export function SixMonthBillStackLoader({ onComplete }: SixMonthBillStackLoaderP
             <button
               type="button"
               onClick={onComplete}
-              className="rounded-full border-2 border-[#0A0A0A] bg-white px-3 py-0.5 font-mono text-[10px] font-bold uppercase text-[#0A0A0A] hover:bg-[#F4F1EA]"
+              className="rounded-full border border-[#0A0A0A] bg-white px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-[#0A0A0A] hover:bg-[#F4F1EA]"
             >
               {hi ? "आगे बढ़ें →" : "Skip →"}
             </button>
