@@ -1,7 +1,10 @@
 "use client";
 
-import { Check, Undo2, AlertCircle, ShieldAlert, CheckCircle2 } from "lucide-react";
+import { useState } from "react";
+import { Check, Undo2, AlertCircle, ShieldAlert, CheckCircle2, Send } from "lucide-react";
 import { ExhibitBadge } from "@/components/ui/ExhibitBadge";
+import { ReportFindingModal } from "@/components/report/ReportFindingModal";
+import { useInvestigationStore } from "@/store/investigationStore";
 import { formatInr } from "@/lib/calculations/format";
 import type { ConservationAction, VerdictRow } from "@/types";
 
@@ -24,9 +27,24 @@ export function VerdictSection({
   appliedActionIds,
   onToggleAction,
 }: VerdictSectionProps) {
+  const [reportOpen, setReportOpen] = useState(false);
+  const dataSourceMode = useInvestigationStore((s) => s.dataSourceMode);
+  const normalizedBills = useInvestigationStore((s) => s.normalizedBills);
+  const attribution = useInvestigationStore((s) => s.attribution);
+  const anomalies = useInvestigationStore((s) => s.anomalies);
+  const originalHotelDataset = useInvestigationStore((s) => s.originalHotelDataset);
+
   const totalAppliedMonthlyInr = recommendedActions
     .filter((a) => appliedActionIds.includes(a.id))
     .reduce((sum, a) => sum + a.projectedMonthlySavingsInr, 0);
+
+  const currentBill = normalizedBills[normalizedBills.length - 1] ?? null;
+  const previousBill =
+    normalizedBills.length >= 2 ? normalizedBills[normalizedBills.length - 2] : undefined;
+  const buildingName =
+    dataSourceMode === "hotel_demo"
+      ? originalHotelDataset?.building.name ?? "GreenStay Hotel"
+      : "Uploaded Building";
 
   return (
     <div className="space-y-6">
@@ -36,6 +54,16 @@ export function VerdictSection({
           <h2 className="font-display text-base font-bold uppercase tracking-tight">
             Summary of What We Found
           </h2>
+          {currentBill && (
+            <button
+              type="button"
+              onClick={() => setReportOpen(true)}
+              className="btn-volt inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px]"
+            >
+              <Send className="h-3.5 w-3.5" />
+              Report / Send Finding
+            </button>
+          )}
         </div>
 
         <div className="overflow-x-auto">
@@ -178,6 +206,17 @@ export function VerdictSection({
           </div>
         )}
       </section>
+
+      <ReportFindingModal
+        open={reportOpen}
+        onClose={() => setReportOpen(false)}
+        buildingName={buildingName}
+        currentBill={currentBill}
+        previousBill={previousBill}
+        attribution={attribution}
+        anomalies={anomalies}
+        dataSourceMode={dataSourceMode}
+      />
     </div>
   );
 }

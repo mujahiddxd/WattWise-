@@ -1,0 +1,59 @@
+{
+  "verifiedNote": "Official consumer grievance portals and helplines for major Mumbai/Maharashtra DISCOMs and national escalation. WattWise does NOT auto-submit forms to external utility servers.",
+  "nationalHelpline": {
+    "name": "National Consumer Helpline (NCH)",
+    "portalUrl": "https://consumerhelpline.gov.in",
+    "helpline": "1915 / 1800-11-4000",
+    "whatsapp": "+91 8800001915",
+    "regulatorNote": "Under the Electricity Act, 2003, unresolved DISCOM complaints can be escalated to CGRF and then the State Electricity Ombudsman."
+  },
+  "stateRegulator": {
+    "name": "Maharashtra Electricity Regulatory Commission (MERC)",
+    "portalUrl": "https://www.merc.gov.in/"
+  },
+  "discoms": [
+    {
+      "id": "adani-mumbai",
+      "name": "Adani Electricity Mumbai",
+      "region": "Mumbai Suburbs",
+      "portalUrl": "https://www.adanielectricity.com/help-and-support",
+      "helpline": "19122",
+      "whatsapp": "9594519122",
+      "email": "helpdesk.mumbaielectricity@adani.com"
+    },
+    {
+      "id": "tata-mumbai",
+      "name": "Tata Power (Mumbai Distribution)",
+      "region": "Mumbai",
+      "portalUrl": "https://custapps.tatapower.com/GrievancePortal/",
+      "consumerPortalUrl": "https://customerportal.tatapower.com/",
+      "helpline": "19123 / 1800-209-5161",
+      "email": ""
+    },
+    {
+      "id": "msedcl",
+      "name": "MSEDCL (Mahavitaran)",
+      "region": "Maharashtra",
+      "portalUrl": "https://wss.mahadiscom.in/ICRS/",
+      "trackUrl": "https://wss.mahadiscom.in/ICRS/jsp/icrs_track_complaint.jsp",
+      "helpline": "1912 / 19120 / 1800-233-3435 / 1800-212-3435",
+      "email": "customercare@mahadiscom.in"
+    },
+    {
+      "id": "best-mumbai",
+      "name": "BEST Undertaking",
+      "region": "Mumbai Island City",
+      "portalUrl": "https://www.bestundertaking.net",
+      "helpline": "Refer to official portal / printed bill",
+      "email": ""
+    },
+    {
+      "id": "other",
+      "name": "Other State / Utility DISCOM",
+      "region": "India",
+      "portalUrl": "https://consumerhelpline.gov.in",
+      "helpline": "1915 (National Consumer Helpline)",
+      "email": ""
+    }
+  ]
+}

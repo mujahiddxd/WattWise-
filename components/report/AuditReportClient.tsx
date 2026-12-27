@@ -13,10 +13,12 @@ import {
   Target,
   Zap,
   Lightbulb,
+  Send,
 } from "lucide-react";
 import { TopNav } from "@/components/ui/TopNav";
 import { EvidenceDrawer } from "@/components/ui/EvidenceDrawer";
 import { ExhibitBadge } from "@/components/ui/ExhibitBadge";
+import { ReportFindingModal } from "./ReportFindingModal";
 import { useInvestigationStore } from "@/store/investigationStore";
 import { compareApplianceAlternative } from "@/lib/calculations/appliance-energy";
 import {
@@ -35,6 +37,7 @@ interface AuditReportClientProps {
 
 export function AuditReportClient({ initialData }: AuditReportClientProps) {
   const [dossierOpen, setDossierOpen] = useState(false);
+  const [reportModalOpen, setReportModalOpen] = useState(false);
   const investigationResult = useInvestigationStore((s) => s.investigationResult);
 
   const {
@@ -157,6 +160,14 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
           </div>
 
           <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setReportModalOpen(true)}
+              className="btn-secondary inline-flex items-center gap-1.5 bg-[#3B82F6] px-4 py-2.5 text-xs uppercase text-white hover:bg-[#2563EB]"
+            >
+              <Send className="h-4 w-4" />
+              Report / Send Finding
+            </button>
             <button
               type="button"
               onClick={() => window.print()}
@@ -686,6 +697,16 @@ export function AuditReportClient({ initialData }: AuditReportClientProps) {
 
       <div className="no-print">
         <EvidenceDrawer />
+        <ReportFindingModal
+          open={reportModalOpen}
+          onClose={() => setReportModalOpen(false)}
+          buildingName={buildingName}
+          currentBill={latestBill ?? null}
+          previousBill={bills.length >= 2 ? bills[bills.length - 2] : undefined}
+          attribution={attr}
+          anomalies={activeAnoms}
+          dataSourceMode={dataSourceMode}
+        />
       </div>
     </div>
   );
