@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    name: Hygiene, Typecheck & Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Block build artifacts and secrets
+        run: |
+          if git ls-files | grep -qE '^(\.next/|.*\.tsbuildinfo$|\.env($|\.))'; then
+            echo "ERROR: Do not commit .next/, *.tsbuildinfo, or .env files:"
+            git ls-files | grep -E '^(\.next/|.*\.tsbuildinfo$|\.env($|\.))'
+            exit 1
+          fi
+          echo "Repo hygiene check passed."
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Run unit tests
+        run: npm test
