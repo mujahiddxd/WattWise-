@@ -308,6 +308,95 @@ body {
   animation: packetTravel 1.6s ease-in-out infinite;
 }
 
+@keyframes insightScanSweep {
+  0% {
+    opacity: 0;
+    transform: translateX(-110%) skewX(-16deg);
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(260%) skewX(-16deg);
+  }
+}
+
+@keyframes insightGreenBorderPulse {
+  0% {
+    opacity: 0;
+    box-shadow: inset 0 0 0 2px rgba(34, 197, 94, 0);
+  }
+  25% {
+    opacity: 1;
+    box-shadow: inset 0 0 0 3px rgba(34, 197, 94, 0.9), 0 0 18px rgba(34, 197, 94, 0.45);
+  }
+  75% {
+    opacity: 1;
+    box-shadow: inset 0 0 0 3px rgba(34, 197, 94, 0.75), 0 0 14px rgba(34, 197, 94, 0.35);
+  }
+  100% {
+    opacity: 0;
+    box-shadow: inset 0 0 0 2px rgba(34, 197, 94, 0);
+  }
+}
+
+@keyframes insightHighlightBlue {
+  0%, 100% {
+    background-color: transparent;
+  }
+  30%, 70% {
+    background-color: rgba(59, 130, 246, 0.24);
+  }
+}
+
+@keyframes insightHighlightOrange {
+  0%, 100% {
+    background-color: transparent;
+  }
+  30%, 70% {
+    background-color: rgba(251, 146, 60, 0.28);
+  }
+}
+
+@keyframes insightHighlightGreen {
+  0%, 100% {
+    background-color: transparent;
+  }
+  30%, 70% {
+    background-color: rgba(34, 197, 94, 0.28);
+  }
+}
+
+.insight-scan-beam {
+  animation: insightScanSweep 1.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.insight-green-border-pulse {
+  animation: insightGreenBorderPulse 1.5s ease-in-out both;
+}
+
+.insight-hl-blue {
+  border-radius: 4px;
+  padding: 0 2px;
+  animation: insightHighlightBlue 1.1s ease-in-out both;
+}
+
+.insight-hl-orange {
+  border-radius: 4px;
+  padding: 0 2px;
+  animation: insightHighlightOrange 1.1s ease-in-out both;
+}
+
+.insight-hl-green {
+  border-radius: 4px;
+  padding: 0 2px;
+  animation: insightHighlightGreen 1.1s ease-in-out both;
+}
+
 @media print {
   .no-print {
     display: none !important;

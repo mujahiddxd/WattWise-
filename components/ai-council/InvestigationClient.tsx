@@ -12,20 +12,16 @@ import {
   AlertTriangle,
   CheckCircle2,
   Check,
-  Lightbulb,
-  Search,
-  Scale,
-  Zap,
   Building2,
   Target,
 } from "lucide-react";
 import { formatInr } from "@/lib/calculations/format";
 import { TopNav } from "@/components/ui/TopNav";
 import { EvidenceDrawer } from "@/components/ui/EvidenceDrawer";
-import { ExhibitBadge } from "@/components/ui/ExhibitBadge";
 import { ContextualQuestionnaire } from "@/components/questionnaire/ContextualQuestionnaire";
 import { AiCouncilGrid } from "./AiCouncilGrid";
 import { CouncilWorkflowAnimation } from "./CouncilWorkflowAnimation";
+import { InsightCardsGrid } from "./InsightCardsGrid";
 import { VerdictSection } from "./VerdictSection";
 import { CausalEvidenceGraph } from "./CausalEvidenceGraph";
 import { useInvestigationStore } from "@/store/investigationStore";
@@ -303,11 +299,11 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
                     {questionnaireAnswers.equipmentItems &&
                       questionnaireAnswers.equipmentItems.length > 0 && (
                         <span>
-                          {" · "}
+                          {" Â· "}
                           {questionnaireAnswers.equipmentItems
                             .map(
                               (e) =>
-                                `${e.name} (${e.count ?? 1}x, ${e.previousDailyHours}→${e.currentDailyHours}h)`
+                                `${e.name} (${e.count ?? 1}x, ${e.previousDailyHours}â†’${e.currentDailyHours}h)`
                             )
                             .join(", ")}
                         </span>
@@ -321,7 +317,7 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-display text-xs font-bold uppercase text-[#0A0A0A]">
                         {pi.wattageCheckTitle} (
-                        {questionnaireAnswers?.businessTypeLabel?.trim() || "—"})
+                        {questionnaireAnswers?.businessTypeLabel?.trim() || "â€”"})
                       </span>
                       <span className="border border-[#0A0A0A] bg-[#FACC15] px-2 py-0.5 text-[10px] font-bold">
                         {pi.explainedBadge(businessLoadCheck.explainedPct)}
@@ -344,7 +340,7 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
                           key={item.id}
                           className="border border-[#0A0A0A] bg-white px-2 py-1 text-[10px]"
                         >
-                          {item.quantity}× {item.name}: <strong>{item.dailyKwh} kWh/d</strong>
+                          {item.quantity}Ã— {item.name}: <strong>{item.dailyKwh} kWh/d</strong>
                         </span>
                       ))}
                     </div>
@@ -433,145 +429,7 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                 </div>
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                  {/* Card 1: What Happened (Forensics) */}
-                  <div
-                    className="relative flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-[#0A0A0A] p-5 shadow-[4px_4px_0px_#0A0A0A] ring-1 ring-inset ring-white/80 backdrop-blur-xl transition-transform hover:-translate-y-0.5"
-                    style={{
-                      background:
-                        "radial-gradient(circle at 18% 15%, rgba(59,130,246,0.22), rgba(255,255,255,0.78) 65%)",
-                    }}
-                  >
-                    <div className="space-y-3">
-                      <div className="flex items-center gap-2">
-                        <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#0A0A0A] bg-[#3B82F6] text-white">
-                          <Search className="h-4 w-4" />
-                        </span>
-                        <h3 className="font-display text-sm font-bold uppercase tracking-tight text-[#0A0A0A]">
-                          {copy.invWhatHappened}
-                        </h3>
-                      </div>
-                      <ul className="space-y-2 text-sm leading-relaxed text-[#0A0A0A]">
-                        {investigationResult.agents.forensics.bullets
-                          .slice(0, 2)
-                          .map((b, i) => (
-                            <li key={i} className="flex gap-2">
-                              <span className="font-bold">•</span>
-                              <span>{b.text}</span>
-                            </li>
-                          ))}
-                      </ul>
-                    </div>
-                    <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[#0A0A0A]/15 pt-2.5">
-                      {Array.from(
-                        new Set(
-                          investigationResult.agents.forensics.bullets
-                            .slice(0, 2)
-                            .flatMap((b) => b.evidenceIds)
-                        )
-                      )
-                        .slice(0, 3)
-                        .map((eid) => (
-                          <ExhibitBadge key={eid} id={eid} />
-                        ))}
-                    </div>
-                  </div>
-
-                  {/* Card 2: Reality Check (Skeptic) */}
-                  <div
-                    className="relative flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-[#0A0A0A] p-5 shadow-[4px_4px_0px_#0A0A0A] ring-1 ring-inset ring-white/80 backdrop-blur-xl transition-transform hover:-translate-y-0.5"
-                    style={{
-                      background:
-                        "radial-gradient(circle at 18% 15%, rgba(251,146,60,0.24), rgba(255,255,255,0.78) 65%)",
-                    }}
-                  >
-                    <div className="space-y-3">
-                      <div className="flex items-center gap-2">
-                        <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#0A0A0A] bg-[#FB923C] text-[#0A0A0A]">
-                          <Scale className="h-4 w-4" />
-                        </span>
-                        <h3 className="font-display text-sm font-bold uppercase tracking-tight text-[#0A0A0A]">
-                          {copy.invRealityCheck}
-                        </h3>
-                      </div>
-                      <ul className="space-y-2 text-sm leading-relaxed text-[#0A0A0A]">
-                        {investigationResult.agents.skeptic.bullets
-                          .slice(0, 2)
-                          .map((b, i) => (
-                            <li key={i} className="flex gap-2">
-                              <span className="font-bold">•</span>
-                              <span>{b.text}</span>
-                            </li>
-                          ))}
-                      </ul>
-                    </div>
-                    <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[#0A0A0A]/15 pt-2.5">
-                      {Array.from(
-                        new Set(
-                          investigationResult.agents.skeptic.bullets
-                            .slice(0, 2)
-                            .flatMap((b) => b.evidenceIds)
-                        )
-                      )
-                        .slice(0, 3)
-                        .map((eid) => (
-                          <ExhibitBadge key={eid} id={eid} />
-                        ))}
-                    </div>
-                  </div>
-
-                  {/* Card 3: What to Do First (Chief Auditor) */}
-                  <div
-                    className="relative flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-[#0A0A0A] p-5 shadow-[4px_4px_0px_#0A0A0A] ring-1 ring-inset ring-white/80 backdrop-blur-xl transition-transform hover:-translate-y-0.5"
-                    style={{
-                      background:
-                        "radial-gradient(circle at 18% 15%, rgba(34,197,94,0.22), rgba(255,255,255,0.78) 65%)",
-                    }}
-                  >
-                    <div className="space-y-3">
-                      <div className="flex items-center gap-2">
-                        <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#0A0A0A] bg-[#22C55E] text-[#0A0A0A]">
-                          <Zap className="h-4 w-4" />
-                        </span>
-                        <h3 className="font-display text-sm font-bold uppercase tracking-tight text-[#0A0A0A]">
-                          {copy.invWhatToDo}
-                        </h3>
-                      </div>
-                      <ul className="space-y-2 text-sm leading-relaxed text-[#0A0A0A]">
-                        {investigationResult.agents.auditor.bullets
-                          .slice(0, 2)
-                          .map((b, i) => (
-                            <li key={i} className="flex gap-2">
-                              <span className="font-bold">•</span>
-                              <span>{b.text}</span>
-                            </li>
-                          ))}
-                      </ul>
-                    </div>
-                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#0A0A0A]/15 pt-2.5">
-                      <div className="flex flex-wrap gap-1.5">
-                        {Array.from(
-                          new Set(
-                            investigationResult.agents.auditor.bullets
-                              .slice(0, 2)
-                              .flatMap((b) => b.evidenceIds)
-                          )
-                        )
-                          .slice(0, 3)
-                          .map((eid) => (
-                            <ExhibitBadge key={eid} id={eid} />
-                          ))}
-                      </div>
-                      <Link
-                        href="/savings"
-                        className="inline-flex items-center gap-1 font-mono text-[11px] font-bold uppercase underline hover:text-[#22C55E]"
-                      >
-                        <Lightbulb className="h-3 w-3" />
-                        Savings →
-                      </Link>
-                    </div>
-                  </div>
-                </div>
+                <InsightCardsGrid investigationResult={investigationResult} copy={copy} />
               </div>
             </section>
 

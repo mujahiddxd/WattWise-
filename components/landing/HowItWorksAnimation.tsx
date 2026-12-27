@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import {
   FileText,
   ScanLine,
   Building2,
   Sparkles,
+  Activity,
+  FileCheck2,
   Play,
   Pause,
   RotateCcw,
@@ -17,6 +19,9 @@ import { ExtractedDataParticles } from "./workflow/ExtractedDataParticles";
 import { AIAgentCouncil } from "./workflow/AIAgentCouncil";
 import { EnergyTwin } from "./workflow/EnergyTwin";
 import { SavingsReveal } from "./workflow/SavingsReveal";
+import { ImpactDashboardStage } from "./workflow/ImpactDashboardStage";
+import { FinalImpactReportStage } from "./workflow/FinalImpactReportStage";
+import type { ConservationAction } from "@/types";
 
 interface HowItWorksAnimationProps {
   heading: string;
@@ -26,9 +31,12 @@ interface HowItWorksAnimationProps {
   step2Body: string;
   step3Title: string;
   step3Body: string;
+  recommendedActions?: ConservationAction[];
+  currentBillInr?: number;
+  totalBillDifferenceInr?: number;
 }
 
-const TOTAL_DURATION = 15; // seconds
+const TOTAL_DURATION = 24; // 6 sequential stages across 24 seconds
 const STAGE_W = 1100;
 const STAGE_H = 580;
 
@@ -37,21 +45,73 @@ const NAV_STEPS = [
   { num: "02", label: "OCR SCAN", startTime: 2, icon: ScanLine, color: "#FF4545" },
   { num: "03", label: "AI + 3D TWIN", startTime: 5, icon: Building2, color: "#3985F5" },
   { num: "04", label: "SAVINGS", startTime: 12, icon: Sparkles, color: "#20C878" },
+  { num: "05", label: "IMPACT DASHBOARD", startTime: 16, icon: Activity, color: "#3985F5" },
+  { num: "06", label: "FINAL REPORT", startTime: 20, icon: FileCheck2, color: "#20C878" },
 ];
 
 function getActiveStep(time: number): number {
   if (time < 2) return 0;
   if (time < 5) return 1;
   if (time < 12) return 2;
-  return 3;
+  if (time < 16) return 3;
+  if (time < 20) return 4;
+  return 5;
 }
 
-export function HowItWorksAnimation({ heading }: HowItWorksAnimationProps) {
+export function HowItWorksAnimation({
+  heading,
+  recommendedActions = [],
+  currentBillInr = 42000,
+  totalBillDifferenceInr = 12000,
+}: HowItWorksAnimationProps) {
   const [time, setTime] = useState<number>(0);
   const [isPlaying, setIsPlaying] = useState<boolean>(true);
   const [runKey, setRunKey] = useState<number>(0);
   const [stageScale, setStageScale] = useState<number>(1);
+  const [manualSelectedIds, setManualSelectedIds] = useState<string[] | null>(null);
   const stageContainerRef = useRef<HTMLDivElement | null>(null);
+
+  const topActions = useMemo(
+    () => recommendedActions.slice(0, 3),
+    [recommendedActions]
+  );
+
+  // Auto-apply actions sequentially during Stage 04 (12s-16s) unless user manually toggles
+  const activeSelectedIds = useMemo(() => {
+    if (manualSelectedIds !== null) return manualSelectedIds;
+    if (time < 12.2) return [];
+    const autoIds: string[] = [];
+    if (topActions[0] && time >= 12.3) autoIds.push(topActions[0].id);
+    if (topActions[1] && time >= 13.1) autoIds.push(topActions[1].id);
+    if (topActions[2] && time >= 13.9) autoIds.push(topActions[2].id);
+    return autoIds;
+  }, [manualSelectedIds, time, topActions]);
+
+  const handleToggleAction = (id: string) => {
+    setManualSelectedIds((prev) => {
+      const base = prev ?? activeSelectedIds;
+      return base.includes(id) ? base.filter((x) => x !== id) : [...base, id];
+    });
+  };
+
+  const selectedActions = useMemo(
+    () => topActions.filter((a) => activeSelectedIds.includes(a.id)),
+    [topActions, activeSelectedIds]
+  );
+
+  const monthlySavingsInr = useMemo(
+    () => selectedActions.reduce((sum, a) => sum + a.projectedMonthlySavingsInr, 0),
+    [selectedActions]
+  );
+  const annualSavingsInr = monthlySavingsInr * 12;
+  const investmentCostInr = useMemo(
+    () => selectedActions.reduce((sum, a) => sum + a.investmentInr, 0),
+    [selectedActions]
+  );
+  const monthlyKwhSavings = useMemo(
+    () => selectedActions.reduce((sum, a) => sum + a.estimatedMonthlyKwhReduction, 0),
+    [selectedActions]
+  );
 
   useEffect(() => {
     const el = stageContainerRef.current;
@@ -85,6 +145,7 @@ export function HowItWorksAnimation({ heading }: HowItWorksAnimationProps) {
         const next = prev + dt;
         if (next >= TOTAL_DURATION) {
           setRunKey((k) => k + 1);
+          setManualSelectedIds(null);
           return 0;
         }
         return next;
@@ -104,6 +165,7 @@ export function HowItWorksAnimation({ heading }: HowItWorksAnimationProps) {
   };
 
   const handleReplay = () => {
+    setManualSelectedIds(null);
     setTime(0);
     setRunKey((k) => k + 1);
     setIsPlaying(true);
@@ -159,8 +221,8 @@ export function HowItWorksAnimation({ heading }: HowItWorksAnimationProps) {
         </div>
       </div>
 
-      {/* 4-Step Synchronized Navigation */}
-      <div className="mb-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+      {/* 6-Step Synchronized Navigation */}
+      <div className="mb-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
         {NAV_STEPS.map((step, idx) => {
           const Icon = step.icon;
           const isActive = activeStep === idx;
@@ -169,7 +231,7 @@ export function HowItWorksAnimation({ heading }: HowItWorksAnimationProps) {
               key={step.num}
               type="button"
               onClick={() => handleSelectStep(step.startTime)}
-              className={`flex items-center gap-3 rounded-xl border-[3px] border-[#111111] px-4 py-2.5 text-left transition-all ${
+              className={`flex items-center gap-2.5 rounded-xl border-[3px] border-[#111111] px-3 py-2.5 text-left transition-all ${
                 isActive
                   ? "bg-[#111111] text-[#F4F1E8] shadow-[4px_4px_0px_#FFD719]"
                   : "bg-[#F4F1E8] text-[#111111] shadow-[3px_3px_0px_#111111] hover:bg-white"
@@ -185,7 +247,7 @@ export function HowItWorksAnimation({ heading }: HowItWorksAnimationProps) {
                 <div className="font-mono text-[10px] font-bold opacity-70">
                   {step.num}
                 </div>
-                <div className="truncate font-mono text-xs font-black sm:text-sm">
+                <div className="truncate font-mono text-[11px] font-black sm:text-xs">
                   {step.label}
                 </div>
               </div>
@@ -262,8 +324,34 @@ export function HowItWorksAnimation({ heading }: HowItWorksAnimationProps) {
                 optimized={time >= 11.2}
               />
 
-              {/* Scene 4: Savings Reveal */}
-              <SavingsReveal active={time >= 12} />
+              {/* Scene 4: Merged Savings + Savings Wallet */}
+              <SavingsReveal
+                active={time >= 12 && time < 16}
+                actions={topActions}
+                selectedIds={activeSelectedIds}
+                onToggleAction={handleToggleAction}
+                monthlySavingsInr={monthlySavingsInr}
+                annualSavingsInr={annualSavingsInr}
+                investmentCostInr={investmentCostInr}
+              />
+
+              {/* Scene 5: Impact Dashboard */}
+              <ImpactDashboardStage
+                active={time >= 16 && time < 20}
+                monthlyKwhSavings={monthlyKwhSavings}
+                monthlySavingsInr={monthlySavingsInr}
+                annualSavingsInr={annualSavingsInr}
+              />
+
+              {/* Scene 6: Final Report */}
+              <FinalImpactReportStage
+                active={time >= 20}
+                currentBillInr={currentBillInr}
+                totalBillDifferenceInr={totalBillDifferenceInr}
+                monthlySavingsInr={monthlySavingsInr}
+                annualSavingsInr={annualSavingsInr}
+                monthlyKwhSavings={monthlyKwhSavings}
+              />
             </motion.div>
           </div>
         </div>
