@@ -129,9 +129,9 @@ export function ReportFindingModal({
     URL.revokeObjectURL(url);
   };
 
-  const mailtoHref = `mailto:${encodeURIComponent(draft.targetEmail)}?subject=${encodeURIComponent(
-    draft.subject
-  )}&body=${encodeURIComponent(draft.body)}`;
+  const gmailHref = `https://mail.google.com/mail/?view=cm&fs=1${
+    draft.targetEmail ? `&to=${encodeURIComponent(draft.targetEmail)}` : ""
+  }&su=${encodeURIComponent(draft.subject)}&body=${encodeURIComponent(draft.body)}`;
 
   return (
     <div
@@ -352,6 +352,21 @@ export function ReportFindingModal({
                 )}
               </div>
             </div>
+            <div className="flex flex-wrap items-center gap-2 rounded-lg border-2 border-[#0A0A0A] bg-[#EFF6FF] px-3 py-2 font-mono text-[11px]">
+              <span className="inline-flex items-center gap-1 font-bold uppercase text-[#1D4ED8]">
+                <Mail className="h-3.5 w-3.5 shrink-0" />
+                {hi ? "प्राप्तकर्ता (To):" : "To:"}
+              </span>
+              {draft.targetEmail ? (
+                <span className="font-bold text-[#0A0A0A]">{draft.targetEmail}</span>
+              ) : (
+                <span className="text-[#404040]">
+                  {hi
+                    ? "Gmail में प्राप्तकर्ता का पता दर्ज करें"
+                    : "Enter recipient email in Gmail (use official portal for Tata/BEST/CGRF)"}
+                </span>
+              )}
+            </div>
             <pre className="max-h-64 overflow-auto whitespace-pre-wrap border-2 border-[#0A0A0A] bg-white p-4 font-mono text-xs leading-relaxed text-[#0A0A0A]">
               {draft.body.includes("Subject:")
                 ? draft.body
@@ -437,11 +452,18 @@ export function ReportFindingModal({
               {hi ? ".TXT डाउनलोड करें" : "Download .TXT"}
             </button>
             <a
-              href={mailtoHref}
-              className="btn-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs uppercase"
+              href={gmailHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={
+                draft.targetEmail
+                  ? `Compose in Gmail addressed to ${draft.targetEmail}`
+                  : "Compose in Gmail with draft pre-filled"
+              }
+              className="inline-flex items-center gap-1.5 border-2 border-[#0A0A0A] bg-[#EA4335] px-5 py-2 font-display text-xs font-bold uppercase text-white shadow-[4px_4px_0px_#0A0A0A] transition-all hover:translate-x-[1px] hover:translate-y-[1px] hover:bg-[#DC2626] hover:shadow-[3px_3px_0px_#0A0A0A]"
             >
-              <Mail className="h-3.5 w-3.5" />
-              {hi ? "ईमेल खोलें" : "Open Email"}
+              <Mail className="h-4 w-4" />
+              {hi ? "Gmail में खोलें" : "Open Gmail"}
             </a>
           </div>
           <button

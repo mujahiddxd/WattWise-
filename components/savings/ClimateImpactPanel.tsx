@@ -13,6 +13,10 @@ import {
   Car,
   Trees,
   Zap,
+  Sun,
+  Droplets,
+  Clock,
+  ShieldCheck,
 } from "lucide-react";
 import {
   BEE_BUILDINGS_URL,
@@ -613,6 +617,120 @@ export function ClimateImpactPanel({
             {copy.beeLinkLabel}
             <ExternalLink className="h-3.5 w-3.5" />
           </a>
+        </div>
+
+        {/* 4. Glowing Solar Panel Tips & Official Govt. Portals Card */}
+        <div className="relative overflow-hidden rounded-2xl border-[3px] border-[#0A0A0A] bg-gradient-to-br from-[#FEF9C3] via-[#FFFBEB] to-[#FFEDD5] p-4 shadow-[0_0_24px_rgba(250,204,21,0.55),5px_5px_0px_#0A0A0A]">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-[#0A0A0A]/20">
+            <div className="flex items-center gap-2.5">
+              <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-[#0A0A0A] bg-[#FACC15] shadow-[2px_2px_0px_#0A0A0A]">
+                <span className="absolute -inset-1 -z-0 animate-pulse rounded-xl bg-[#FACC15]/50" />
+                <Sun className="relative z-10 h-5 w-5 text-[#0A0A0A]" />
+              </span>
+              <div>
+                <h3 className="font-display text-sm font-bold uppercase tracking-tight text-[#0A0A0A]">
+                  {language === "hi"
+                    ? "सोलर पैनल उपयोगकर्ता? त्वरित टिप्स और सरकारी पोर्टल"
+                    : "Using Solar Panels? Quick Tips & Official Govt. Links"}
+                </h3>
+                <p className="font-mono text-[10px] font-bold text-[#92400E]">
+                  {language === "hi"
+                    ? "अधिक उत्पादन और कम ग्रिड बिल के लिए — सभी लिंक आधिकारिक .gov.in पोर्टल हैं"
+                    : "Boost generation & trim grid bills — verified official .gov.in portals"}
+                </p>
+              </div>
+            </div>
+            <span className="rounded-full border-2 border-[#0A0A0A] bg-[#FACC15] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-[#0A0A0A] shadow-[2px_2px_0px_#0A0A0A]">
+              {language === "hi" ? "✦ सोलर टिप" : "✦ Solar Tips"}
+            </span>
+          </div>
+
+          <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            {[
+              {
+                Icon: Droplets,
+                title: language === "hi" ? "पैनल साफ़ रखें (हर 2–4 सप्ताह)" : "Clean Panels (Every 2–4 Weeks)",
+                body:
+                  language === "hi"
+                    ? "धूल और पक्षियों की बीट से सोलर उत्पादन काफी घट सकता है — सुबह सादे पानी से धीरे-धीरे साफ़ करें।"
+                    : "Dust & bird droppings can cut output — rinse gently in the cool morning for better yield.",
+              },
+              {
+                Icon: Clock,
+                title: language === "hi" ? "भारी लोड दिन में चलाएं (10–15 बजे)" : "Shift Heavy Loads (10 AM–3 PM)",
+                body:
+                  language === "hi"
+                    ? "पानी की मोटर, लॉन्ड्री और गीज़र दोपहर की धूप में चलाएं ताकि सीधी सोलर बिजली उपयोग हो।"
+                    : "Run pumps, laundry & heaters during peak sunshine to maximize direct self-consumption.",
+              },
+              {
+                Icon: Sun,
+                title: language === "hi" ? "छाया और झुकाव (Tilt) जांचें" : "Check Shading & Panel Tilt",
+                body:
+                  language === "hi"
+                    ? "एक छोटे हिस्से पर पेड़/टंकी की छाया भी पूरे स्ट्रिंग का उत्पादन घटा सकती है।"
+                    : "Even partial shade from tanks or trees lowers string output; keep midday sky clear.",
+              },
+              {
+                Icon: ShieldCheck,
+                title: language === "hi" ? "नेट मीटर और इन्वर्टर जांच" : "Verify Net Meter & Inverter",
+                body:
+                  language === "hi"
+                    ? "अपने बिजली बिल पर एक्सपोर्ट (kWh) क्रेडिट और इन्वर्टर ऐप में दैनिक उत्पादन का मिलान करें।"
+                    : "Match exported kWh credits on your DISCOM bill against your inverter generation log.",
+              },
+            ].map(({ Icon, title, body }) => (
+              <div
+                key={title}
+                className="flex items-start gap-2.5 rounded-xl border-2 border-[#0A0A0A] bg-white/95 p-3 shadow-[2px_2px_0px_#0A0A0A]"
+              >
+                <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#0A0A0A] bg-[#FEF08A]">
+                  <Icon className="h-4 w-4 text-[#0A0A0A]" />
+                </span>
+                <div>
+                  <p className="font-display text-xs font-bold text-[#0A0A0A]">{title}</p>
+                  <p className="mt-0.5 text-[11px] leading-snug text-[#404040]">{body}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t-2 border-dashed border-[#0A0A0A]/25 pt-3">
+            <div className="flex flex-wrap gap-2">
+              <a
+                href="https://pmsuryaghar.gov.in"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#0A0A0A] bg-[#FACC15] px-3 py-1.5 font-mono text-[11px] font-bold uppercase text-[#0A0A0A] shadow-[2px_2px_0px_#0A0A0A] hover:bg-[#FDE047]"
+              >
+                {language === "hi" ? "पीएम सूर्य घर पोर्टल" : "PM Surya Ghar Portal"}
+                <ExternalLink className="h-3 w-3" />
+              </a>
+              <a
+                href="https://mnre.gov.in"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#0A0A0A] bg-white px-3 py-1.5 font-mono text-[11px] font-bold uppercase text-[#0A0A0A] shadow-[2px_2px_0px_#0A0A0A] hover:bg-[#F4F1EA]"
+              >
+                {language === "hi" ? "MNRE (ऊर्जा मंत्रालय)" : "MNRE (Govt. of India)"}
+                <ExternalLink className="h-3 w-3" />
+              </a>
+              <a
+                href="https://vedas.sac.gov.in"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#0A0A0A] bg-white px-3 py-1.5 font-mono text-[11px] font-bold uppercase text-[#0A0A0A] shadow-[2px_2px_0px_#0A0A0A] hover:bg-[#F4F1EA]"
+              >
+                {language === "hi" ? "ISRO सोलर कैलकुलेटर" : "ISRO Solar Calculator"}
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            </div>
+            <p className="font-mono text-[10px] text-[#78350F]">
+              {language === "hi"
+                ? "नोट: पीएम सूर्य घर सब्सिडी आवासीय कनेक्शनों के लिए है; व्यावसायिक भवनों के लिए अपने DISCOM के नेट-मीटरिंग नियम जांचें।"
+                : "Note: PM Surya Ghar subsidies apply to residential connections; commercial buildings should check DISCOM net-metering rules."}
+            </p>
+          </div>
         </div>
       </div>
     </section>
