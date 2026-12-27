@@ -406,7 +406,6 @@ export const useInvestigationStore = create<InvestigationStoreState>((set, get) 
   saveInvestigationResult: (result) =>
     set({
       investigationResult: result,
-      isInvestigating: false,
     }),
 
   toggleAppliedAction: (actionId) => {

@@ -1,9 +1,6 @@
+# WattWise Live AI Council Configuration (auto-generated from local workspace .env files; gitignored)
+GEMINI_API_KEY=AQ.Ab8RN6Lq_5GrUTSTJh65cAXA_rXDCWXAe6er6OhiXCmzaK5_iQ
+GEMINI_MODEL=gemini-3.5-flash-lite
+GROQ_API_KEY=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
+GROQ_MODEL=openai/gpt-oss-120b
 node_modules
-.next
-out
-build
-.env
-.env.local
-.env*.local
-*.tsbuildinfo
-next-env.d.ts

@@ -1,0 +1,7 @@
+{
+  "/api/investigate/route": "app/api/investigate/route.js",
+  "/investigation/page": "app/investigation/page.js",
+  "/savings/page": "app/savings/page.js",
+  "/dashboard/page": "app/dashboard/page.js",
+  "/page": "app/page.js"
+}

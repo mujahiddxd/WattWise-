@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { UI_COPY } from "@/lib/i18n/translations";
 import {
   RotateCcw,
@@ -65,6 +66,7 @@ const COMPLETED_STATUSES: Record<AgentId, AgentExecutionStatus> = {
 };
 
 export function InvestigationClient({ initialData }: InvestigationClientProps) {
+  const router = useRouter();
   const lang = useLanguageStore((s) => s.lang);
   const ti = APP_STRINGS[lang].investigation;
   const pi = PAGE_STRINGS[lang].investigation;
@@ -133,42 +135,19 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
     setErrorMsg(null);
     saveQuestionnaireAnswers(answers);
     setIsInvestigating(true);
+    // Preload next route while all 4 agents process in parallel
+    router.prefetch("/savings");
+
     if (skipAnimation) {
       setIsTranslating(true);
     } else {
       setStatuses({
         forensics: "investigating",
         efficiency: "investigating",
-        skeptic: "waiting",
-        auditor: "waiting",
+        skeptic: "investigating",
+        auditor: "investigating",
       });
     }
-
-    const t1 = skipAnimation
-      ? undefined
-      : window.setTimeout(() => {
-          setStatuses({
-            forensics: "completed",
-            efficiency: "completed",
-            skeptic: "investigating",
-            auditor: "waiting",
-          });
-        }, 2200);
-
-    const t2 = skipAnimation
-      ? undefined
-      : window.setTimeout(() => {
-          setStatuses({
-            forensics: "completed",
-            efficiency: "completed",
-            skeptic: "completed",
-            auditor: "investigating",
-          });
-        }, 4600);
-
-    const minDelay = skipAnimation
-      ? Promise.resolve()
-      : new Promise((resolve) => window.setTimeout(resolve, 7200));
 
     try {
       const updatedExhibits = useInvestigationStore.getState().exhibits;
@@ -188,11 +167,7 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
             language,
           }),
         }),
-        minDelay,
       ]);
-
-      if (t1 !== undefined) window.clearTimeout(t1);
-      if (t2 !== undefined) window.clearTimeout(t2);
 
       if (!res.ok) {
         throw new Error(`Investigation endpoint returned HTTP ${res.status}`);
@@ -202,9 +177,10 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
       saveInvestigationResult(data);
       setStatuses(COMPLETED_STATUSES);
       setIsTranslating(false);
+      if (skipAnimation) {
+        setIsInvestigating(false);
+      }
     } catch (err) {
-      if (t1 !== undefined) window.clearTimeout(t1);
-      if (t2 !== undefined) window.clearTimeout(t2);
       setIsInvestigating(false);
       setIsTranslating(false);
       setStatuses({
@@ -288,9 +264,12 @@ export function InvestigationClient({ initialData }: InvestigationClientProps) {
           </div>
         )}
 
-        {/* Animated 4-AI handoff on initial run; quiet translating pill on language switch */}
+        {/* Animated 4-AI parallel pipeline on initial run; quiet translating pill on language switch */}
         {isInvestigating && !isTranslating && (
-          <CouncilWorkflowAnimation statuses={statuses} />
+          <CouncilWorkflowAnimation
+            statuses={statuses}
+            onVerifiedComplete={() => setIsInvestigating(false)}
+          />
         )}
         {isTranslating && (
           <div className="card-brutal flex items-center gap-2.5 bg-[#FFF3C4] px-4 py-3 font-mono text-xs font-bold">
