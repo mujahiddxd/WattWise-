@@ -122,6 +122,10 @@ export interface ConservationAction {
   recoversInvestment: boolean;
   evidenceIds: string[];
   assumptionNote: string;
+  /** Short explanation of which bill signal or entered appliance triggered this card. */
+  triggerReason?: string;
+  /** Practical effort tier shown on Savings Plan action cards. */
+  effortLevel?: "five_min" | "routine" | "technician" | "upgrade";
 }
 
 export interface InvestigationResult {

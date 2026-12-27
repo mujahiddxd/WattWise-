@@ -54,7 +54,33 @@ describe("Free-form business & appliance wattage checker", () => {
       ratePerKwh: 10,
     });
     expect(actions.some((a) => a.id.startsWith("entered-trim-"))).toBe(true);
+    expect(actions.some((a) => a.id.startsWith("entered-fridge-maint-"))).toBe(true);
+    expect(actions.some((a) => a.id.startsWith("entered-bldc-fans-"))).toBe(true);
     expect(actions.some((a) => a.id === "entered-investigate-unexplained-watts")).toBe(true);
+    // Refrigeration must never be told to shut down
+    const fridgeAct = actions.find((a) => a.id.startsWith("entered-fridge-maint-"));
+    expect(fridgeAct?.title.toLowerCase()).not.toContain("shut");
+    expect(fridgeAct?.title.toLowerCase()).not.toContain("turn off");
+    // Every action should carry triggerReason and effortLevel
+    for (const act of actions) {
+      expect(act.triggerReason).toBeTruthy();
+      expect(act.effortLevel).toBeTruthy();
+    }
+  });
+
+  it("caps entered-appliance projected savings proportionally when modeled load exceeds actual bill", () => {
+    const res = checkBusinessLoadAgainstBill({
+      enteredAppliances: [
+        { id: "ac1", name: "Split AC", quantity: 30, watts: 1200, dailyHours: 6 }, // 216 kWh/d
+      ],
+      actualBilledDailyKwh: 100, // less than half of modeled 216 kWh/d
+      ratePerKwh: 10,
+    });
+    const actions = buildEnteredApplianceActions({ loadCheck: res, ratePerKwh: 10 });
+    expect(actions.length).toBe(1);
+    // Capped to 12% of 100 kWh/d = 12 kWh/d (360 kWh/mo), NOT 12% of 216 kWh/d
+    expect(actions[0].estimatedDailyKwhReduction).toBe(12);
+    expect(actions[0].assumptionNote.toLowerCase()).toContain("capped");
   });
 
   it("validates free-form business labels and entered appliances in QuestionnaireAnswersSchema", () => {

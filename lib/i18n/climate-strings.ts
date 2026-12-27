@@ -32,6 +32,9 @@ export interface ClimateCopy {
   reportCo2Line: (kgPerMo: number, tonnesPerYr: number, factor: number) => string;
   reportVerifiedLine: (baseLabel: string, nextLabel: string, deltaPct: number) => string;
   reportBeePrefix: string;
+  whyLabel: string;
+  effortLabels: Record<"five_min" | "routine" | "technician" | "upgrade", string>;
+  co2PerMonthShort: (kg: number) => string;
 }
 
 export const CLIMATE_STRINGS: Record<SupportedLanguage, ClimateCopy> = {
@@ -75,6 +78,14 @@ export const CLIMATE_STRINGS: Record<SupportedLanguage, ClimateCopy> = {
     reportVerifiedLine: (b, n, pct) =>
       `Normalized comparison (${b} → ${n}): ${pct > 0 ? "+" : ""}${pct}% kWh/day`,
     reportBeePrefix: "BEE Research Anchor (editable assumption):",
+    whyLabel: "Why:",
+    effortLabels: {
+      five_min: "5 min fix",
+      routine: "Staff routine",
+      technician: "Technician",
+      upgrade: "Upgrade",
+    },
+    co2PerMonthShort: (kg) => `~${kg} kg CO₂/mo`,
   },
   hi: {
     sectionTitle: "जलवायु प्रभाव और सत्यापन",
@@ -116,6 +127,14 @@ export const CLIMATE_STRINGS: Record<SupportedLanguage, ClimateCopy> = {
     reportVerifiedLine: (b, n, pct) =>
       `सामान्यीकृत तुलना (${b} → ${n}): ${pct > 0 ? "+" : ""}${pct}% kWh/दिन`,
     reportBeePrefix: "BEE शोध आधार (संपादन योग्य अनुमान):",
+    whyLabel: "क्यों:",
+    effortLabels: {
+      five_min: "5 मिनट उपाय",
+      routine: "स्टाफ़ रूटीन",
+      technician: "टेक्नीशियन",
+      upgrade: "अपग्रेड",
+    },
+    co2PerMonthShort: (kg) => `~${kg} kg CO₂/माह`,
   },
   mr: {
     sectionTitle: "हवामान परिणाम आणि पडताळणी",
@@ -157,6 +176,14 @@ export const CLIMATE_STRINGS: Record<SupportedLanguage, ClimateCopy> = {
     reportVerifiedLine: (b, n, pct) =>
       `सामान्यीकृत तुलना (${b} → ${n}): ${pct > 0 ? "+" : ""}${pct}% kWh/दिवस`,
     reportBeePrefix: "BEE संशोधन आधार (संपादनयोग्य गृहीतक):",
+    whyLabel: "कारण:",
+    effortLabels: {
+      five_min: "5 मिनिटे उपाय",
+      routine: "कर्मचारी दिनक्रम",
+      technician: "तंत्रज्ञ",
+      upgrade: "अपग्रेड",
+    },
+    co2PerMonthShort: (kg) => `~${kg} kg CO₂/महिना`,
   },
   ta: {
     sectionTitle: "காலநிலை தாக்கம் மற்றும் சரிபார்ப்பு",
@@ -198,5 +225,13 @@ export const CLIMATE_STRINGS: Record<SupportedLanguage, ClimateCopy> = {
     reportVerifiedLine: (b, n, pct) =>
       `சமப்படுத்தப்பட்ட ஒப்பீடு (${b} → ${n}): ${pct > 0 ? "+" : ""}${pct}% kWh/நாள்`,
     reportBeePrefix: "BEE ஆராய்ச்சி அடிப்படை (திருத்தக்கூடிய அனுமானம்):",
+    whyLabel: "ஏன்:",
+    effortLabels: {
+      five_min: "5 நிமிட தீர்வு",
+      routine: "பணியாளர் வழக்கம்",
+      technician: "தொழில்நுட்பர்",
+      upgrade: "மேம்பாடு",
+    },
+    co2PerMonthShort: (kg) => `~${kg} kg CO₂/மாதம்`,
   },
 };

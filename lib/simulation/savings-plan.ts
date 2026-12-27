@@ -89,6 +89,8 @@ export function buildBuildingPlanActions(params: {
       recoversInvestment: true,
       evidenceIds: attribution ? [attribution.exhibitIds.currentBill] : [],
       assumptionNote: `Estimated demand-charge avoidance (~₹350/excess kW/mo editable proxy). Verify exact penalty slab on your utility bill.`,
+      triggerReason: `Demand ${latestBill.maxDemandKw} > ${latestBill.sanctionedLoadKw} kW limit`,
+      effortLevel: "routine",
     });
   }
 
@@ -127,6 +129,8 @@ export function buildBuildingPlanActions(params: {
         recoversInvestment: true,
         evidenceIds: attribution ? [attribution.exhibitIds.usageIncreaseImpact] : [],
         assumptionNote: `BEE ~${beeSetpointPctPerDegree}%/°C cooling assumption on estimated cooling load at ₹${ratePerKwh}/kWh. Editable projection.`,
+        triggerReason: `Reported AC setpoint (${setpoint === "18_20" ? "18–20°C" : "21–22°C"})`,
+        effortLevel: "five_min",
       });
     }
   }
@@ -161,12 +165,19 @@ export function buildBuildingPlanActions(params: {
         recoversInvestment: payback.recoversInvestment,
         evidenceIds: attribution ? [attribution.exhibitIds.currentBill] : [],
         assumptionNote: `Assumes ₹600/unit service cost and ~6% cooling efficiency recovery at ₹${ratePerKwh}/kWh.`,
+        triggerReason: "Not serviced in >6 months",
+        effortLevel: "technician",
       });
     }
   }
 
-  // 4. Whole-building off-hours & schedule trim (for non-demo CSVs so /savings is never empty)
+  // 4. Tailored building-type & spike-aware operational checks (for non-demo CSV/OCR bills)
   if (dataSourceMode === "uploaded_csv") {
+    const contextText = `${latestBill.tariffCategory ?? ""} ${questionnaireAnswers?.propertyType ?? ""} ${questionnaireAnswers?.businessTypeLabel ?? ""}`.toLowerCase();
+    const isResidential = /\b(res|residential|home|house|flat|bhk|apartment)\b/.test(contextText);
+    const isHostel = /\b(hostel|pg|dorm|institution)\b/.test(contextText);
+    const isCafeOrShop = /\b(cafe|coffee|restaurant|bakery|retail|shop|store|salon|clinic)\b/.test(contextText);
+
     const trimPct =
       attribution && attribution.dailyKwhPctChange > 8
         ? Math.min(0.12, attribution.dailyKwhPctChange / 200)
@@ -175,13 +186,33 @@ export function buildBuildingPlanActions(params: {
     const savedMonthlyInr = roundTo(savedMonthlyKwh * ratePerKwh, 0);
 
     if (savedMonthlyInr > 0) {
+      let title = "Enforce Closing / Off-Hours Shutoff Checklist (5% Base-Load Trim)";
+      let explanation = `Perform a 1-week closing walkthrough (signage, exhaust fans, back-office ACs, water dispensers) to cut standby/overnight draw by ~${roundTo(trimPct * 100, 0)}%.`;
+      let effort: ConservationAction["effortLevel"] = "routine";
+      let trigger = `${roundTo(monthlyKwh, 0)} kWh/mo uploaded bill`;
+
+      if (isResidential) {
+        title = "Night-Off Standby Strip & Geyser Routine (TV, Wi-Fi, Set-Top, Chargers)";
+        explanation = `Switch off idle entertainment, charging stations, and water-heater standby overnight to trim home base-load by ~${roundTo(trimPct * 100, 0)}%.`;
+        effort = "five_min";
+        trigger = "Residential tariff / home bill";
+      } else if (isHostel) {
+        title = "Corridor Lighting Timer & Fixed Geyser Batch Schedule";
+        explanation = `Set shared corridor/stairwell lighting timers and batch morning hot-water slots so unoccupied floors and geysers don't draw power all day (~${roundTo(trimPct * 100, 0)}% trim).`;
+        trigger = "Hostel / PG shared-load profile";
+      } else if (isCafeOrShop) {
+        title = "Closing Shutoff Checklist (Signage, Exhaust, Display Coolers & Back-Office)";
+        explanation = `Walk through shutters/closing shifts: turn off menu boards, exhaust hoods, AC, and unused counters; leave only cold storage running (~${roundTo(trimPct * 100, 0)}% trim).`;
+        trigger = "Small commercial closing profile";
+      }
+
       actions.push({
         id: "plan-closing-checklist-baseload",
-        title: "Enforce Closing / Off-Hours Shutoff Checklist (5% Base-Load Trim)",
+        title,
         category: "schedule_shutdown",
         affectedApplianceIds: [],
         affectedRooms: [],
-        explanation: `Perform a 1-week closing walkthrough (signage, exhaust fans, back-office ACs, water dispensers) to cut standby/overnight draw by ~${roundTo(trimPct * 100, 0)}%.`,
+        explanation,
         estimatedDailyKwhReduction: roundTo(savedMonthlyKwh / daysPerMonth, 2),
         estimatedMonthlyKwhReduction: savedMonthlyKwh,
         investmentInr: 0,
@@ -191,7 +222,39 @@ export function buildBuildingPlanActions(params: {
         recoversInvestment: true,
         evidenceIds: attribution ? [attribution.exhibitIds.usageIncreaseImpact] : [],
         assumptionNote: `Benchmark ~${roundTo(trimPct * 100, 0)}% operational trim on ${monthlyKwh} kWh/mo at ₹${ratePerKwh}/kWh.`,
+        triggerReason: trigger,
+        effortLevel: effort,
       });
+    }
+
+    // 5. Large daily-consumption jump (> +10%): targeted 1-week isolation audit
+    if (attribution && attribution.dailyKwhPctChange >= 10 && attribution.usageIncreaseImpactInr > 0) {
+      const recoverableKwh = roundTo(
+        Math.max(0, (attribution.currentDailyKwh - attribution.previousDailyKwh) * daysPerMonth * 0.5),
+        1
+      );
+      const recoverableInr = roundTo(recoverableKwh * ratePerKwh, 0);
+      if (recoverableInr > 0) {
+        actions.push({
+          id: "plan-spike-isolation-audit",
+          title: `1-Week Circuit Check for +${attribution.dailyKwhPctChange}% Daily Usage Spike`,
+          category: "schedule_shutdown",
+          affectedApplianceIds: [],
+          affectedRooms: [],
+          explanation: `Daily use jumped from ${attribution.previousDailyKwh} to ${attribution.currentDailyKwh} kWh/day. Log meter readings morning & night for 7 days to isolate whether cooling, pumps, or overnight loads drove the +${formatInr(attribution.usageIncreaseImpactInr)} rise.`,
+          estimatedDailyKwhReduction: roundTo(recoverableKwh / daysPerMonth, 2),
+          estimatedMonthlyKwhReduction: recoverableKwh,
+          investmentInr: 0,
+          projectedMonthlySavingsInr: recoverableInr,
+          projectedAnnualSavingsInr: roundTo(recoverableInr * 12, 0),
+          paybackMonths: 0,
+          recoversInvestment: true,
+          evidenceIds: [attribution.exhibitIds.usageIncreaseImpact],
+          assumptionNote: `Assumes isolating half (~50%) of the newly added daily kWh jump. Not proof of an equipment fault.`,
+          triggerReason: `+${attribution.dailyKwhPctChange}% daily jump vs ${attribution.previousBillLabel}`,
+          effortLevel: "routine",
+        });
+      }
     }
   }
 

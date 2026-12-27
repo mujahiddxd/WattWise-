@@ -351,8 +351,11 @@ export function checkBusinessLoadAgainstBill(params: {
 }
 
 /**
- * Derives tailored, editable Savings Plan actions directly from the user's
- * entered appliances and unexplained bill gap.
+ * Derives tailored, bill-capped, appliance-specific Savings Plan actions directly
+ * from the user's entered appliances and unexplained bill gap.
+ * - Caps modeled load proportionally to the actual bill so savings never exceed reality.
+ * - Never tells users to "turn off" refrigeration/freezers.
+ * - Ranks ₹0 quick wins first, then fast-payback actions (max 6 unique cards).
  */
 export function buildEnteredApplianceActions(params: {
   loadCheck: BusinessLoadCheckResult;
@@ -364,24 +367,40 @@ export function buildEnteredApplianceActions(params: {
 
   const actions: ConservationAction[] = [];
 
-  // 1. Top non-refrigeration heavy load runtime trim (15% runtime reduction)
-  const adjustableTop = loadCheck.items.find(
-    (item) =>
-      !/(fridge|refrigerator|freezer|cooler|visicooler)/i.test(item.name) &&
-      item.dailyKwh >= 1
-  );
-  if (adjustableTop) {
-    const savedDaily = roundTo(adjustableTop.dailyKwh * 0.15, 2);
-    const savedMonthly = roundTo(savedDaily * daysPerMonth, 1);
-    const savedInr = roundTo(savedMonthly * ratePerKwh, 0);
-    if (savedInr > 0) {
-      actions.push({
-        id: `entered-trim-${adjustableTop.id}`,
-        title: `Trim Daily Runtime on ${adjustableTop.quantity}× ${adjustableTop.name} by 15%`,
+  // Bill-aware cap: never estimate savings off an impossible over-estimated load
+  const capScale =
+    loadCheck.actualBilledDailyKwh > 0 &&
+    loadCheck.modeledDailyKwh > loadCheck.actualBilledDailyKwh
+      ? loadCheck.actualBilledDailyKwh / loadCheck.modeledDailyKwh
+      : 1;
+  const wasCapped = capScale < 0.99;
+  const capSuffix = wasCapped
+    ? ` Capped proportionally to your actual ${loadCheck.actualBilledDailyKwh} kWh/day bill.`
+    : "";
+
+  const pushAction = (a: ConservationAction) => {
+    if (a.projectedMonthlySavingsInr > 0 && !actions.some((x) => x.id === a.id)) {
+      actions.push(a);
+    }
+  };
+
+  for (const item of loadCheck.items) {
+    const nameLower = item.name.toLowerCase();
+    const effDailyKwh = roundTo(item.dailyKwh * capScale, 2);
+    const triggerLabel = `${item.quantity}× ${item.name} (${effDailyKwh} kWh/d est.)`;
+
+    // 1. Air Conditioners: 24°C setpoint + fan synergy (₹0)
+    if (/\b(ac|air\s*cond|split|window\s*ac|hvac|chiller)\b/i.test(nameLower) && effDailyKwh >= 1) {
+      const savedDaily = roundTo(effDailyKwh * 0.12, 2);
+      const savedMonthly = roundTo(savedDaily * daysPerMonth, 1);
+      const savedInr = roundTo(savedMonthly * ratePerKwh, 0);
+      pushAction({
+        id: `entered-trim-${item.id}`,
+        title: `Set ${item.quantity}× ${item.name} to 24°C with Ceiling Fans`,
         category: "schedule_optimization",
-        affectedApplianceIds: [adjustableTop.id],
+        affectedApplianceIds: [item.id],
         affectedRooms: [],
-        explanation: `${adjustableTop.quantity}× ${adjustableTop.name} (${adjustableTop.totalConnectedWatts.toLocaleString("en-IN")} W connected, ${adjustableTop.dailyHours} hrs/d) is your largest adjustable load at ${adjustableTop.dailyKwh} kWh/day.`,
+        explanation: `Running ${item.quantity}× ${item.name} ~2°C warmer alongside fans cuts compressor duty cycles without sacrificing comfort.`,
         estimatedDailyKwhReduction: savedDaily,
         estimatedMonthlyKwhReduction: savedMonthly,
         investmentInr: 0,
@@ -390,17 +409,188 @@ export function buildEnteredApplianceActions(params: {
         paybackMonths: 0,
         recoversInvestment: true,
         evidenceIds: [],
-        assumptionNote: `15% runtime/duty reduction on ${adjustableTop.dailyKwh} kWh/day at ₹${ratePerKwh}/kWh.`,
+        assumptionNote: `Editable ~12% cooling estimate (~6%/°C × 2°C toward 24°C) at ₹${ratePerKwh}/kWh.${capSuffix}`,
+        triggerReason: triggerLabel,
+        effortLevel: "five_min",
+      });
+      continue;
+    }
+
+    // 2. Refrigeration / Freezers: maintenance check ONLY (never "shut down")
+    if (/(fridge|refrigerator|freezer|cooler|visicooler)/i.test(nameLower) && effDailyKwh >= 0.8) {
+      const savedDaily = roundTo(effDailyKwh * 0.06, 2);
+      const savedMonthly = roundTo(savedDaily * daysPerMonth, 1);
+      const savedInr = roundTo(savedMonthly * ratePerKwh, 0);
+      pushAction({
+        id: `entered-fridge-maint-${item.id}`,
+        title: `Clean Coils & Check Door Seals on ${item.quantity}× ${item.name}`,
+        category: "schedule_optimization",
+        affectedApplianceIds: [item.id],
+        affectedRooms: [],
+        explanation: `Dusty rear coils, worn rubber gaskets, or tight wall clearance keep compressors running longer. Leave units powered on and maintain 5–6 cm airflow gap.`,
+        estimatedDailyKwhReduction: savedDaily,
+        estimatedMonthlyKwhReduction: savedMonthly,
+        investmentInr: 0,
+        projectedMonthlySavingsInr: savedInr,
+        projectedAnnualSavingsInr: roundTo(savedInr * 12, 0),
+        paybackMonths: 0,
+        recoversInvestment: true,
+        evidenceIds: [],
+        assumptionNote: `Conservative ~6% compressor relief estimate at ₹${ratePerKwh}/kWh.${capSuffix}`,
+        triggerReason: triggerLabel,
+        effortLevel: "routine",
+      });
+      continue;
+    }
+
+    // 3. Water Heaters / Geysers: timer + 50-55°C thermostat
+    if (/(geyser|water\s*heater|boiler)/i.test(nameLower) && effDailyKwh >= 0.5) {
+      const savedDaily = roundTo(effDailyKwh * 0.14, 2);
+      const savedMonthly = roundTo(savedDaily * daysPerMonth, 1);
+      const savedInr = roundTo(savedMonthly * ratePerKwh, 0);
+      pushAction({
+        id: `entered-geyser-timer-${item.id}`,
+        title: `Batch-Heat ${item.quantity}× ${item.name} & Lower Thermostat to 50–55°C`,
+        category: "schedule_optimization",
+        affectedApplianceIds: [item.id],
+        affectedRooms: [],
+        explanation: `Avoid leaving geysers on standby all day. Switch on 20–30 minutes before peak bath/kitchen windows and lower thermostat slightly to cut heat-loss cycles.`,
+        estimatedDailyKwhReduction: savedDaily,
+        estimatedMonthlyKwhReduction: savedMonthly,
+        investmentInr: 0,
+        projectedMonthlySavingsInr: savedInr,
+        projectedAnnualSavingsInr: roundTo(savedInr * 12, 0),
+        paybackMonths: 0,
+        recoversInvestment: true,
+        evidenceIds: [],
+        assumptionNote: `Estimated ~14% standby heat-loss reduction at ₹${ratePerKwh}/kWh.${capSuffix}`,
+        triggerReason: triggerLabel,
+        effortLevel: "five_min",
+      });
+      continue;
+    }
+
+    // 4. Conventional Ceiling Fans -> BLDC (28W) upgrade when runtime is meaningful
+    if (/\bfan\b/i.test(nameLower) && item.wattsPerUnit >= 55 && item.dailyHours >= 6) {
+      const bldcWatts = 28;
+      const fanCount = Math.min(item.quantity, 10);
+      const rawDeltaDaily = ((item.wattsPerUnit - bldcWatts) * fanCount * item.dailyHours) / 1000;
+      const savedDaily = roundTo(rawDeltaDaily * capScale, 2);
+      const savedMonthly = roundTo(savedDaily * daysPerMonth, 1);
+      const savedInr = roundTo(savedMonthly * ratePerKwh, 0);
+      const investmentInr = fanCount * 3200;
+      const paybackMonths = savedInr > 0 ? roundTo(investmentInr / savedInr, 1) : null;
+      pushAction({
+        id: `entered-bldc-fans-${item.id}`,
+        title: `Upgrade ${fanCount}× ${item.name} (${item.wattsPerUnit}W) to BLDC (28W)`,
+        category: "appliance_replacement",
+        affectedApplianceIds: [item.id],
+        affectedRooms: [],
+        explanation: `Replacing your highest-runtime conventional fans with 28W BLDC models cuts fan wattage by ~${Math.round(
+          ((item.wattsPerUnit - bldcWatts) / item.wattsPerUnit) * 100
+        )}% permanently.`,
+        estimatedDailyKwhReduction: savedDaily,
+        estimatedMonthlyKwhReduction: savedMonthly,
+        investmentInr,
+        projectedMonthlySavingsInr: savedInr,
+        projectedAnnualSavingsInr: roundTo(savedInr * 12, 0),
+        paybackMonths,
+        recoversInvestment: paybackMonths !== null && paybackMonths <= 60,
+        evidenceIds: [],
+        assumptionNote: `Assumes ₹3,200/fan BLDC unit cost at ${item.dailyHours} hrs/d and ₹${ratePerKwh}/kWh.${capSuffix}`,
+        triggerReason: triggerLabel,
+        effortLevel: "upgrade",
+      });
+      continue;
+    }
+
+    // 5. Water Pumps / Motors / Washers / Dryers: shift off evening peak
+    if (/(pump|motor|washing|washer|dryer|laundry|compressor)/i.test(nameLower) && effDailyKwh >= 0.8) {
+      const savedDaily = roundTo(effDailyKwh * 0.08, 2);
+      const savedMonthly = roundTo(savedDaily * daysPerMonth, 1);
+      const savedInr = roundTo(savedMonthly * ratePerKwh, 0);
+      pushAction({
+        id: `entered-peak-shift-${item.id}`,
+        title: `Stagger ${item.quantity}× ${item.name} Outside 18:00–22:00 Peak Hours`,
+        category: "schedule_optimization",
+        affectedApplianceIds: [item.id],
+        affectedRooms: [],
+        explanation: `Avoid running pumps, laundry, or motors alongside peak evening AC load. Run full batches in morning/afternoon slots to ease demand spikes and avoid unnecessary partial cycles.`,
+        estimatedDailyKwhReduction: savedDaily,
+        estimatedMonthlyKwhReduction: savedMonthly,
+        investmentInr: 0,
+        projectedMonthlySavingsInr: savedInr,
+        projectedAnnualSavingsInr: roundTo(savedInr * 12, 0),
+        paybackMonths: 0,
+        recoversInvestment: true,
+        evidenceIds: [],
+        assumptionNote: `Conservative ~8% batching/idle-run reduction at ₹${ratePerKwh}/kWh.${capSuffix}`,
+        triggerReason: triggerLabel,
+        effortLevel: "routine",
+      });
+      continue;
+    }
+
+    // 6. Lighting: schedule / occupancy timer
+    if (/(led|light|bulb|tube|lamp|signage|signboard)/i.test(nameLower) && effDailyKwh >= 0.5) {
+      const savedDaily = roundTo(effDailyKwh * 0.15, 2);
+      const savedMonthly = roundTo(savedDaily * daysPerMonth, 1);
+      const savedInr = roundTo(savedMonthly * ratePerKwh, 0);
+      pushAction({
+        id: `entered-lighting-schedule-${item.id}`,
+        title: `Add Off-Hours Shutoff / Timer for ${item.quantity}× ${item.name}`,
+        category: "schedule_shutdown",
+        affectedApplianceIds: [item.id],
+        affectedRooms: [],
+        explanation: `Keep safety lights on, but switch off decorative, passage, or signage lights during daylight and closed hours.`,
+        estimatedDailyKwhReduction: savedDaily,
+        estimatedMonthlyKwhReduction: savedMonthly,
+        investmentInr: 0,
+        projectedMonthlySavingsInr: savedInr,
+        projectedAnnualSavingsInr: roundTo(savedInr * 12, 0),
+        paybackMonths: 0,
+        recoversInvestment: true,
+        evidenceIds: [],
+        assumptionNote: `Estimated ~15% lighting runtime trim at ₹${ratePerKwh}/kWh.${capSuffix}`,
+        triggerReason: triggerLabel,
+        effortLevel: "five_min",
+      });
+      continue;
+    }
+
+    // 7. Generic adjustable heavy load fallback (e.g., gaming PCs, ovens, coffee machines)
+    if (effDailyKwh >= 1.5) {
+      const savedDaily = roundTo(effDailyKwh * 0.12, 2);
+      const savedMonthly = roundTo(savedDaily * daysPerMonth, 1);
+      const savedInr = roundTo(savedMonthly * ratePerKwh, 0);
+      pushAction({
+        id: `entered-trim-${item.id}`,
+        title: `Cut Idle Runtime on ${item.quantity}× ${item.name} (~12%)`,
+        category: "schedule_optimization",
+        affectedApplianceIds: [item.id],
+        affectedRooms: [],
+        explanation: `${item.quantity}× ${item.name} (${item.totalConnectedWatts.toLocaleString("en-IN")} W connected) is a major adjustable load. Enable sleep/standby timers or switch off idle units between shifts.`,
+        estimatedDailyKwhReduction: savedDaily,
+        estimatedMonthlyKwhReduction: savedMonthly,
+        investmentInr: 0,
+        projectedMonthlySavingsInr: savedInr,
+        projectedAnnualSavingsInr: roundTo(savedInr * 12, 0),
+        paybackMonths: 0,
+        recoversInvestment: true,
+        evidenceIds: [],
+        assumptionNote: `Estimated ~12% idle-runtime reduction at ₹${ratePerKwh}/kWh.${capSuffix}`,
+        triggerReason: triggerLabel,
+        effortLevel: "routine",
       });
     }
   }
 
-  // 2. Unexplained load gap check if under-explained
+  // Unexplained load gap check if under-explained
   if (loadCheck.status === "under_explained" && loadCheck.unexplainedDailyKwh >= 2) {
     const recoverableDaily = roundTo(loadCheck.unexplainedDailyKwh * 0.4, 2);
     const recoverableMonthly = roundTo(recoverableDaily * daysPerMonth, 1);
     const savedInr = roundTo(recoverableMonthly * ratePerKwh, 0);
-    actions.push({
+    pushAction({
       id: "entered-investigate-unexplained-watts",
       title: `Audit ~${loadCheck.unexplainedContinuousWatts} W Continuous Unexplained Load (${loadCheck.unexplainedDailyKwh} kWh/day)`,
       category: "schedule_shutdown",
@@ -416,8 +606,17 @@ export function buildEnteredApplianceActions(params: {
       recoversInvestment: true,
       evidenceIds: [],
       assumptionNote: `Assumes ~40% of the ${loadCheck.unexplainedDailyKwh} kWh/day unexplained load can be shut off after hours.`,
+      triggerReason: `${loadCheck.unexplainedDailyKwh} kWh/d unexplained gap`,
+      effortLevel: "routine",
     });
   }
 
-  return actions;
+  // Prioritize ₹0 quick wins first, then highest monthly savings; cap at top 6 clean cards
+  return actions
+    .sort((a, b) => {
+      if (a.investmentInr === 0 && b.investmentInr > 0) return -1;
+      if (b.investmentInr === 0 && a.investmentInr > 0) return 1;
+      return b.projectedMonthlySavingsInr - a.projectedMonthlySavingsInr;
+    })
+    .slice(0, 6);
 }

@@ -47,6 +47,30 @@ describe("Draft Savings Plan builder & room override cleanup", () => {
     expect(actions.some((a) => a.id === "plan-raise-ac-setpoint-24c")).toBe(true);
     expect(actions.some((a) => a.id === "plan-service-ac-filters")).toBe(true);
     expect(actions.some((a) => a.id === "plan-closing-checklist-baseload")).toBe(true);
+    expect(actions.some((a) => a.id === "plan-spike-isolation-audit")).toBe(true);
+    const closing = actions.find((a) => a.id === "plan-closing-checklist-baseload");
+    expect(closing?.title).toContain("Closing Shutoff Checklist");
+    expect(closing?.triggerReason).toBeTruthy();
+
+    // Residential bill should receive home-tailored wording, not café/hotel wording
+    const resCsv = [
+      "bill_label,start_date,end_date,billing_days,total_kwh,total_bill_inr,tariff_category",
+      "May 2026,2026-04-16,2026-05-16,31,86,590,LT I Res 3-Phase",
+    ].join("\n");
+    const resParsed = parseAndValidateBillsCsv(resCsv, "home.csv");
+    const resEngine = runClientInvestigationEngine({
+      investigationId: "inv-home-test",
+      bills: resParsed.records,
+    });
+    const resActions = buildBuildingPlanActions({
+      dataSourceMode: "uploaded_csv",
+      normalizedBills: resEngine.normalizedBills,
+      attribution: null,
+      questionnaireAnswers: null,
+      ratePerKwh: 6.86,
+    });
+    expect(resActions[0].title).toContain("Night-Off Standby Strip");
+    expect(resActions[0].effortLevel).toBe("five_min");
 
     const summary = summarizeDraftSavingsPlan({
       allActions: actions,
