@@ -26,7 +26,13 @@ const KEYWORD_DEFAULTS: Array<{
     categoryLabel: "Water Heating",
   },
   {
-    pattern: /\b(freezer|deep\s*freeze|cold\s*room|cooler|visicooler)\b/i,
+    pattern: /\b(air\s*cooler|desert\s*cooler|swamp\s*cooler|cooler)\b/i,
+    watts: 200,
+    dailyHours: 8,
+    categoryLabel: "Cooling",
+  },
+  {
+    pattern: /\b(freezer|deep\s*freeze|cold\s*room|visicooler)\b/i,
     watts: 300,
     dailyHours: 24,
     categoryLabel: "Commercial Refrigeration",
@@ -179,13 +185,34 @@ export function extractEquipmentFromQuestionnaire(
 
   const desc = answers.situationDescription?.trim() ?? "";
   if (desc) {
-    const mentionRegex =
-      /\b(\d{1,4})\s+(gaming\s*(?:pcs?|rigs?|computers?)|acs?|air\s*conditioners?|pcs?|computers?|laptops?|fridges?|refrigerators?|freezers?|geysers?|heaters?|pumps?|motors?|fans?|lights?|tvs?|ev\s*chargers?)\b/gi;
+    const nonEquipmentWords = new Set([
+      "day", "days", "d", "hr", "hrs", "hour", "hours", "h",
+      "min", "mins", "minute", "minutes", "week", "weeks",
+      "month", "months", "year", "years", "yr", "yrs",
+      "rs", "inr", "rupee", "rupees", "k", "lakh", "lakhs",
+      "kwh", "kw", "kva", "w", "watt", "watts", "unit", "units",
+      "room", "rooms", "flat", "flats", "floor", "floors", "shop", "shops",
+      "person", "people", "guest", "guests", "staff", "bed", "beds", "table", "tables",
+      "am", "pm", "percent", "pct",
+    ]);
+    const stopNextWords = new Set([
+      "and", "or", "for", "with", "from", "to", "in", "on", "at", "per",
+      "running", "used", "using", "last", "this", "daily", "every", "all",
+    ]);
+    const mentionRegex = /\b(\d{1,4})\s+([a-zA-Z][a-zA-Z0-9-]*(?:\s+[a-zA-Z][a-zA-Z0-9-]*){0,2})/g;
     let m: RegExpExecArray | null;
     let idx = 0;
     while ((m = mentionRegex.exec(desc)) !== null) {
       const qty = Number.parseInt(m[1], 10);
-      const rawName = m[2].trim();
+      const words = m[2].trim().split(/\s+/);
+      const kept: string[] = [];
+      for (const w of words) {
+        const lw = w.toLowerCase();
+        if (stopNextWords.has(lw) || nonEquipmentWords.has(lw)) break;
+        kept.push(w);
+      }
+      if (kept.length === 0) continue;
+      const rawName = kept.join(" ");
       const key = rawName.toLowerCase();
       if (!Number.isFinite(qty) || qty < 1 || seenNames.has(key)) continue;
       seenNames.add(key);

@@ -100,4 +100,19 @@ describe("Free-form business & appliance wattage checker", () => {
     expect(check.status).toBe("over_estimated");
     expect(check.explainedPct).toBeGreaterThanOrEqual(200);
   });
+
+  it("extracts arbitrary equipment like coolers and sewing machines from AI describer text", () => {
+    const extracted = extractEquipmentFromQuestionnaire({
+      propertyType: "other",
+      periodChanges: ["not_sure"],
+      primaryHeavyAppliance: "none",
+      acSetpointRange: "no_ac",
+      maintenanceStatus: "unknown",
+      situationDescription: "We added 25 air coolers and 10 sewing machines for 8 hours daily",
+    });
+    expect(extracted.map((e) => [e.quantity, e.name.toLowerCase()])).toEqual([
+      [25, "air coolers"],
+      [10, "sewing machines"],
+    ]);
+  });
 });
