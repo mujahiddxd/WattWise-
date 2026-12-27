@@ -49,45 +49,65 @@ export function TopNav() {
   const hi = language === "hi";
 
   useEffect(() => {
-    const target = language === "hi" ? "hi" : "en";
-    if (useLanguageStore.getState().lang !== target) {
-      useLanguageStore.getState().setLang(target);
+    if (useLanguageStore.getState().lang !== language) {
+      useLanguageStore.getState().setLang(language);
     }
   }, [language]);
 
   const latestBill = normalizedBills[normalizedBills.length - 1];
   let stageHandoffInfo: string | null = null;
   if (pathname.startsWith("/investigation") && attribution) {
-    stageHandoffInfo = hi
-      ? `सारांश → जांच: ${attribution.previousBillLabel} (${formatInr(attribution.previousBillInr)}) → ${attribution.currentBillLabel} (${formatInr(attribution.currentBillInr)}) · ${attribution.totalBillDifferenceInr >= 0 ? "+" : ""}${formatInr(attribution.totalBillDifferenceInr)}`
-      : `Overview → Investigate: ${attribution.previousBillLabel} (${formatInr(attribution.previousBillInr)}) → ${attribution.currentBillLabel} (${formatInr(attribution.currentBillInr)}) · ${attribution.totalBillDifferenceInr >= 0 ? "+" : ""}${formatInr(attribution.totalBillDifferenceInr)}`;
+    stageHandoffInfo =
+      language === "hi"
+        ? `सारांश → जांच: ${attribution.previousBillLabel} (${formatInr(attribution.previousBillInr)}) → ${attribution.currentBillLabel} (${formatInr(attribution.currentBillInr)}) · ${attribution.totalBillDifferenceInr >= 0 ? "+" : ""}${formatInr(attribution.totalBillDifferenceInr)}`
+        : language === "mr"
+          ? `सारांश → तपासणी: ${attribution.previousBillLabel} (${formatInr(attribution.previousBillInr)}) → ${attribution.currentBillLabel} (${formatInr(attribution.currentBillInr)}) · ${attribution.totalBillDifferenceInr >= 0 ? "+" : ""}${formatInr(attribution.totalBillDifferenceInr)}`
+          : language === "ta"
+            ? `சுருக்கம் → ஆய்வு: ${attribution.previousBillLabel} (${formatInr(attribution.previousBillInr)}) → ${attribution.currentBillLabel} (${formatInr(attribution.currentBillInr)}) · ${attribution.totalBillDifferenceInr >= 0 ? "+" : ""}${formatInr(attribution.totalBillDifferenceInr)}`
+            : `Overview → Investigate: ${attribution.previousBillLabel} (${formatInr(attribution.previousBillInr)}) → ${attribution.currentBillLabel} (${formatInr(attribution.currentBillInr)}) · ${attribution.totalBillDifferenceInr >= 0 ? "+" : ""}${formatInr(attribution.totalBillDifferenceInr)}`;
   } else if (pathname.startsWith("/digital-twin")) {
     if (questionnaireAnswers && !questionnaireAnswers.skipped) {
       const prop =
         PROPERTY_TYPE_OPTIONS.find((p) => p.value === questionnaireAnswers.propertyType)?.label ??
-        (hi ? "भवन" : "Building");
+        (language === "hi" ? "भवन" : language === "mr" ? "इमारत" : language === "ta" ? "கட்டிடம்" : "Building");
       const acPart =
         questionnaireAnswers.acCount !== undefined ? ` · ${questionnaireAnswers.acCount} AC` : "";
-      stageHandoffInfo = hi
-        ? `जांच → 3D मॉडल: ${prop}${acPart}${
-            questionnaireAnswers.situationDescription ? ` · "${questionnaireAnswers.situationDescription}"` : ""
-          }`
-        : `Investigate → 3D: ${prop}${acPart}${
-            questionnaireAnswers.situationDescription ? ` · "${questionnaireAnswers.situationDescription}"` : ""
-          }`;
+      stageHandoffInfo =
+        language === "hi"
+          ? `जांच → 3D मॉडल: ${prop}${acPart}${questionnaireAnswers.situationDescription ? ` · "${questionnaireAnswers.situationDescription}"` : ""}`
+          : language === "mr"
+            ? `तपासणी → 3D मॉडेल: ${prop}${acPart}${questionnaireAnswers.situationDescription ? ` · "${questionnaireAnswers.situationDescription}"` : ""}`
+            : language === "ta"
+              ? `ஆய்வு → 3D மாதிரி: ${prop}${acPart}${questionnaireAnswers.situationDescription ? ` · "${questionnaireAnswers.situationDescription}"` : ""}`
+              : `Investigate → 3D: ${prop}${acPart}${questionnaireAnswers.situationDescription ? ` · "${questionnaireAnswers.situationDescription}"` : ""}`;
     } else if (latestBill) {
-      stageHandoffInfo = hi
-        ? `सारांश → 3D मॉडल: ${latestBill.billLabel} (${latestBill.dailyKwh} kWh/दिन)`
-        : `Overview → 3D: ${latestBill.billLabel} (${latestBill.dailyKwh} kWh/day)`;
+      stageHandoffInfo =
+        language === "hi"
+          ? `सारांश → 3D मॉडल: ${latestBill.billLabel} (${latestBill.dailyKwh} kWh/दिन)`
+          : language === "mr"
+            ? `सारांश → 3D मॉडेल: ${latestBill.billLabel} (${latestBill.dailyKwh} kWh/दिवस)`
+            : language === "ta"
+              ? `சுருக்கம் → 3D மாதிரி: ${latestBill.billLabel} (${latestBill.dailyKwh} kWh/நாள்)`
+              : `Overview → 3D: ${latestBill.billLabel} (${latestBill.dailyKwh} kWh/day)`;
     }
   } else if (pathname.startsWith("/savings") && latestBill) {
-    stageHandoffInfo = hi
-      ? `जांच और 3D → बचत: ${latestBill.billLabel} (${formatInr(latestBill.totalBillInr)}) · ${appliedActionIds.length} उपाय चुने गए`
-      : `Investigate & 3D → Savings: ${latestBill.billLabel} (${formatInr(latestBill.totalBillInr)}) · ${appliedActionIds.length} action(s) selected`;
+    stageHandoffInfo =
+      language === "hi"
+        ? `जांच और 3D → बचत: ${latestBill.billLabel} (${formatInr(latestBill.totalBillInr)}) · ${appliedActionIds.length} उपाय चुने गए`
+        : language === "mr"
+          ? `तपासणी व 3D → बचत: ${latestBill.billLabel} (${formatInr(latestBill.totalBillInr)}) · ${appliedActionIds.length} उपाय निवडले`
+          : language === "ta"
+            ? `ஆய்வு & 3D → சேமிப்பு: ${latestBill.billLabel} (${formatInr(latestBill.totalBillInr)}) · ${appliedActionIds.length} தேர்வு`
+            : `Investigate & 3D → Savings: ${latestBill.billLabel} (${formatInr(latestBill.totalBillInr)}) · ${appliedActionIds.length} action(s) selected`;
   } else if (pathname.startsWith("/report") && normalizedBills.length > 0) {
-    stageHandoffInfo = hi
-      ? `सभी चरण → रिपोर्ट: ${normalizedBills.length} बिल अवधि · ${appliedActionIds.length} उपाय शामिल`
-      : `All Stages → Report: ${normalizedBills.length} billing period(s) · ${appliedActionIds.length} action(s) included`;
+    stageHandoffInfo =
+      language === "hi"
+        ? `सभी चरण → रिपोर्ट: ${normalizedBills.length} बिल अवधि · ${appliedActionIds.length} उपाय शामिल`
+        : language === "mr"
+          ? `सर्व टप्पे → अहवाल: ${normalizedBills.length} बिल कालावधी · ${appliedActionIds.length} उपाय समाविष्ट`
+          : language === "ta"
+            ? `அனைத்து படிகள் → அறிக்கை: ${normalizedBills.length} பில் காலம் · ${appliedActionIds.length} சேர்க்கப்பட்டது`
+            : `All Stages → Report: ${normalizedBills.length} billing period(s) · ${appliedActionIds.length} action(s) included`;
   }
 
   const showDigitalTwin = dataSourceMode === "hotel_demo" || customBuilding !== null;
@@ -95,7 +115,15 @@ export function TopNav() {
     { label: copy.navOverview, href: "/dashboard", icon: LayoutDashboard },
     { label: copy.navInvestigate, href: "/investigation", icon: Search },
     {
-      label: showDigitalTwin ? copy.navTwin : hi ? "3D सिम्युलेटर" : "3D Simulator",
+      label: showDigitalTwin
+        ? copy.navTwin
+        : language === "hi"
+          ? "3D सिम्युलेटर"
+          : language === "mr"
+            ? "3D सिम्युलेटर"
+            : language === "ta"
+              ? "3D சிமுலேட்டர்"
+              : "3D Simulator",
       href: "/digital-twin",
       icon: Building2,
     },
@@ -145,7 +173,7 @@ export function TopNav() {
                   type="button"
                   onClick={() => {
                     setLanguage(opt.code);
-                    useLanguageStore.getState().setLang(opt.code === "hi" ? "hi" : "en");
+                    useLanguageStore.getState().setLang(opt.code);
                   }}
                   title={opt.label}
                   className={`relative z-10 w-[68px] rounded-full py-1 text-center transition-colors duration-200 ${
@@ -161,11 +189,17 @@ export function TopNav() {
 
             {dataSourceMode === "uploaded_csv" ? (
               <span className="inline-flex items-center rounded-full border-2 border-[#0A0A0A] bg-[#3B82F6] px-2.5 py-0.5 font-mono text-xs font-bold text-white">
-                CSV: {uploadedFileName ?? (hi ? "अपलोड किया गया" : "UPLOADED")}
+                CSV: {uploadedFileName ?? (hi ? "अपलोड किया गया" : language === "mr" ? "अपलोड केलेले" : language === "ta" ? "பதிவேற்றியது" : "UPLOADED")}
               </span>
             ) : (
               <span className="synthetic-stamp rounded-full">
-                {hi ? "सिंथेटिक डेमो डेटा" : "SYNTHETIC DEMO DATA"}
+                {hi
+                  ? "सिंथेटिक डेमो डेटा"
+                  : language === "mr"
+                    ? "सिंथेटिक डेमो डेटा"
+                    : language === "ta"
+                      ? "மாதிரி தரவு (செயற்கை)"
+                      : "SYNTHETIC DEMO DATA"}
               </span>
             )}
           </div>

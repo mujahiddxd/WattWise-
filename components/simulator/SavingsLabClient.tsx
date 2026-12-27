@@ -16,6 +16,7 @@ import {
   Refrigerator,
   RotateCcw,
   Snowflake,
+  Sun,
   Undo2,
   Upload,
   Zap,
@@ -28,6 +29,7 @@ import { ConservationSimulator } from "./ConservationSimulator";
 import { BudgetPlanner } from "./BudgetPlanner";
 import { DraftSavingsPlan } from "./DraftSavingsPlan";
 import { ClimateImpactPanel } from "@/components/savings/ClimateImpactPanel";
+import { SolarTipsModal } from "@/components/savings/SolarTipsModal";
 import { classifyConservationTag } from "@/lib/calculations/climate";
 import { CLIMATE_STRINGS } from "@/lib/i18n/climate-strings";
 import { useInvestigationStore } from "@/store/investigationStore";
@@ -80,6 +82,7 @@ export function SavingsLabClient({ initialData }: SavingsLabClientProps) {
   const [addDeviceOpen, setAddDeviceOpen] = useState(false);
   const [billCutPct, setBillCutPct] = useState<number>(10);
   const [expandedActionId, setExpandedActionId] = useState<string | null>(null);
+  const [solarTipsOpen, setSolarTipsOpen] = useState(false);
   const lang = useLanguageStore((s) => s.lang);
   const ts = APP_STRINGS[lang].savings;
   const sv = SAVINGS_TWIN_STRINGS[lang].savings;
@@ -182,6 +185,20 @@ export function SavingsLabClient({ initialData }: SavingsLabClientProps) {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setSolarTipsOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#0A0A0A] bg-[#FEF08A] px-3.5 py-2.5 font-display text-xs font-bold uppercase text-[#0A0A0A] shadow-[0_0_14px_rgba(250,204,21,0.75),3px_3px_0px_#0A0A0A] transition-all hover:bg-[#FACC15]"
+            >
+              <Sun className="h-4 w-4 text-[#B45309]" />
+              {lang === "hi"
+                ? "सोलर टिप्स"
+                : lang === "mr"
+                  ? "सोलर टिप्स"
+                  : lang === "ta"
+                    ? "சோலார் குறிப்புகள்"
+                    : "Solar Tips"}
+            </button>
             <button
               type="button"
               onClick={() => setAddDeviceOpen(true)}
@@ -544,6 +561,7 @@ export function SavingsLabClient({ initialData }: SavingsLabClientProps) {
         existingApplianceIds={activeModel?.appliances.map((a) => a.id) ?? []}
         ratePerKwh={ratePerKwh}
       />
+      <SolarTipsModal open={solarTipsOpen} onClose={() => setSolarTipsOpen(false)} />
       <EvidenceDrawer />
     </div>
   );

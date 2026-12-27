@@ -11,7 +11,7 @@ interface AiCouncilGridProps {
 }
 
 const AGENT_STYLE: Record<
-  "en" | "hi",
+  "en" | "hi" | "mr" | "ta",
   Record<
     AgentId,
     {
@@ -70,6 +70,58 @@ const AGENT_STYLE: Record<
     auditor: {
       name: "4. मुख्य ऑडिटर",
       question: "पहले क्या करना चाहिए?",
+      headerBg: "bg-[#A855F7] text-white",
+      icon: ShieldCheck,
+    },
+  },
+  mr: {
+    forensics: {
+      name: "1. फॉरेन्सिक",
+      question: "बिल का बदलले?",
+      headerBg: "bg-[#3B82F6] text-white",
+      icon: Search,
+    },
+    efficiency: {
+      name: "2. कार्यक्षमता",
+      question: "कोणते शुल्क किंवा लोड महत्त्वाचे आहेत?",
+      headerBg: "bg-[#22C55E] text-[#0A0A0A]",
+      icon: Zap,
+    },
+    skeptic: {
+      name: "3. समीक्षक",
+      question: "याची इतर कोणती कारणे असू शकतात?",
+      headerBg: "bg-[#FB923C] text-[#0A0A0A]",
+      icon: Scale,
+    },
+    auditor: {
+      name: "4. मुख्य ऑडिटर",
+      question: "प्रथम काय करावे?",
+      headerBg: "bg-[#A855F7] text-white",
+      icon: ShieldCheck,
+    },
+  },
+  ta: {
+    forensics: {
+      name: "1. பில் ஆய்வு",
+      question: "பில் ஏன் மாறியது?",
+      headerBg: "bg-[#3B82F6] text-white",
+      icon: Search,
+    },
+    efficiency: {
+      name: "2. திறன் ஆய்வு",
+      question: "எந்த கட்டணம் / லோடு முக்கியம்?",
+      headerBg: "bg-[#22C55E] text-[#0A0A0A]",
+      icon: Zap,
+    },
+    skeptic: {
+      name: "3. சரிபார்ப்பாளர்",
+      question: "வேறு என்ன காரணங்கள் இருக்கலாம்?",
+      headerBg: "bg-[#FB923C] text-[#0A0A0A]",
+      icon: Scale,
+    },
+    auditor: {
+      name: "4. தலைமை தணிக்கையாளர்",
+      question: "முதலில் என்ன செய்ய வேண்டும்?",
       headerBg: "bg-[#A855F7] text-white",
       icon: ShieldCheck,
     },

@@ -21,6 +21,7 @@ import {
 } from "@/lib/ai/questionnaire-schema";
 import { useLanguageStore } from "@/store/languageStore";
 import { useInvestigationStore } from "@/store/investigationStore";
+import { PAGE_STRINGS } from "@/lib/i18n/page-strings";
 import { INDIA_DISCOMS } from "@/lib/report/build-complaint-draft";
 import {
   CONSUMER_CATEGORIES,
@@ -217,6 +218,9 @@ export function ContextualQuestionnaire({
   );
   const lang = useLanguageStore((s) => s.lang);
   const hi = lang === "hi";
+  const pq = PAGE_STRINGS[lang].questionnaire;
+  const pick = (en: string, h: string, mr: string, ta: string) =>
+    lang === "hi" ? h : lang === "mr" ? mr : lang === "ta" ? ta : en;
   const selectedDiscomId = useInvestigationStore((s) => s.selectedDiscomId);
   const consumerCategory = useInvestigationStore((s) => s.consumerCategory);
   const setProviderProfile = useInvestigationStore((s) => s.setProviderProfile);
@@ -670,15 +674,20 @@ export function ContextualQuestionnaire({
         <div className="flex items-center gap-2">
           <UserCheck className="h-5 w-5 text-[#0A0A0A]" />
           <h2 className="font-display text-base font-bold uppercase tracking-tight text-[#0A0A0A]">
-            Tell Us About Your Building &amp; Situation
+            {pq.headerTitle}
           </h2>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <span className="rounded-full border-2 border-[#0A0A0A] bg-[#0A0A0A] px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase text-[#FACC15]">
-            Step {step} of 2
+            {pq.stepOfTwo(step)}
           </span>
           <span className="rounded-full border-2 border-[#0A0A0A] bg-white px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase">
-            AI Uses Your Context
+            {pick(
+              "AI Uses Your Context",
+              "AI आपकी जानकारी उपयोग करता है",
+              "AI तुमची माहिती वापरतो",
+              "AI உங்கள் தகவலைப் பயன்படுத்துகிறது"
+            )}
           </span>
         </div>
       </div>
@@ -703,7 +712,14 @@ export function ContextualQuestionnaire({
           >
             1
           </span>
-          <span>Your Situation &amp; Building</span>
+          <span>
+            {pick(
+              "Your Situation & Building",
+              "आपकी स्थिति और भवन",
+              "तुमची परिस्थिती व इमारत",
+              "உங்கள் சூழல் & கட்டிடம்"
+            )}
+          </span>
         </button>
         <button
           type="button"
@@ -723,7 +739,14 @@ export function ContextualQuestionnaire({
           >
             2
           </span>
-          <span>Your Equipment &amp; Hours</span>
+          <span>
+            {pick(
+              "Your Equipment & Hours",
+              "आपके उपकरण और घंटे",
+              "तुमची उपकरणे व तास",
+              "உங்கள் உபகரணங்கள் & நேரம்"
+            )}
+          </span>
         </button>
       </div>
 
@@ -737,7 +760,12 @@ export function ContextualQuestionnaire({
                   htmlFor="q-discom"
                   className="block font-display text-xs font-bold uppercase tracking-tight"
                 >
-                  {hi ? "बिजली कंपनी / DISCOM (वैकल्पिक)" : "Electricity Provider / DISCOM (Optional)"}
+                  {pick(
+                    "Electricity Provider / DISCOM (Optional)",
+                    "बिजली कंपनी / DISCOM (वैकल्पिक)",
+                    "वीज कंपनी / DISCOM (ऐच्छिक)",
+                    "மின் நிறுவனம் / DISCOM (விருப்பம்)"
+                  )}
                 </label>
                 <select
                   id="q-discom"
@@ -746,7 +774,12 @@ export function ContextualQuestionnaire({
                   className="w-full rounded-lg border-2 border-[#0A0A0A] bg-white px-3 py-2 font-mono text-xs font-bold"
                 >
                   <option value="">
-                    {hi ? "चयनित नहीं (बिल दर उपयोग करें)" : "Not specified (use bill rate)"}
+                    {pick(
+                      "Not specified (use bill rate)",
+                      "चयनित नहीं (बिल दर उपयोग करें)",
+                      "निवडलेले नाही (बिल दर वापरा)",
+                      "தேர்வு செய்யவில்லை (பில் விகிதம்)"
+                    )}
                   </option>
                   {INDIA_DISCOMS.map((d) => (
                     <option key={d.id} value={d.id}>
@@ -755,9 +788,12 @@ export function ContextualQuestionnaire({
                   ))}
                 </select>
                 <p className="font-mono text-[10px] text-[#404040]">
-                  {hi
-                    ? `अनुमानित प्रभावी दर: ₹${ratePerKwh}/kWh · शिकायत पोर्टल अपने आप चुना जाएगा।`
-                    : `Active est. rate: ₹${ratePerKwh}/kWh · Auto-selects complaint portal.`}
+                  {pick(
+                    `Active est. rate: ₹${ratePerKwh}/kWh · Auto-selects complaint portal.`,
+                    `अनुमानित प्रभावी दर: ₹${ratePerKwh}/kWh · शिकायत पोर्टल अपने आप चुना जाएगा।`,
+                    `अंदाजित दर: ₹${ratePerKwh}/kWh · तक्रार पोर्टल आपोआप निवडले जाईल.`,
+                    `மதிப்பிடப்பட்ட விகிதம்: ₹${ratePerKwh}/kWh · புகார் தளம் தானாகத் தேர்வு.`
+                  )}
                 </p>
               </div>
 
@@ -766,7 +802,12 @@ export function ContextualQuestionnaire({
                   htmlFor="q-consumer-category"
                   className="block font-display text-xs font-bold uppercase tracking-tight"
                 >
-                  {hi ? "कनेक्शन श्रेणी (वैकल्पिक)" : "Tariff / Connection Category (Optional)"}
+                  {pick(
+                    "Tariff / Connection Category (Optional)",
+                    "कनेक्शन श्रेणी (वैकल्पिक)",
+                    "कनेक्शन श्रेणी (ऐच्छिक)",
+                    "இணைப்பு வகை (விருப்பம்)"
+                  )}
                 </label>
                 <select
                   id="q-consumer-category"
@@ -783,9 +824,12 @@ export function ContextualQuestionnaire({
                   ))}
                 </select>
                 <p className="font-mono text-[10px] text-[#404040]">
-                  {hi
-                    ? "स्लैब दरें कंपनी के अनुसार बदलती हैं — अपना प्रिंटेड बिल देखें।"
-                    : "Slab rates vary by DISCOM & tariff order — verify on your bill."}
+                  {pick(
+                    "Slab rates vary by DISCOM & tariff order — verify on your bill.",
+                    "स्लैब दरें कंपनी के अनुसार बदलती हैं — अपना प्रिंटेड बिल देखें।",
+                    "स्लॅब दर कंपनीनुसार बदलतात — तुमचे छापील बिल तपासा.",
+                    "கட்டண விகிதங்கள் நிறுவனத்திற்கு ஏற்ப மாறும் — உங்கள் பில்லைப் பார்க்கவும்."
+                  )}
                 </p>
               </div>
             </div>
@@ -797,7 +841,12 @@ export function ContextualQuestionnaire({
                   htmlFor="q-situation-description"
                   className="font-display text-sm font-bold uppercase tracking-tight"
                 >
-                  Describe What Happened This Month (In Your Own Words)
+                  {pick(
+                    "Describe What Happened This Month (In Your Own Words)",
+                    "इस महीने क्या हुआ, अपने शब्दों में बताएं",
+                    "या महिन्यात काय घडले, तुमच्या शब्दांत सांगा",
+                    "இந்த மாதம் என்ன நடந்தது (உங்கள் வார்த்தைகளில்)"
+                  )}
                 </label>
                 <span className="font-mono text-[11px] text-[#404040]">
                   {situationDescription.length}/500
@@ -809,7 +858,7 @@ export function ContextualQuestionnaire({
                 maxLength={500}
                 value={situationDescription}
                 onChange={(e) => setSituationDescription(e.target.value)}
-                placeholder="e.g. We added 120 gaming PCs, or 25 air coolers, or 2nd floor ACs stayed on longer..."
+                placeholder={pq.situationPlaceholder}
                 className="w-full rounded-xl border-2 border-[#0A0A0A] bg-white px-3.5 py-2.5 font-mono text-xs text-[#0A0A0A] shadow-[3px_3px_0px_#0A0A0A] placeholder:text-[#404040]/60 focus:outline-none focus:ring-2 focus:ring-[#FACC15]"
               />
 
@@ -914,10 +963,11 @@ export function ContextualQuestionnaire({
             <div className="space-y-2 border-t border-dashed border-[#0A0A0A]/30 pt-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="font-display text-xs font-bold uppercase tracking-tight text-[#404040]">
-                  Quick Context Tags (Optional — helps the AI focus)
+                  {pq.quickTagsLabel}
                 </p>
                 <span className="font-mono text-[11px] text-[#404040]">
-                  {periodChanges.length} selected
+                  {periodChanges.length}{" "}
+                  {pick("selected", "चुने गए", "निवडले", "தேர்வு")}
                 </span>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -936,7 +986,7 @@ export function ContextualQuestionnaire({
                       }`}
                     >
                       {selected && <Check className="h-3.5 w-3.5" />}
-                      {opt.label}
+                      {pq.periodChanges[opt.value] ?? opt.label}
                     </button>
                   );
                 })}
@@ -950,7 +1000,7 @@ export function ContextualQuestionnaire({
                   htmlFor="q-property-type"
                   className="block font-display text-xs font-bold uppercase tracking-tight"
                 >
-                  Property Type
+                  {pick("Property Type", "भवन प्रकार", "इमारतीचा प्रकार", "கட்டிட வகை")}
                 </label>
                 <select
                   id="q-property-type"
@@ -971,14 +1021,14 @@ export function ContextualQuestionnaire({
                   htmlFor="q-room-count"
                   className="block font-display text-xs font-bold uppercase tracking-tight"
                 >
-                  Rooms / Zones (Optional)
+                  {pq.unitsLabel}
                 </label>
                 <input
                   id="q-room-count"
                   type="number"
                   min={0}
                   max={500}
-                  placeholder="e.g. 40"
+                  placeholder={pick("e.g. 40", "जैसे: 40", "उदा. 40", "எ.கா. 40")}
                   value={roomCountInput}
                   onChange={(e) => setRoomCountInput(e.target.value)}
                   className="w-full rounded-xl border-2 border-[#0A0A0A] bg-white px-3 py-2.5 font-mono text-xs font-bold text-[#0A0A0A] shadow-[3px_3px_0px_#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[#FACC15]"
@@ -990,14 +1040,19 @@ export function ContextualQuestionnaire({
                   htmlFor="q-ac-count"
                   className="block font-display text-xs font-bold uppercase tracking-tight"
                 >
-                  Number of ACs (0 if none)
+                  {pick(
+                    "Number of ACs (0 if none)",
+                    "AC की संख्या (न हो तो 0)",
+                    "AC ची संख्या (नसल्यास 0)",
+                    "AC எண்ணிக்கை (இல்லையெனில் 0)"
+                  )}
                 </label>
                 <input
                   id="q-ac-count"
                   type="number"
                   min={0}
                   max={500}
-                  placeholder="e.g. 30 or 0"
+                  placeholder={pick("e.g. 30 or 0", "जैसे: 30 या 0", "उदा. 30 किंवा 0", "எ.கா. 30 அல்லது 0")}
                   value={acCountInput}
                   onChange={(e) => handleAcCountChange(e.target.value)}
                   className="w-full rounded-xl border-2 border-[#0A0A0A] bg-white px-3 py-2.5 font-mono text-xs font-bold text-[#0A0A0A] shadow-[3px_3px_0px_#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[#FACC15]"
@@ -1012,10 +1067,20 @@ export function ContextualQuestionnaire({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="font-display text-sm font-bold uppercase tracking-tight">
-                    Describe Your Equipment &amp; Operating Hours
+                    {pick(
+                      "Describe Your Equipment & Operating Hours",
+                      "अपने उपकरण और चलने के घंटे बताएं",
+                      "तुमची उपकरणे व कामाचे तास सांगा",
+                      "உங்கள் உபகரணங்கள் & இயங்கும் நேரம்"
+                    )}
                   </p>
                   <p className="font-mono text-[11px] text-[#404040]">
-                    Add any machines, ACs, heaters, or kitchen gear and how many hours/day they ran.
+                    {pick(
+                      "Add any machines, ACs, heaters, or kitchen gear and how many hours/day they ran.",
+                      "कोई भी मशीन, AC, हीटर या किचन उपकरण और प्रतिदिन चलने के घंटे जोड़ें।",
+                      "कोणत्याही मशीन्स, AC, हीटर किंवा किचन उपकरणे आणि तास जोडा.",
+                      "இயந்திரங்கள், AC, ஹீட்டர் மற்றும் இயங்கும் மணிநேரத்தைச் சேர்க்கவும்."
+                    )}
                   </p>
                 </div>
                 <button
@@ -1024,7 +1089,7 @@ export function ContextualQuestionnaire({
                   className="btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs uppercase"
                 >
                   <Plus className="h-3.5 w-3.5" />
-                  Add Equipment
+                  {pick("Add Equipment", "उपकरण जोड़ें", "उपकरण जोडा", "உபகரணம் சேர்")}
                 </button>
               </div>
 
@@ -1163,7 +1228,7 @@ export function ContextualQuestionnaire({
                     htmlFor="q-ac-setpoint"
                     className="block font-display text-xs font-bold uppercase tracking-tight"
                   >
-                    Typical AC Setpoint
+                    {pq.acSetpointLabel}
                   </label>
                   <select
                     id="q-ac-setpoint"
@@ -1189,7 +1254,7 @@ export function ContextualQuestionnaire({
                   htmlFor="q-maintenance-status"
                   className="block font-display text-xs font-bold uppercase tracking-tight"
                 >
-                  Equipment Maintenance Status
+                  {pq.maintenanceLabel}
                 </label>
                 <select
                   id="q-maintenance-status"
@@ -1201,7 +1266,7 @@ export function ContextualQuestionnaire({
                 >
                   {MAINTENANCE_STATUS_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
-                      {opt.label}
+                      {pq.maintenanceOptions[opt.value] ?? opt.label}
                     </option>
                   ))}
                 </select>
@@ -1218,7 +1283,7 @@ export function ContextualQuestionnaire({
             className="btn-secondary inline-flex items-center gap-1.5 px-4 py-2.5 text-xs uppercase disabled:opacity-50"
           >
             <SkipForward className="h-3.5 w-3.5" />
-            Skip &amp; Run AI
+            {pick("Skip & Run AI", "छोड़ें और AI चलाएं", "वगळा व AI चालवा", "தவிர்த்து AI இயக்கு")}
           </button>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -1230,7 +1295,7 @@ export function ContextualQuestionnaire({
                 className="btn-secondary inline-flex items-center gap-1.5 px-4 py-2.5 text-xs uppercase disabled:opacity-50"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
-                Back
+                {pq.backBtn}
               </button>
             )}
             {step === 1 ? (
@@ -1239,7 +1304,12 @@ export function ContextualQuestionnaire({
                 onClick={goToStep2}
                 className="btn-volt inline-flex items-center gap-2 px-5 py-2.5 text-sm"
               >
-                Next: Your Equipment
+                {pick(
+                  "Next: Your Equipment",
+                  "अगला: आपके उपकरण",
+                  "पुढे: तुमची उपकरणे",
+                  "அடுத்து: உங்கள் உபகரணங்கள்"
+                )}
                 <ArrowRight className="h-4 w-4" />
               </button>
             ) : (
@@ -1250,8 +1320,18 @@ export function ContextualQuestionnaire({
                 className="btn-volt inline-flex items-center gap-2 px-6 py-3 text-sm disabled:opacity-50"
               >
                 {isInvestigating
-                  ? "Reviewing Your Info..."
-                  : "Get Plain-English Answer"}
+                  ? pick(
+                      "Reviewing Your Info...",
+                      "जानकारी जांची जा रही है...",
+                      "माहिती तपासली जात आहे...",
+                      "தகவல் சரிபார்க்கப்படுகிறது..."
+                    )
+                  : pick(
+                      "Get Plain-English Answer",
+                      "सरल हिंदी में जवाब पाएं",
+                      "सोप्या मराठीत उत्तर मिळवा",
+                      "எளிய தமிழில் பதில் பெறுக"
+                    )}
                 <ArrowRight className="h-4 w-4" />
               </button>
             )}

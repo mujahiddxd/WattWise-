@@ -10,25 +10,123 @@ const ANOMALY_TITLE_HI: Partial<Record<DetectedAnomaly["type"], string>> = {
   unoccupied_ac_operation: "खाली कमरों में AC चल रहा था",
 };
 
+const ANOMALY_TITLE_MR: Partial<Record<DetectedAnomaly["type"], string>> = {
+  extended_billing_period: "वाढीव बिलिंग कालावधी",
+  elevated_daily_consumption: "दैनिक वीज वापरात वाढ",
+  overnight_baseload_jump: "रात्री (00:00–05:00) च्या वापरात वाढ",
+  unoccupied_ac_operation: "रिकाम्या खोल्यांमध्ये AC चालू होता",
+};
+
+const ANOMALY_TITLE_TA: Partial<Record<DetectedAnomaly["type"], string>> = {
+  extended_billing_period: "நீண்ட பில் காலம்",
+  elevated_daily_consumption: "தினசரி மின் பயன்பாடு உயர்வு",
+  overnight_baseload_jump: "இரவு (00:00–05:00) பயன்பாடு உயர்வு",
+  unoccupied_ac_operation: "காலி அறைகளில் AC இயங்கியது",
+};
+
 export function translateAnomalyTitle(
   type: DetectedAnomaly["type"] | string,
   fallbackTitle: string,
   lang: SummaryLang
 ): string {
-  if (lang !== "hi") return fallbackTitle;
-  return ANOMALY_TITLE_HI[type as DetectedAnomaly["type"]] ?? fallbackTitle;
+  if (lang === "hi") return ANOMALY_TITLE_HI[type as DetectedAnomaly["type"]] ?? fallbackTitle;
+  if (lang === "mr") return ANOMALY_TITLE_MR[type as DetectedAnomaly["type"]] ?? fallbackTitle;
+  if (lang === "ta") return ANOMALY_TITLE_TA[type as DetectedAnomaly["type"]] ?? fallbackTitle;
+  return fallbackTitle;
 }
 
 export function translateActionCopy(
   action: ConservationAction,
   lang: SummaryLang
 ): { title: string; explanation: string; assumptionNote: string } {
-  if (lang !== "hi") {
+  if (lang === "en") {
     return {
       title: action.title,
       explanation: action.explanation,
       assumptionNote: action.assumptionNote,
     };
+  }
+  if (lang === "mr") {
+    switch (action.id) {
+      case "act-shutdown-unoccupied-acs":
+        return {
+          title: "रिकाम्या खोल्यांमधील अनावश्यक AC बंद करा",
+          explanation: "चेक-आउटनंतर आणि साफसफाईच्या वेळी रिकाम्या खोल्यांतील AC बंद ठेवल्याने ₹0 खर्चात बचत होते.",
+          assumptionNote: "प्रभावित रिकाम्या खोल्यांवर आधारित अंदाज (₹0 खर्च, त्वरित लागू).",
+        };
+      case "act-optimize-overnight-schedules":
+        return {
+          title: "रात्रीच्या लाइटिंग व कॉरिडोर पंख्यांचे वेळापत्रक ठरवा",
+          explanation: "00:00–05:00 दरम्यान अनावश्यक लाइट व पंखे बंद किंवा डिम ठेवल्याने बेस-लोड कमी होतो.",
+          assumptionNote: "अंदाजित बचत; सुरक्षेसाठी आवश्यक किमान लाइट चालू ठेवा.",
+        };
+      case "act-replace-10-fans-bldc":
+        return {
+          title: "जुने 75W पंखे बदलून 28W BLDC पंखे लावा",
+          explanation: "सामान्य पंख्यांऐवजी 28W BLDC पंखे लावल्याने वीज वापर मोठ्या प्रमाणात कमी होतो.",
+          assumptionNote: "चालण्याच्या तासांवर व सध्याच्या दरावर आधारित अंदाज.",
+        };
+      case "act-occupied-ac-24c":
+      case "plan-raise-ac-setpoint-24c":
+        return {
+          title: "AC तापमान 24°C कडे वाढवा (पंख्यासोबत)",
+          explanation: "पंख्यासोबत AC 24°C वर चालवल्याने कॉम्प्रेसरचा लोड कमी होतो.",
+          assumptionNote: "BEE मार्गदर्शनावर आधारित अंदाज (~6% प्रति +1°C).",
+        };
+      case "act-geyser-timers":
+        return {
+          title: "गीझरवर बॅच-हीटिंग टायमर लावा (50–55°C)",
+          explanation: "दिवसभर स्टँडबाय टाळण्यासाठी वापरापूर्वी गीझर सुरू करा.",
+          assumptionNote: "अंदाजित ~14% स्टँडबाय बचत.",
+        };
+      default:
+        return {
+          title: action.title,
+          explanation: action.explanation,
+          assumptionNote: action.assumptionNote,
+        };
+    }
+  }
+  if (lang === "ta") {
+    switch (action.id) {
+      case "act-shutdown-unoccupied-acs":
+        return {
+          title: "காலி அறைகளில் தேவையற்ற AC-ஐ அணைக்கவும்",
+          explanation: "வெளியேறிய பிறகு காலி அறைகளில் AC-ஐ அணைப்பதன் மூலம் ₹0 செலவில் சேமிக்கலாம்.",
+          assumptionNote: "பாதிக்கப்பட்ட காலி அறைகளின் அடிப்படையிலான மதிப்பீடு.",
+        };
+      case "act-optimize-overnight-schedules":
+        return {
+          title: "இரவு விளக்குகள் & மின்விசிறி நேரத்தை சரிசெய்யவும்",
+          explanation: "00:00–05:00 நேரத்தில் தேவையற்ற விளக்குகள் & மின்விசிறிகளை அணைக்கவும்.",
+          assumptionNote: "மதிப்பிடப்பட்ட சேமிப்பு; பாதுகாப்பு விளக்குகளை இயக்கத்தில் வைக்கவும்.",
+        };
+      case "act-replace-10-fans-bldc":
+        return {
+          title: "பழைய 75W மின்விசிறிகளுக்கு பதிலாக 28W BLDC பொருத்தவும்",
+          explanation: "சாதாரண மின்விசிறிகளுக்கு பதிலாக 28W BLDC மாற்றுவது மின்சாரத்தை சேமிக்கும்.",
+          assumptionNote: "இயங்கும் நேரம் மற்றும் தற்போதைய கட்டண மதிப்பீடு.",
+        };
+      case "act-occupied-ac-24c":
+      case "plan-raise-ac-setpoint-24c":
+        return {
+          title: "AC வெப்பநிலையை 24°C ஆக வைக்கவும் (மின்விசிறியுடன்)",
+          explanation: "மின்விசிறியுடன் AC-ஐ 24°C-ல் இயக்குவதால் கம்ப்ரசர் சுமை குறையும்.",
+          assumptionNote: "BEE வழிகாட்டல் அடிப்படையிலான மதிப்பீடு (~6% / +1°C).",
+        };
+      case "act-geyser-timers":
+        return {
+          title: "கீசருக்கு டைமர் அமைக்கவும் (50–55°C)",
+          explanation: "நாள் முழுவதும் ஸ்டாண்ட்பை தவிர்த்து பயன்பாட்டிற்கு முன் மட்டும் இயக்கவும்.",
+          assumptionNote: "மதிப்பிடப்பட்ட ~14% ஸ்டாண்ட்பை சேமிப்பு.",
+        };
+      default:
+        return {
+          title: action.title,
+          explanation: action.explanation,
+          assumptionNote: action.assumptionNote,
+        };
+    }
   }
 
   switch (action.id) {
@@ -205,6 +303,20 @@ export function translatePhaseCopy(
   fallbackSubtitle: string,
   lang: SummaryLang
 ): { title: string; subtitle: string } {
+  if (lang === "mr") {
+    if (phaseId === "phase_1_zero_cost")
+      return { title: "टप्पा 1 · ₹0 खर्च (त्वरित उपाय)", subtitle: "वेळापत्रक व सवयीत बदल — नवीन खरेदी नाही" };
+    if (phaseId === "phase_2_quick_win")
+      return { title: "टप्पा 2 · कमी गुंतवणूक, जलद परतावा", subtitle: "कमी खर्चाचे अपग्रेड" };
+    return { title: "टप्पा 3 · दीर्घकालीन उपकरण अपग्रेड", subtitle: "जास्त बचतीचे मोठे बदल" };
+  }
+  if (lang === "ta") {
+    if (phaseId === "phase_1_zero_cost")
+      return { title: "கட்டம் 1 · ₹0 செலவு (உடனடி சேமிப்பு)", subtitle: "நேர அட்டவணை மாற்றங்கள் — புதிய செலவு இல்லை" };
+    if (phaseId === "phase_2_quick_win")
+      return { title: "கட்டம் 2 · குறைந்த செலவு, விரைவு மீட்பு", subtitle: "குறைந்த முதலீட்டு மேம்பாடுகள்" };
+    return { title: "கட்டம் 3 · நீண்ட கால உபகரண மேம்பாடு", subtitle: "அதிக சேமிப்பு கொண்ட மாற்றங்கள்" };
+  }
   if (lang !== "hi") {
     return { title: fallbackTitle, subtitle: fallbackSubtitle };
   }
@@ -234,14 +346,20 @@ export function translatePaybackLabel(
 ): string {
   if (paybackMonths === 0) {
     if (lang === "hi") return "तुरंत";
+    if (lang === "mr") return "त्वरित";
+    if (lang === "ta") return "உடனடி";
     return zeroVariant === "instant" ? "Instant Payback" : "Immediate";
   }
   if (paybackMonths !== null && paybackMonths > 0) {
-    return lang === "hi"
-      ? `${paybackMonths} माह वसूली`
-      : `${paybackMonths} mo payback`;
+    if (lang === "hi") return `${paybackMonths} माह वसूली`;
+    if (lang === "mr") return `${paybackMonths} महिने परतावा`;
+    if (lang === "ta") return `${paybackMonths} மாத மீட்பு`;
+    return `${paybackMonths} mo payback`;
   }
-  return lang === "hi" ? "लागत वसूल नहीं" : "Does not recover";
+  if (lang === "hi") return "लागत वसूल नहीं";
+  if (lang === "mr") return "परतावा नाही";
+  if (lang === "ta") return "மீட்பு இல்லை";
+  return "Does not recover";
 }
 
 export function translateRoomStatusLabel(
@@ -249,6 +367,22 @@ export function translateRoomStatusLabel(
   fallback: string,
   lang: SummaryLang
 ): string {
+  if (lang === "mr") {
+    if (status === "normal") return "कमी / सामान्य वापर";
+    if (status === "elevated") return "मध्यम ते जास्त वापर";
+    if (status === "anomaly") return "उच्च वापर (तपासणी आवश्यक)";
+    if (status === "reduced") return "सिम्युलेटेड बचत";
+    if (status === "insufficient") return "अपुरा डेटा";
+    return fallback;
+  }
+  if (lang === "ta") {
+    if (status === "normal") return "குறைந்த / சாதாரண பயன்பாடு";
+    if (status === "elevated") return "மிதமான உயர்வு";
+    if (status === "anomaly") return "அதிக பயன்பாடு (ஆய்வு தேவை)";
+    if (status === "reduced") return "சிமுலேட்டட் சேமிப்பு";
+    if (status === "insufficient") return "தரவு போதவில்லை";
+    return fallback;
+  }
   if (lang !== "hi") return fallback;
   switch (status) {
     case "normal":
@@ -270,6 +404,24 @@ export function translateBusinessLoadSummary(
   check: BusinessLoadCheckResult,
   lang: SummaryLang
 ): string {
+  if (lang === "mr") {
+    if (check.status === "under_explained") {
+      return `नोंदवलेली उपकरणे बिलाचा ${check.explainedPct}% (${check.modeledDailyKwh} kWh/दिवस) भाग स्पष्ट करतात. ${check.unexplainedDailyKwh} kWh/दिवस (~${check.unexplainedContinuousWatts} W सतत) अजून अस्पष्ट आहे — इतर उपकरणे किंवा रात्रीचा वापर तपासा.`;
+    }
+    if (check.status === "over_estimated") {
+      return `नोंदवलेली उपकरणे ${check.modeledDailyKwh} kWh/दिवस (प्रत्यक्ष ${check.actualBilledDailyKwh} kWh/दिवसाच्या ${check.explainedPct}%) अंदाजित करतात — प्रत्यक्ष चालू तास कदाचित कमी असावेत.`;
+    }
+    return `नोंदवलेली उपकरणे तुमच्या बिलाचा सुमारे ${check.explainedPct}% (${check.modeledDailyKwh} विरुद्ध ${check.actualBilledDailyKwh} kWh/दिवस) भाग स्पष्ट करतात.`;
+  }
+  if (lang === "ta") {
+    if (check.status === "under_explained") {
+      return `உள்ளிட்ட உபகரணங்கள் பில்லின் ${check.explainedPct}% (${check.modeledDailyKwh} kWh/நாள்) பகுதியை விளக்குகின்றன. ${check.unexplainedDailyKwh} kWh/நாள் (~${check.unexplainedContinuousWatts} W தொடர் லோடு) இன்னும் விளக்கப்படவில்லை.`;
+    }
+    if (check.status === "over_estimated") {
+      return `உள்ளிட்ட உபகரணங்கள் ${check.modeledDailyKwh} kWh/நாள் (உண்மையான ${check.actualBilledDailyKwh} kWh/நாளின் ${check.explainedPct}%) என மதிப்பிடுகின்றன — உண்மையான பயன்பாட்டு நேரம் குறைவாக இருக்கலாம்.`;
+    }
+    return `உள்ளிட்ட உபகரணங்கள் உங்கள் பில்லின் சுமார் ${check.explainedPct}% (${check.modeledDailyKwh} vs ${check.actualBilledDailyKwh} kWh/நாள்) பகுதியை விளக்குகின்றன.`;
+  }
   if (lang !== "hi") return check.checkSummary;
 
   if (check.status === "under_explained") {
