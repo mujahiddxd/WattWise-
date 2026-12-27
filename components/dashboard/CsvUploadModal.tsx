@@ -113,8 +113,12 @@ export function CsvUploadModal({ open, onClose }: CsvUploadModalProps) {
             )}
             <h2 className="font-display text-lg font-bold uppercase tracking-tight text-[#0A0A0A]">
               {activeTab === "csv"
-                ? "Upload Electricity Bill CSV"
-                : "Scan Electricity Bill (OCR)"}
+                ? hi
+                  ? "बिजली बिल CSV अपलोड करें"
+                  : "Upload Electricity Bill CSV"
+                : hi
+                  ? "बिजली बिल स्कैन करें (OCR)"
+                  : "Scan Electricity Bill (OCR)"}
             </h2>
           </div>
           <button type="button" onClick={onClose} className="btn-secondary p-1" aria-label="Close modal">
@@ -134,7 +138,7 @@ export function CsvUploadModal({ open, onClose }: CsvUploadModalProps) {
             aria-pressed={activeTab === "csv"}
           >
             <Upload className="h-3.5 w-3.5" />
-            Upload CSV
+            {hi ? "CSV अपलोड" : "Upload CSV"}
           </button>
           <button
             type="button"
@@ -147,7 +151,7 @@ export function CsvUploadModal({ open, onClose }: CsvUploadModalProps) {
             aria-pressed={activeTab === "ocr"}
           >
             <ScanLine className="h-3.5 w-3.5" />
-            Scan Bill (OCR)
+            {hi ? "बिल स्कैन (OCR)" : "Scan Bill (OCR)"}
           </button>
         </div>
 
@@ -162,14 +166,16 @@ export function CsvUploadModal({ open, onClose }: CsvUploadModalProps) {
             <>
           <div className="card-brutal p-4 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="font-display text-sm font-bold uppercase">Required Columns (Aliases Supported)</p>
+              <p className="font-display text-sm font-bold uppercase">
+                {hi ? "ज़रूरी कॉलम (अलग नाम स्वीकार्य)" : "Required Columns (Aliases Supported)"}
+              </p>
               <p className="mt-1 font-mono text-xs text-[#404040]">
                 bill_label/month, start_date, end_date, total_kwh (units/kwh/consumption_kwh), total_bill_inr (amount/bill_amount), optional billing_days (bill_days/days)
               </p>
             </div>
             <button type="button" onClick={handleDownloadTemplate} className="btn-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs uppercase">
               <Download className="h-3.5 w-3.5" />
-              Sample Template
+              {hi ? "सैंपल टेम्पलेट" : "Sample Template"}
             </button>
           </div>
 
@@ -227,7 +233,7 @@ export function CsvUploadModal({ open, onClose }: CsvUploadModalProps) {
             <div className="card-brutal border-t-[6px] border-t-[#FF4D4D] bg-white p-4 space-y-2">
               <div className="flex items-center gap-2 font-display text-sm font-bold uppercase text-[#0A0A0A]">
                 <AlertTriangle className="h-4 w-4 text-[#FF4D4D]" />
-                Validation Failed — Fix Before Importing
+                {hi ? "सत्यापन विफल — अपलोड से पहले ठीक करें" : "Validation Failed — Fix Before Importing"}
               </div>
               <ul className="space-y-1 font-mono text-xs text-[#0A0A0A]">
                 {parsed.issues.map((iss, i) => (
@@ -250,10 +256,12 @@ export function CsvUploadModal({ open, onClose }: CsvUploadModalProps) {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 font-display text-sm font-bold uppercase text-[#0A0A0A]">
                   <CheckCircle2 className="h-4 w-4 text-[#22C55E]" />
-                  {parsed.records.length} Records Validated — Preview
+                  {hi
+                    ? `${parsed.records.length} रिकॉर्ड सही हैं — झलक`
+                    : `${parsed.records.length} Records Validated — Preview`}
                 </div>
                 <span className="font-mono text-[10px] font-bold uppercase text-[#404040]">
-                  Building-level view only (no room data)
+                  {hi ? "केवल बिल्डिंग स्तर डेटा (कमरा डेटा नहीं)" : "Building-level view only (no room data)"}
                 </span>
               </div>
               <div className="flex flex-wrap gap-1.5 font-mono text-[10px]">
@@ -270,12 +278,12 @@ export function CsvUploadModal({ open, onClose }: CsvUploadModalProps) {
                 <table className="w-full text-left font-mono text-xs">
                   <thead className="border-b-2 border-[#0A0A0A] bg-[#F4F1EA] uppercase">
                     <tr>
-                      <th className="px-2.5 py-2">Label</th>
-                      <th className="px-2.5 py-2">Dates</th>
-                      <th className="px-2.5 py-2 text-right">Days</th>
+                      <th className="px-2.5 py-2">{hi ? "अवधि" : "Label"}</th>
+                      <th className="px-2.5 py-2">{hi ? "तारीखें" : "Dates"}</th>
+                      <th className="px-2.5 py-2 text-right">{hi ? "दिन" : "Days"}</th>
                       <th className="px-2.5 py-2 text-right">kWh</th>
-                      <th className="px-2.5 py-2 text-right">Readings</th>
-                      <th className="px-2.5 py-2 text-right">Bill</th>
+                      <th className="px-2.5 py-2 text-right">{hi ? "रीडिंग" : "Readings"}</th>
+                      <th className="px-2.5 py-2 text-right">{hi ? "बिल" : "Bill"}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -324,13 +332,13 @@ export function CsvUploadModal({ open, onClose }: CsvUploadModalProps) {
                 className="btn-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs uppercase"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                Reset to Hotel Demo
+                {hi ? "होटल डेमो पर लौटें" : "Reset to Hotel Demo"}
               </button>
             )}
           </div>
           <div className="flex items-center gap-2">
             <button type="button" onClick={onClose} className="btn-secondary px-4 py-2 text-xs uppercase">
-              Cancel
+              {hi ? "रद्द करें" : "Cancel"}
             </button>
             {activeTab === "csv" ? (
               <button
@@ -339,7 +347,7 @@ export function CsvUploadModal({ open, onClose }: CsvUploadModalProps) {
                 disabled={!parsed || !parsed.valid}
                 className="btn-volt px-4 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-40"
               >
-                Confirm Import
+                {hi ? "इंपोर्ट पक्का करें" : "Confirm Import"}
               </button>
             ) : (
               ocrConfirmState.showConfirm && (
@@ -349,7 +357,7 @@ export function CsvUploadModal({ open, onClose }: CsvUploadModalProps) {
                   disabled={!ocrConfirmState.canConfirm}
                   className="btn-volt px-4 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  Confirm &amp; Add Period
+                  {hi ? "पक्का करें और जोड़ें" : "Confirm & Add Period"}
                 </button>
               )
             )}

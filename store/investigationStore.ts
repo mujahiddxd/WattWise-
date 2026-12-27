@@ -23,6 +23,10 @@ import {
   QuestionnaireAnswersSchema,
   formatQuestionnaireSummary,
 } from "@/lib/ai/questionnaire-schema";
+import {
+  getIllustrativeTariffTemplate,
+  type ConsumerCategory,
+} from "@/lib/utilities/provider-profile";
 
 export type DataSourceMode = "hotel_demo" | "uploaded_csv";
 
@@ -43,6 +47,8 @@ interface InvestigationStoreState {
   reconciliation: ReconciliationSummary | null;
   tariffConfig: TariffConfig;
   userModifiedTariff: boolean;
+  selectedDiscomId: string;
+  consumerCategory: ConsumerCategory;
   currentTariffBreakdown: TariffBreakdown | null;
   exhibits: ExhibitMap;
 
@@ -67,6 +73,10 @@ interface InvestigationStoreState {
     exhibits: ExhibitMap;
   }) => void;
   setTariffConfig: (config: TariffConfig) => void;
+  setProviderProfile: (patch: {
+    discomId?: string;
+    consumerCategory?: ConsumerCategory;
+  }) => void;
   applyUploadedBills: (bills: BillRecord[], fileName: string) => void;
   appendBillPeriod: (
     bill: BillRecord,
@@ -148,6 +158,8 @@ export const useInvestigationStore = create<InvestigationStoreState>((set, get) 
   reconciliation: null,
   tariffConfig: DEFAULT_DEMO_TARIFF,
   userModifiedTariff: false,
+  selectedDiscomId: "",
+  consumerCategory: "commercial_lt",
   currentTariffBreakdown: null,
   exhibits: {},
 
@@ -200,6 +212,60 @@ export const useInvestigationStore = create<InvestigationStoreState>((set, get) 
     set({
       tariffConfig: config,
       userModifiedTariff: true,
+      currentTariffBreakdown: updatedBreakdown,
+    });
+  },
+
+  setProviderProfile: (patch) => {
+    const state = get();
+    const nextDiscomId = patch.discomId ?? state.selectedDiscomId;
+    const nextCategory = patch.consumerCategory ?? state.consumerCategory;
+
+    // Selecting a DISCOM updates the editable itemized tariff template so
+    // Digital Twin, Savings Lab, and Audit Report reflect the provider's
+    // illustrative rate immediately — without mutating actual bill totals.
+    let nextTariffConfig = state.tariffConfig;
+    let nextUserModified = state.userModifiedTariff;
+    if (nextDiscomId) {
+      nextTariffConfig = getIllustrativeTariffTemplate(nextDiscomId, nextCategory);
+      nextUserModified = true;
+    } else if (patch.discomId === "") {
+      const latest = state.normalizedBills[state.normalizedBills.length - 1];
+      nextTariffConfig =
+        state.dataSourceMode === "uploaded_csv" && latest && latest.effectiveRatePerKwh > 0
+          ? {
+              ...DEFAULT_DEMO_TARIFF,
+              mode: "flat_demo",
+              flatRatePerKwh: roundTo(latest.effectiveRatePerKwh, 2),
+              tariffLabel: `Derived from Uploaded Bill (₹${roundTo(latest.effectiveRatePerKwh, 2)}/kWh, editable)`,
+            }
+          : DEFAULT_DEMO_TARIFF;
+      nextUserModified = false;
+    }
+
+    const latest = state.normalizedBills[state.normalizedBills.length - 1];
+    const updatedBreakdown = latest
+      ? runClientInvestigationEngine({
+          investigationId: state.investigationId,
+          bills: state.activeBills,
+          tariffConfig: nextTariffConfig,
+          hotelContext:
+            state.dataSourceMode === "hotel_demo" && state.originalHotelDataset
+              ? {
+                  hourlyConsumption: state.originalHotelDataset.hourlyConsumption,
+                  occupancy: state.originalHotelDataset.occupancy,
+                  appliances: state.originalHotelDataset.appliances,
+                  operatingSchedules: state.originalHotelDataset.operatingSchedules,
+                }
+              : undefined,
+        }).currentTariffBreakdown
+      : state.currentTariffBreakdown;
+
+    set({
+      selectedDiscomId: nextDiscomId,
+      consumerCategory: nextCategory,
+      tariffConfig: nextTariffConfig,
+      userModifiedTariff: nextUserModified,
       currentTariffBreakdown: updatedBreakdown,
     });
   },

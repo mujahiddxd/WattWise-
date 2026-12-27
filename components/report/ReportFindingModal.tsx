@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   X,
   Copy,
@@ -21,6 +21,9 @@ import {
   type ComplaintRecipient,
 } from "@/lib/report/build-complaint-draft";
 import type { SummaryLang } from "@/lib/i18n/summary-strings";
+import { DISCOM_NAMES_HI } from "@/lib/utilities/provider-profile";
+import { useInvestigationStore } from "@/store/investigationStore";
+import { useLanguageStore } from "@/store/languageStore";
 import type { AttributionResult, DetectedAnomaly, NormalizedBillRecord } from "@/types";
 
 interface ReportFindingModalProps {
@@ -44,9 +47,13 @@ export function ReportFindingModal({
   anomalies,
   dataSourceMode,
 }: ReportFindingModalProps) {
+  const selectedDiscomId = useInvestigationStore((s) => s.selectedDiscomId);
+  const setProviderProfile = useInvestigationStore((s) => s.setProviderProfile);
+  const lang = useLanguageStore((s) => s.lang);
+  const hi = lang === "hi";
   const [recipient, setRecipient] = useState<ComplaintRecipient>("discom");
-  const [checklistLang, setChecklistLang] = useState<SummaryLang>("en");
-  const [discomId, setDiscomId] = useState<string>("adani-mumbai");
+  const [checklistLang, setChecklistLang] = useState<SummaryLang>(lang);
+  const [discomId, setDiscomId] = useState<string>(selectedDiscomId || "adani-mumbai");
   const [consumerNumber, setConsumerNumber] = useState<string>(
     currentBill?.consumerNumber ?? ""
   );
@@ -54,6 +61,15 @@ export function ReportFindingModal({
   const [senderName, setSenderName] = useState<string>("");
   const [priorTicketNumber, setPriorTicketNumber] = useState<string>("");
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (open && selectedDiscomId) {
+      setDiscomId(selectedDiscomId);
+    }
+    if (open) {
+      setChecklistLang(lang);
+    }
+  }, [open, selectedDiscomId, lang]);
 
   const draft = useMemo(() => {
     if (!currentBill) return null;
@@ -128,7 +144,7 @@ export function ReportFindingModal({
           <div className="flex items-center gap-2">
             <Send className="h-5 w-5 text-[#0A0A0A]" />
             <h2 className="font-display text-base font-bold uppercase tracking-tight text-[#0A0A0A]">
-              Report / Send Finding
+              {hi ? "शिकायत / जांच भेजें" : "Report / Send Finding"}
             </h2>
           </div>
           <button
@@ -155,14 +171,14 @@ export function ReportFindingModal({
             >
               <div className="flex items-center gap-1.5 font-display text-xs font-bold uppercase">
                 <Building2 className="h-4 w-4" />
-                Utility / DISCOM
+                {hi ? "बिजली कंपनी / DISCOM" : "Utility / DISCOM"}
               </div>
               <p
                 className={`mt-0.5 font-mono text-[10px] ${
                   recipient === "discom" ? "text-white/90" : "text-[#404040]"
                 }`}
               >
-                Bill clarification & meter check
+                {hi ? "बिल स्पष्टीकरण और मीटर जांच" : "Bill clarification & meter check"}
               </p>
             </button>
 
@@ -177,10 +193,10 @@ export function ReportFindingModal({
             >
               <div className="flex items-center gap-1.5 font-display text-xs font-bold uppercase">
                 <Wrench className="h-4 w-4" />
-                Maintenance Staff
+                {hi ? "मेंटेनेंस स्टाफ़" : "Maintenance Staff"}
               </div>
               <p className="mt-0.5 font-mono text-[10px] text-[#0A0A0A]/80">
-                Internal room/AC checklist
+                {hi ? "आंतरिक कमरा/AC जांच सूची" : "Internal room/AC checklist"}
               </p>
             </button>
 
@@ -195,10 +211,10 @@ export function ReportFindingModal({
             >
               <div className="flex items-center gap-1.5 font-display text-xs font-bold uppercase">
                 <ShieldAlert className="h-4 w-4" />
-                Escalate (CGRF / 1915)
+                {hi ? "उच्च शिकायत (CGRF / 1915)" : "Escalate (CGRF / 1915)"}
               </div>
               <p className="mt-0.5 font-mono text-[10px] text-[#0A0A0A]/80">
-                Unresolved billing dispute
+                {hi ? "अनसुलझा बिल विवाद" : "Unresolved billing dispute"}
               </p>
             </button>
           </div>
@@ -208,16 +224,19 @@ export function ReportFindingModal({
             {recipient !== "maintenance" && (
               <div className="card-brutal bg-white p-3 sm:col-span-2">
                 <label className="block font-mono text-[10px] font-bold uppercase text-[#404040]">
-                  Electricity Provider (DISCOM)
+                  {hi ? "बिजली कंपनी (DISCOM)" : "Electricity Provider (DISCOM)"}
                 </label>
                 <select
                   value={discomId}
-                  onChange={(e) => setDiscomId(e.target.value)}
+                  onChange={(e) => {
+                    setDiscomId(e.target.value);
+                    setProviderProfile({ discomId: e.target.value });
+                  }}
                   className="mt-1 w-full border-2 border-[#0A0A0A] bg-white px-2.5 py-1.5 font-mono text-xs font-bold"
                 >
                   {INDIA_DISCOMS.map((d) => (
                     <option key={d.id} value={d.id}>
-                      {d.name} ({d.region})
+                      {hi ? DISCOM_NAMES_HI[d.id] ?? d.name : `${d.name} (${d.region})`}
                     </option>
                   ))}
                 </select>
@@ -228,25 +247,25 @@ export function ReportFindingModal({
               <>
                 <div className="card-brutal bg-white p-3">
                   <label className="block font-mono text-[10px] font-bold uppercase text-[#404040]">
-                    Consumer / Account No.
+                    {hi ? "उपभोक्ता / खाता संख्या" : "Consumer / Account No."}
                   </label>
                   <input
                     type="text"
                     value={consumerNumber}
                     onChange={(e) => setConsumerNumber(e.target.value)}
-                    placeholder="Printed on bill"
+                    placeholder={hi ? "बिल पर छपा नंबर" : "Printed on bill"}
                     className="mt-1 w-full border-2 border-[#0A0A0A] px-2.5 py-1 font-mono text-xs font-bold"
                   />
                 </div>
                 <div className="card-brutal bg-white p-3">
                   <label className="block font-mono text-[10px] font-bold uppercase text-[#404040]">
-                    Meter ID
+                    {hi ? "मीटर ID" : "Meter ID"}
                   </label>
                   <input
                     type="text"
                     value={meterId}
                     onChange={(e) => setMeterId(e.target.value)}
-                    placeholder="e.g. MTR-88412"
+                    placeholder={hi ? "जैसे: MTR-88412" : "e.g. MTR-88412"}
                     className="mt-1 w-full border-2 border-[#0A0A0A] px-2.5 py-1 font-mono text-xs font-bold"
                   />
                 </div>
@@ -255,13 +274,13 @@ export function ReportFindingModal({
 
             <div className="card-brutal bg-white p-3">
               <label className="block font-mono text-[10px] font-bold uppercase text-[#404040]">
-                Your Name / Role
+                {hi ? "आपका नाम / पद" : "Your Name / Role"}
               </label>
               <input
                 type="text"
                 value={senderName}
                 onChange={(e) => setSenderName(e.target.value)}
-                placeholder="e.g. Hotel Manager"
+                placeholder={hi ? "जैसे: होटल मैनेजर" : "e.g. Hotel Manager"}
                 className="mt-1 w-full border-2 border-[#0A0A0A] px-2.5 py-1 font-mono text-xs font-bold"
               />
             </div>
@@ -269,13 +288,13 @@ export function ReportFindingModal({
             {recipient === "cgrf_nch" && (
               <div className="card-brutal bg-white p-3">
                 <label className="block font-mono text-[10px] font-bold uppercase text-[#404040]">
-                  Prior DISCOM Ticket / SR No.
+                  {hi ? "पिछली शिकायत / SR संख्या" : "Prior DISCOM Ticket / SR No."}
                 </label>
                 <input
                   type="text"
                   value={priorTicketNumber}
                   onChange={(e) => setPriorTicketNumber(e.target.value)}
-                  placeholder="Required for escalation"
+                  placeholder={hi ? "आगे बढ़ाने के लिए आवश्यक" : "Required for escalation"}
                   className="mt-1 w-full border-2 border-[#0A0A0A] px-2.5 py-1 font-mono text-xs font-bold"
                 />
               </div>
@@ -286,7 +305,7 @@ export function ReportFindingModal({
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="font-mono text-[11px] font-bold uppercase text-[#404040]">
-                Generated Draft · Helpline: {draft.helpline}
+                {hi ? "तैयार ड्राफ्ट · हेल्पलाइन:" : "Generated Draft · Helpline:"} {draft.helpline}
               </p>
               <div className="flex flex-wrap items-center gap-2">
                 {recipient === "maintenance" && (
@@ -330,27 +349,55 @@ export function ReportFindingModal({
           </div>
 
           <div className="border-2 border-[#0A0A0A] bg-[#FFF3C4] p-3 font-mono text-[11px]">
-            <strong>Honest Notice:</strong> WattWise prepares your evidence-backed draft; it does{" "}
-            <strong>NOT</strong> submit forms automatically to utility servers. For unresolved
-            disputes, escalate via{" "}
-            <a
-              href={STATE_REGULATOR.portalUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline font-bold"
-            >
-              MERC / Ombudsman
-            </a>{" "}
-            or{" "}
-            <a
-              href={NATIONAL_HELPLINE.portalUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline font-bold"
-            >
-              National Consumer Helpline ({NATIONAL_HELPLINE.helpline})
-            </a>
-            .
+            {hi ? (
+              <>
+                <strong>स्पष्ट सूचना:</strong> WattWise केवल प्रमाण-आधारित ड्राफ्ट तैयार करता है; यह
+                बिजली कंपनी के पोर्टल पर अपने आप शिकायत जमा <strong>नहीं</strong> करता। अनसुलझे
+                विवादों के लिए{" "}
+                <a
+                  href={STATE_REGULATOR.portalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline font-bold"
+                >
+                  MERC / ओम्बड्समैन
+                </a>{" "}
+                या{" "}
+                <a
+                  href={NATIONAL_HELPLINE.portalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline font-bold"
+                >
+                  राष्ट्रीय उपभोक्ता हेल्पलाइन ({NATIONAL_HELPLINE.helpline})
+                </a>{" "}
+                से संपर्क करें।
+              </>
+            ) : (
+              <>
+                <strong>Honest Notice:</strong> WattWise prepares your evidence-backed draft; it does{" "}
+                <strong>NOT</strong> submit forms automatically to utility servers. For unresolved
+                disputes, escalate via{" "}
+                <a
+                  href={STATE_REGULATOR.portalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline font-bold"
+                >
+                  MERC / Ombudsman
+                </a>{" "}
+                or{" "}
+                <a
+                  href={NATIONAL_HELPLINE.portalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline font-bold"
+                >
+                  National Consumer Helpline ({NATIONAL_HELPLINE.helpline})
+                </a>
+                .
+              </>
+            )}
           </div>
         </div>
 
@@ -362,7 +409,13 @@ export function ReportFindingModal({
               className="btn-volt inline-flex items-center gap-1.5 px-4 py-2 text-xs"
             >
               {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-              {copied ? "Copied!" : "Copy Draft"}
+              {copied
+                ? hi
+                  ? "कॉपी हो गया!"
+                  : "Copied!"
+                : hi
+                  ? "ड्राफ्ट कॉपी करें"
+                  : "Copy Draft"}
             </button>
             <button
               type="button"
@@ -370,14 +423,14 @@ export function ReportFindingModal({
               className="btn-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs uppercase"
             >
               <Download className="h-3.5 w-3.5" />
-              Download .TXT
+              {hi ? ".TXT डाउनलोड करें" : "Download .TXT"}
             </button>
             <a
               href={mailtoHref}
               className="btn-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs uppercase"
             >
               <Mail className="h-3.5 w-3.5" />
-              Open Email
+              {hi ? "ईमेल खोलें" : "Open Email"}
             </a>
           </div>
           <button
@@ -385,7 +438,7 @@ export function ReportFindingModal({
             onClick={onClose}
             className="btn-secondary px-4 py-2 text-xs uppercase"
           >
-            Close
+            {hi ? "बंद करें" : "Close"}
           </button>
         </div>
       </div>

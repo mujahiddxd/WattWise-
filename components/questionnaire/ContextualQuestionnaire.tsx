@@ -25,6 +25,13 @@ import {
 } from "@/lib/calculations/business-load-check";
 import { formatInr } from "@/lib/calculations/format";
 import { useLanguageStore } from "@/store/languageStore";
+import { useInvestigationStore } from "@/store/investigationStore";
+import { INDIA_DISCOMS } from "@/lib/report/build-complaint-draft";
+import {
+  CONSUMER_CATEGORIES,
+  DISCOM_NAMES_HI,
+  type ConsumerCategory,
+} from "@/lib/utilities/provider-profile";
 import { PAGE_STRINGS } from "@/lib/i18n/page-strings";
 import { translateBusinessLoadSummary } from "@/lib/i18n/dynamic-labels";
 import type {
@@ -126,6 +133,10 @@ export function ContextualQuestionnaire({
 }: ContextualQuestionnaireProps) {
   const lang = useLanguageStore((s) => s.lang);
   const q = PAGE_STRINGS[lang].questionnaire;
+  const hi = lang === "hi";
+  const selectedDiscomId = useInvestigationStore((s) => s.selectedDiscomId);
+  const consumerCategory = useInvestigationStore((s) => s.consumerCategory);
+  const setProviderProfile = useInvestigationStore((s) => s.setProviderProfile);
   const [step, setStep] = useState<1 | 2>(1);
 
   const [businessTypeLabel, setBusinessTypeLabel] = useState<string>(
@@ -396,6 +407,66 @@ export function ContextualQuestionnaire({
                   className="w-full border-2 border-[#0A0A0A] bg-white px-3 py-2.5 font-mono text-xs font-bold text-[#0A0A0A] shadow-[3px_3px_0px_#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[#FACC15]"
                 />
                 <p className="font-mono text-[10px] text-[#404040]">{q.unitsHint}</p>
+              </div>
+            </div>
+
+            {/* Optional Electricity Provider (DISCOM) & Consumer Category */}
+            <div className="grid grid-cols-1 gap-4 border-t-2 border-dashed border-[#0A0A0A]/40 pt-5 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="q-discom"
+                  className="block font-display text-xs font-bold uppercase tracking-tight"
+                >
+                  {hi ? "बिजली कंपनी / DISCOM (वैकल्पिक)" : "Electricity Provider / DISCOM (Optional)"}
+                </label>
+                <select
+                  id="q-discom"
+                  value={selectedDiscomId}
+                  onChange={(e) => setProviderProfile({ discomId: e.target.value })}
+                  className="w-full border-2 border-[#0A0A0A] bg-white px-3 py-2 font-mono text-xs font-bold"
+                >
+                  <option value="">
+                    {hi ? "चयनित नहीं (बिल दर उपयोग करें)" : "Not specified (use bill rate)"}
+                  </option>
+                  {INDIA_DISCOMS.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {hi ? DISCOM_NAMES_HI[d.id] ?? d.name : `${d.name} (${d.region})`}
+                    </option>
+                  ))}
+                </select>
+                <p className="font-mono text-[10px] text-[#404040]">
+                  {hi
+                    ? `अनुमानित प्रभावी दर: ₹${ratePerKwh}/kWh · शिकायत पोर्टल अपने आप चुना जाएगा।`
+                    : `Active est. rate: ₹${ratePerKwh}/kWh · Auto-selects complaint portal.`}
+                </p>
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="q-consumer-category"
+                  className="block font-display text-xs font-bold uppercase tracking-tight"
+                >
+                  {hi ? "कनेक्शन श्रेणी (वैकल्पिक)" : "Tariff / Connection Category (Optional)"}
+                </label>
+                <select
+                  id="q-consumer-category"
+                  value={consumerCategory}
+                  onChange={(e) =>
+                    setProviderProfile({ consumerCategory: e.target.value as ConsumerCategory })
+                  }
+                  className="w-full border-2 border-[#0A0A0A] bg-white px-3 py-2 font-mono text-xs font-bold"
+                >
+                  {CONSUMER_CATEGORIES.map((cat) => (
+                    <option key={cat.value} value={cat.value}>
+                      {hi ? cat.labelHi : cat.labelEn}
+                    </option>
+                  ))}
+                </select>
+                <p className="font-mono text-[10px] text-[#404040]">
+                  {hi
+                    ? "स्लैब दरें कंपनी के अनुसार बदलती हैं — अपना प्रिंटेड बिल देखें।"
+                    : "Slab rates vary by DISCOM & tariff order — verify on your bill."}
+                </p>
               </div>
             </div>
 
